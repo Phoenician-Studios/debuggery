@@ -13,7 +13,7 @@ class Graph {
     this.#cells[column][row] = true;
   }
 
-  isConnected(a: string, b: string): boolean {
+  hasEdge(a: string, b: string): boolean {
     return this.#cells[this.#numberOf(a)][this.#numberOf(b)];
   }
 
@@ -41,6 +41,6 @@ roads.connect('Ashford', 'Clay');
 roads.connect('Clay', 'Dunmore');
 
 console.log(`Next to Ashford: ${roads.neighbors('Ashford').join(' ')}`);
-console.log(`Brook to Clay: ${roads.isConnected('Brook', 'Clay')}`);
-console.log(`Clay to Ashford: ${roads.isConnected('Clay', 'Ashford')}`);
+console.log(`Road between Brook and Clay: ${roads.hasEdge('Brook', 'Clay')}`);
+console.log(`Road between Clay and Ashford: ${roads.hasEdge('Clay', 'Ashford')}`);
 console.log(`The grid:\n${roads}`);

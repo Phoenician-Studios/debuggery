@@ -1,4 +1,4 @@
-Java has `Arrays.binarySearch` for arrays and `Collections.binarySearch` for lists. If the item isn't there, the result is negative and still tells you where the item would go: `-(position) - 1`.
+Java has `Arrays.binarySearch` for arrays and `Collections.binarySearch` for lists. If the item isn't there, the result is negative and still tells you where the item would go: `-(insertion point) - 1`.
 
 ```java
 void main() {
@@ -19,7 +19,7 @@ Result for 9: -3
 
 If several items are equal, there's no promise which one you get. To find the first or the last of them, write the second build. If items are added and removed all the time, use a `TreeSet` or a `TreeMap`. They keep themselves sorted, and `ceiling` and `floor` answer the same questions.
 
-When you write the search yourself, don't calculate the middle as `(low + high) / 2`. The sum of two large positions can be more than an `int` holds, and then the middle is negative. The JDK itself had this bug for years. `low + (high - low) / 2` can't overflow:
+When you write the search yourself, don't calculate the middle as `(low + high) / 2`. The sum of two large indexes can be more than an `int` holds, and then the middle is negative. The JDK itself had this bug for years. `low + (high - low) / 2` can't overflow:
 
 ```java
 void main() {

@@ -1,6 +1,6 @@
 > The **CSS box model** describes every element on a page as a rectangular box with four parts: the content, the padding around it, the border, and the margin that separates it from other boxes.
 
-When a layout breaks, an element is usually wider than you expected, or it refuses to get narrower. If you know how the browser arrives at a size, you can explain the number and change what causes it.
+When a layout breaks, an element is often wider than you expected, or it refuses to get narrower. If you know how the browser arrives at a size, you can explain the number and change what causes it.
 
 ## What width includes
 
@@ -42,7 +42,7 @@ Open the page
   Width of the card: 200 pixels
 ```
 
-Most projects set this once for every element, so that a width in the CSS is the width in the design.
+Many projects set this once for every element, so that a width in the CSS is the width in the design.
 
 The margin is outside the box, and `width` never includes it. Vertical margins also have a behavior of their own. When one block follows another, their margins **collapse** into the larger of the two: a bottom margin of 20 pixels above a top margin of 30 leaves 30 pixels between the blocks, not 50. The top margin of a first child collapses with that of its parent in the same way, which moves the whole parent down. Padding on the parent keeps the two margins apart, and the margins of flex and grid items never collapse.
 
@@ -122,7 +122,7 @@ Make the window 750 pixels wide
 | **Flexbox** | The items decide how much space they need, in one direction        | A toolbar, a row of tags, an icon next to text |
 | **Grid**    | Items have to line up in both directions, or the container decides | A gallery, a form, the areas of a page         |
 
-Most pages use both: a grid for the areas of the page, and flexbox for the toolbar inside one of them. When you find yourself giving flex items fixed widths so that they line up with the row above, switch to a grid.
+Many pages use both: a grid for the areas of the page, and flexbox for the toolbar inside one of them. When you find yourself giving flex items fixed widths so that they line up with the row above, switch to a grid.
 
 ## The item that won't shrink
 
@@ -213,7 +213,7 @@ Answer out loud before you open the points: **when do you use flexbox, and when 
 - Flexbox arranges items in one direction, a row or a column. Grid arranges them in rows and columns together.
 - With flexbox, the items decide how much space they need and share what's left. With grid, the container defines the columns and the items go into them.
 - When items wrap, flexbox divides the space of each row separately, so the rows don't line up. The columns of a grid do.
-- Most pages use both: a grid for the areas of the page, and flexbox for a toolbar inside one.
+- Many pages use both: a grid for the areas of the page, and flexbox for a toolbar inside one.
 - In both, an item doesn't get narrower than its content by default. `min-width: 0` or `minmax(0, 1fr)` allows it.
 
 </details>

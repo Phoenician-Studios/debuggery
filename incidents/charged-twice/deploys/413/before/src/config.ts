@@ -1,4 +1,4 @@
-/** How long we wait for the payment provider to answer before we give up on a try. */
+/** How long we wait for the payment provider to respond before we give up on a try. */
 export const paymentTimeoutMs = 10_000;
 
 /** How many times we try to take a payment, counting the first. */

@@ -1,4 +1,4 @@
-import type { LogLine } from '../../incidents/recording.ts';
+import type { LogLine } from '../../catalog/incidentRecording.ts';
 
 export interface TargetResult {
   id: string;

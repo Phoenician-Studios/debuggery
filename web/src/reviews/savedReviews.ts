@@ -1,8 +1,8 @@
 import { z } from 'zod/mini';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { commentKindSchema, type ReviewRecording } from '../catalog/reviewRecording.ts';
 import { hashString } from '../random.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { hasStarted, type Draft } from './draft.ts';
-import { commentKindSchema, type ReviewRecording } from './recording.ts';
 
 const storageKey = 'debuggery.reviews.drafts';
 

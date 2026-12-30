@@ -2,18 +2,19 @@ import { useEffect, useRef } from 'react';
 import { incidentHref } from '../addresses/hrefs.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { DiffView } from '../code/DiffView.tsx';
-import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
+import { LateLessonLinks } from '../lesson-links/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
-import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
-import { incidents } from './catalog.ts';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
+import { incidents } from '../catalog/incidents.ts';
 import { LabLink } from './LabLink.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
 import { clockTime, groupByDay } from './moments.ts';
-import type { IncidentRecording, Prevention } from './recording.ts';
+import type { IncidentRecording, Prevention } from '../catalog/incidentRecording.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 
 const verdicts: Record<Prevention['worth'], string> = {
@@ -33,7 +34,7 @@ interface DebriefProps {
   isNew: boolean;
 }
 
-/** What a team would write down afterwards: what happened, the fix, and what to change. */
+/** What a team would write down afterward: what happened, the fix, and what to change. */
 export function Debrief({ incident, investigation, notes, store, isNew }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);

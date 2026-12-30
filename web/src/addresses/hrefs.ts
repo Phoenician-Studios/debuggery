@@ -1,8 +1,7 @@
 import { pageAt } from '../../../shared/sitePage.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import { subjectOf, type SubjectId } from '../dsa/subjects.ts';
-import type { TopicSpec } from '../dsa/topic.ts';
-import type { TrackId } from '../lessons/trackIds.ts';
+import { subjectOf, type SubjectId, type TopicKind } from '../subjects/topicSubjects.ts';
+import type { TrackId } from '../subjects/trackIds.ts';
 import { addressOf, movedTo, routeAt } from './route.ts';
 
 export const homeHref = addressOf({ screen: 'home' });
@@ -62,11 +61,15 @@ export function trackHref(track: TrackId, stage?: string): string {
   return addressOf({ screen: 'track', track, stage });
 }
 
+export function pathHref(pathId: string): string {
+  return addressOf({ screen: 'path', pathId });
+}
+
 export function topicsHref(subject: SubjectId, language?: LanguageId): string {
   return addressOf({ screen: 'topics', subject, language });
 }
 
-export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: LanguageId): string {
+export function topicHref(topic: { id: string; kind: TopicKind }, language?: LanguageId): string {
   const subject = subjectOf(topic.kind).id;
   return addressOf({ screen: 'topic', subject, topicId: topic.id, language });
 }

@@ -4,7 +4,7 @@ import { DiffView } from '../code/DiffView.tsx';
 import { dayAndTime, spansYears } from './moments.ts';
 import { PinButton } from './PinButton.tsx';
 import { deployPin, type PinBoard } from './pins.ts';
-import type { Deploy } from './recording.ts';
+import type { Deploy } from '../catalog/incidentRecording.ts';
 
 interface DeploysEvidenceProps {
   deploys: readonly Deploy[];

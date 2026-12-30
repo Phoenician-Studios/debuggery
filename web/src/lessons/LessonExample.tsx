@@ -1,7 +1,7 @@
-import { LanguageExample } from '../dsa/LanguageExample.tsx';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { Example } from './Example.tsx';
+import { LanguageExample } from './LanguageExample.tsx';
 import type { ExamplePart } from './lesson.ts';
 import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
@@ -12,7 +12,7 @@ interface LessonExampleProps {
   part: ExamplePart;
   /** For an example that's in every language, the one to show. */
   language: LanguageId;
-  /** Whether an example that's in one language can run on the page. */
+  /** Whether the track's examples can run on the page. */
   runsInBrowser: boolean;
   startRun?: StartRun | undefined;
 }
@@ -30,19 +30,25 @@ export function LessonExample({
       return <ProjectExample label={label} files={part.files} output={part.output} />;
     case 'change':
       return <ChangedExample label={label} diff={part.diff} output={part.output} />;
-    case 'example-in-every-language':
-      return (
+    case 'example-in-every-language': {
+      const version = {
+        label: `${label}, in ${findLanguage(language).name}`,
+        colored: part.colored[language],
+        output: part.output[language],
+      };
+      return runsInBrowser ? (
         <LanguageExample
+          {...version}
           // A new one for each language, so nothing typed in one ends up in another.
           key={language}
-          label={`${label}, in ${findLanguage(language).name}`}
           language={language}
           code={part.code[language]}
-          colored={part.colored[language]}
-          output={part.output}
           startRun={startRun}
         />
+      ) : (
+        <ReadOnlyExample {...version} />
       );
+    }
     case 'example':
       return runsInBrowser ? (
         <Example

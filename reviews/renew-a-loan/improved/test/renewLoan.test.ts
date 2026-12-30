@@ -34,12 +34,12 @@ test('counts two quick clicks once', () => {
   assert.equal(store.find('loan-1')?.renewals, 1);
 });
 
-test('says no to a third renewal', () => {
+test('refuses a third renewal', () => {
   const { store } = lend({ renewals: 2 });
   assert.deepEqual(renewLoan(fromMina, { store, today }).body, { reason: 'no-renewals-left' });
 });
 
-test('says no when the tool is overdue or already back', () => {
+test('refuses a tool that is overdue or already back', () => {
   const overdue = lend({ dueOn: '2026-03-09' });
   const late = { ...fromMina, shownDueOn: '2026-03-09' };
   assert.deepEqual(renewLoan(late, { store: overdue.store, today }).body, { reason: 'overdue' });
@@ -64,7 +64,7 @@ test('counts the two weeks from the due date, not from the day of the renewal', 
   assert.deepEqual(renewLoan(early, { store, today }).body, { dueOn: '2026-03-29' });
 });
 
-test('says no when somebody is waiting for the tool, and only how many', () => {
+test('refuses when somebody is waiting for the tool, and only says how many', () => {
   const { db, store } = lend();
   db.prepare('INSERT INTO waiting_list (tool_id, name, phone, joined_on) VALUES (?, ?, ?, ?)').run(
     'drill',

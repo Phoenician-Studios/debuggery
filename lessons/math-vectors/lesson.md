@@ -1,12 +1,12 @@
-> A **vector** is an ordered list of numbers, and a **matrix** is a grid of them. Search engines and AI models turn text into vectors, so that a program can compare what two texts mean.
+> A **vector** is an ordered list of numbers, and a **matrix** is a grid of them. Search engines and AI models turn text into vectors, so that a program can compare what two pieces of text mean.
 
-Suppose somebody types "get my money back" into the search field of a help center. The right page is called "Refund policy" and contains none of those words, so a search that compares words won't find it. A search that compares meanings does, and it needs only multiplication and addition once each text is a list of numbers. The same two operations move the points of a 3D game and make up most of the work in a language model.
+Suppose somebody types "get my money back" into the search field of a help center. The right page is called "Refund policy" and contains none of those words, so a search that compares words won't find it. A search that compares meanings does, and it needs only multiplication and addition once each piece of text is a list of numbers. The same two operations move the points of a 3D game and make up most of the work in a language model.
 
 ## Meaning as a list of numbers
 
-A vector that stands for the meaning of a text is called an **embedding**. It comes from a model, and it has hundreds or thousands of numbers that nobody can read one by one. The ones here are made up and have three, which say how much a text is about money, delivery and accounts.
+A vector that stands for the meaning of a piece of text is called an **embedding**. It comes from a model, and it has hundreds or thousands of numbers that nobody can read one by one. The ones here are made up and have three, which say how much the text is about money, delivery and accounts.
 
-To compare two vectors, multiply the numbers in the same position and add up the results. This is the **dot product**, and it's large when both vectors have high numbers in the same positions:
+To compare two vectors, multiply the numbers at the same index and add up the results. This is the **dot product**, and it's large when both vectors have high numbers at the same indexes:
 
 ```ts
 function dot(a: number[], b: number[]): number {
@@ -30,7 +30,7 @@ The question is mostly about money, and so is the refund page.
 
 ## Direction matters more than length
 
-The dot product has a weakness. A long page about everything can have high numbers in every position, and it would win every search. To compare only what the texts are about, imagine each vector as an arrow. Dividing the dot product by the lengths of both arrows leaves a number that depends only on the angle between them. It's called **cosine similarity**, and it's 1 when the arrows point in the same direction and 0 when they're at a right angle:
+The dot product has a weakness. A long page about everything can have high numbers at every index, and it would win every search. To compare only what the pages are about, imagine each vector as an arrow. Dividing the dot product by the lengths of both arrows leaves a number that depends only on the angle between them. It's called **cosine similarity**, and it's 1 when the arrows point in the same direction and 0 when they're at a right angle:
 
 ```ts
 const dot = (a: number[], b: number[]) =>

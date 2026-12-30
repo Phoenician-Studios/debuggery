@@ -3,13 +3,13 @@ const items = 10;
 let steps = 0;
 for (let i = 0; i < items; i += 1) steps += 1;
 for (let i = 0; i < items; i += 1) steps += 1;
-console.log(`After each other: ${steps} steps`);
+console.log(`One after the other: ${steps} steps`);
 
 steps = 0;
 for (let i = 0; i < items; i += 1) {
   for (let j = 0; j < items; j += 1) steps += 1;
 }
-console.log(`Inside each other: ${steps} steps`);
+console.log(`One inside the other: ${steps} steps`);
 
 steps = 0;
 for (let i = 0; i < items; i += 1) {

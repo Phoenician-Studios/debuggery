@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { blueprintHref, interviewPracticeHref, trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { orderConfirmations, shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
+import {
+  orderConfirmations,
+  shortLinks,
+  ticketSale,
+  type BlueprintSummary,
+} from '../catalog/blueprints.ts';
 import { firstDesign as firstOrderConfirmations } from './order-confirmations/design.ts';
 import { SystemDiagram as OrderConfirmationsDiagram } from './order-confirmations/SystemDiagram.tsx';
 import { firstDesign as firstShortLinks } from './short-links/design.ts';

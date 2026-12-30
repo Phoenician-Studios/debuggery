@@ -3,6 +3,8 @@ export interface Example {
   name: string;
   code: string;
   output: string;
+  /** The SQL that fills a database for it, when it runs on one. */
+  tables?: string;
 }
 
 /** An example in several files, which the tracks that CI runs can have. */
@@ -10,7 +12,7 @@ export interface ProjectExample {
   name: string;
   files: readonly { name: string; code: string }[];
   output: string;
-  /** Whether the lesson changes it afterwards, so it may show how not to do it. */
+  /** Whether the lesson changes it afterward, so it may show how not to do it. */
   isCorrected: boolean;
 }
 

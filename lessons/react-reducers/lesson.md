@@ -136,3 +136,18 @@ A reducer has to be **pure**, which means that the same state and action always 
 `useState` is simpler, and it's enough for values that don't depend on each other. Change to a reducer when several values always change together, when the next state depends on the current one in several ways, or when the same three setters appear in more than one handler.
 
 Name actions after what happened, such as `loaded`, instead of after what to set, such as `setPhotos`. Then the handler doesn't have to know the rules, and the reducer can change them without touching it.
+
+## Explain it
+
+Answer out loud before you open the points: **when would you use `useReducer` instead of `useState`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- When several values always change together, or when the next state depends on the current one in several ways. For values that don't depend on each other, `useState` is enough.
+- A reducer takes the current state and an action, and returns the next state. So all the rules are in one place.
+- The handlers only say what happened, by dispatching an action such as `loaded`.
+- It's an ordinary function, so you can test it without a page.
+- It has to be pure: return a new object, and don't send a request or change the old state in it.
+
+</details>

@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 const jobIds = ['frontend', 'backend', 'fullStack'] as const;
 const stackIds = ['react', 'angular', 'java', 'typescript', 'python'] as const;

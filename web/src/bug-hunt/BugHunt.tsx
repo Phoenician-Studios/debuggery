@@ -6,23 +6,23 @@ import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { Starlight } from '../galaxy/Starlight.tsx';
-import { loadPageFile } from '../loadPageFile.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { ListNav } from '../list-nav/ListNav.tsx';
-import { findLevel, levels } from './catalog.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { findLevel, levels } from '../catalog/levels.ts';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
+import { LateResetProgress } from './LateResetProgress.tsx';
 import { LevelPage } from './LevelPage.tsx';
-import { levelsAround, type OpenedList } from './levelsAround.ts';
+import { levelsAround, type OpenedList } from '../level-list/levelsAround.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import {
-  browserStore,
   loadBestScores,
   mergeBestScores,
   persistBestScores,
   withScore,
-  type ClearableStore,
-} from './progress.ts';
-import { offersScore } from './scoredChoice.ts';
-import { useIsScored } from './useIsScored.ts';
+} from '../best-scores/bestScores.ts';
+import { offersScore } from '../scored-rounds/scoredChoice.ts';
+import { useIsScored } from '../scored-rounds/useIsScored.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import type { Route } from '../addresses/route.ts';
@@ -120,8 +120,7 @@ export function BugHunt({
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
         onLand={setLandedLevelId}
-        store={store}
-        onReset={showReset}
+        reset={<LateResetProgress store={store} onReset={showReset} />}
       />
     );
   }

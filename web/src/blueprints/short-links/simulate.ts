@@ -1,6 +1,6 @@
 import { seededRandom } from '../../random.ts';
-import { percentile } from '../engine/percentile.ts';
-import { Simulation } from '../engine/simulation.ts';
+import { percentile } from '../../simulation/percentile.ts';
+import { Simulation } from '../../simulation/simulation.ts';
 import { guessesThatOpen, randomCode, shareTaken } from './codes.ts';
 import type { Design } from './design.ts';
 import { LinkCache } from './linkCache.ts';

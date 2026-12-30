@@ -109,7 +109,7 @@ interface WeatherService {
 ✓ suggestsSunscreenOtherwise()
 ```
 
-`WeatherService` has a single method, so the test can implement it with a lambda, and `city -> "rain"` is a forecast that never changes. Neither the planner nor its test mentions `LiveWeather` any more. The application passes it in with `new TripPlanner(new LiveWeather())`, and changing the provider only affects that line.
+`WeatherService` has a single method, so the test can implement it with a lambda, and `city -> "rain"` is a forecast that never changes. Neither the planner nor its test mentions `LiveWeather` anymore. The application passes it in with `new TripPlanner(new LiveWeather())`, and changing the provider only affects that line.
 
 Dependency injection is often associated with Spring, but as this example shows, the pattern itself doesn't need a framework.
 
@@ -128,7 +128,7 @@ Spring takes over the first of those costs. You mark your classes, and it create
 The part of Spring that does this is a container called the **application context** (`ApplicationContext`), and an object that it creates and manages is called a **bean**. When the application starts, the container:
 
 1. looks for classes marked as components, in the package of the main class and the packages below it. This is called **component scanning**.
-2. works out which beans each constructor needs, and creates those first.
+2. determines which beans each constructor needs, and creates those first.
 3. calls the constructor and passes them in.
 
 In a Spring application, the two classes only need an annotation. `WeatherService` stays as it was:
@@ -354,7 +354,7 @@ Answer out loud before you open the points: **what is dependency injection, and 
 - A class receives its dependencies from an external source instead of creating them.
 - That loosens the coupling, so you can replace an implementation, or use a fake in a test, without editing the class.
 - It's a form of inversion of control, and it doesn't need a framework. In Spring, the application context creates the beans and passes them in.
-- Constructor injection is the usual choice, because the object has everything it needs as soon as it exists.
+- Constructor injection is the recommended choice, because the object has everything it needs as soon as it exists.
 - It has a cost: the wiring is harder to follow, and in Spring, a missing bean is only discovered when the application starts.
 
 </details>

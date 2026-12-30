@@ -1,7 +1,7 @@
 import { AccountPanel } from '../account/AccountPanel.tsx';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
+import type { Account } from '../account/useAccount.ts';
 import { overviewOf } from './activities.ts';
 import { SkillList } from './SkillList.tsx';
 import { skillProgressOf } from './skillProgress.ts';

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { interviewPlanHref, interviewPracticeHref, questionHref } from '../addresses/hrefs.ts';
-import { findQuestion, questions, subjects } from './catalog.ts';
+import { findQuestion, questions, subjects } from '../catalog/questions.ts';
 import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';
 import { nextQuestion, questionsAbout } from './practiceOrder.ts';
-import { questionId, type QuestionSubject } from './question.ts';
+import { questionId, type QuestionSubject } from '../catalog/practiceQuestion.ts';
 import { QuestionScreen } from './QuestionScreen.tsx';
 import {
   loadChosenSubjects,
@@ -15,7 +15,7 @@ import {
   saveMarks,
   withMark,
   type SelfMark,
-} from './selfMarks.ts';
+} from '../explain-it/selfMarks.ts';
 import '../practice/practice.css';
 import './interview-practice.css';
 

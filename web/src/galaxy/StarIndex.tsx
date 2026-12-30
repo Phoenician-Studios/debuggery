@@ -1,4 +1,5 @@
-import { resultText, type BestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import type { ReactNode } from 'react';
+import { resultText, type BestScores } from '../best-scores/bestScores.ts';
 import {
   feedbackHref,
   galaxyHref,
@@ -9,15 +10,14 @@ import {
   universeHref,
 } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { incidents } from '../incidents/catalog.ts';
-import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
-import { ViewSwitch } from '../level-list/ViewSwitch.tsx';
+import { incidents } from '../catalog/incidents.ts';
+import { SignalGlyph } from './SignalGlyph.tsx';
+import { ViewSwitch } from '../view-switch/ViewSwitch.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './galaxyProgress.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { DifficultyKey } from './DifficultyKey.tsx';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
-import { LateResetProgress } from './LateResetProgress.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 import { Welcome } from './Welcome.tsx';
@@ -27,19 +27,12 @@ interface UniverseIndexProps {
   bestScores: BestScores;
   next: LevelSummary | undefined;
   links: StarLinks;
-  store: ClearableStore;
-  onReset: () => void;
+  /** Lets the player start over. It's the last thing in the list. */
+  reset: ReactNode;
 }
 
 /** The list beside the map when every galaxy is in view. */
-export function UniverseIndex({
-  chart,
-  bestScores,
-  next,
-  links,
-  store,
-  onReset,
-}: UniverseIndexProps) {
+export function UniverseIndex({ chart, bestScores, next, links, reset }: UniverseIndexProps) {
   const isFirstVisit = next !== undefined && Object.keys(bestScores).length === 0;
   return (
     <>
@@ -88,7 +81,7 @@ export function UniverseIndex({
         <a href={feedbackHref()}>Feedback</a>
         <a href={privacyHref}>Privacy</a>
       </p>
-      <LateResetProgress store={store} onReset={onReset} />
+      {reset}
     </>
   );
 }

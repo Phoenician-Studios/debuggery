@@ -45,5 +45,5 @@
     "name": "Self-invocation",
     "definition": "A bean calls its own method directly, so the call skips the proxy and the transaction or caching the proxy adds."
   },
-  "bestPractice": "Put @Transactional on the public method other beans call, the one that covers the whole unit of work. A helper called from inside the same class won't get a transaction."
+  "bestPractice": "Put @Transactional on the public method other beans call, the one that covers the whole unit of work. A helper that's called from inside the same class doesn't start a transaction of its own."
 }

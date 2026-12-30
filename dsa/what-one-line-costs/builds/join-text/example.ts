@@ -1,4 +1,4 @@
-const pieces = Array.from({ length: 100 }, () => 'ten letter');
+const pieces = Array.from({ length: 100 }, () => 'tenletters');
 
 let copied = 0;
 let text = '';

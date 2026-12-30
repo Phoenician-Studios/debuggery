@@ -1,4 +1,4 @@
-Java uses two kinds of sort. For an `int[]`, `Arrays.sort` uses a form of quicksort. It isn't stable, but nobody can tell two equal numbers apart. For objects, `Arrays.sort` and `List.sort` use a form of merge sort called Timsort, which is stable.
+Java uses two kinds of sort. For an array of primitives such as an `int[]`, `Arrays.sort` uses a dual-pivot quicksort. It isn't stable, but nobody can tell two equal numbers apart. For objects, `Arrays.sort` and `List.sort` use a form of merge sort called Timsort, which is stable.
 
 You describe the order with a `Comparator`, and `thenComparing` decides ties:
 
@@ -21,7 +21,7 @@ Oslo: Emma
 
 `sort` changes the list, so it throws an `UnsupportedOperationException` on a list from `List.of`. `stream().sorted().toList()` returns a new list instead.
 
-Don't write a comparison as a subtraction. If the numbers are far apart, it overflows, and the order comes out the wrong way round. `Integer.compare` doesn't have that problem:
+Don't write a comparison as a subtraction. If the numbers are far apart, it overflows, and the order comes out the wrong way around. `Integer.compare` doesn't have that problem:
 
 ```java
 void main() {

@@ -11,16 +11,17 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
 import { routeAt } from '../addresses/route.ts';
-import { loadMarks } from '../interview-practice/selfMarks.ts';
+import { loadMarks } from '../explain-it/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { topicHref } from '../addresses/hrefs.ts';
 import { required } from '../test/required.ts';
-import { topics } from './catalog.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
+import { topics } from '../catalog/topics.ts';
 import DsaSection from './DsaSection.tsx';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.
@@ -48,7 +49,7 @@ const goStraightTo = (address: string) => window.history.replaceState(null, '', 
 /** Opens an address and gives its page a chance to load. */
 function open(address: string, store = inMemoryStore()) {
   goStraightTo(address);
-  return act(async () => render(<Section store={store} />));
+  return act(async () => render(<Section store={store} />, { wrapper: SuggesterForTest }));
 }
 
 const chooseLanguage = (name: RegExp) => userEvent.click(screen.getByRole('radio', { name }));

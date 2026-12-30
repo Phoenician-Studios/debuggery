@@ -1,0 +1,213 @@
+{
+  "id": "shifts-from-an-assistant",
+  "title": "Let volunteers take shifts through an AI application",
+  "stack": "TypeScript, MCP, SQLite",
+  "language": "typescript",
+  "difficulty": "medium",
+  "concepts": ["tool-use", "security"],
+  "minutes": 18,
+  "summary": "Volunteers of a small theater can ask the AI application they already use for an open shift, and take it.",
+  "author": "Dana",
+  "project": "A small theater that runs on volunteers. They check tickets, take coats and sell programs. The website shows them the schedule, and to take a shift or drop one, they write to the office.",
+  "description": {
+    "intro": "Many volunteers already have an AI application, and some asked whether it could find them a shift. This adds a server that speaks the Model Context Protocol (MCP), so any application that supports it can offer our four tools to its model.",
+    "points": [
+      "find_open_shifts lists what's still open in the next four weeks: the job, the play and when it starts. list_my_shifts does the same for what the volunteer has already taken.",
+      "take_shift and drop_shift change the schedule, so the application should ask the volunteer first.",
+      "A shift that starts within 24 hours can't be dropped here. Then we need a phone call.",
+      "Volunteers use the account they have. The website and this server both look up an access token now, so I moved that into readAccessToken. The website still only accepts tokens for the website.",
+      "The next pull request adds the route. It checks the Origin header and limits how often somebody can call us, as MCP requires, and it serves the metadata document that tells an application where our sign-in service is. The buttons on the website come after that."
+    ]
+  },
+  "points": [
+    {
+      "id": "token-for-anything",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "A token for any other service works here too",
+      "lines": [
+        {
+          "file": "src/mcpEndpoint.ts",
+          "code": "if (!accessToken) {"
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "code": "const accessToken = await readAccessToken(request, lookUpToken);"
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "code": "const { token, clientId, volunteerId } = accessToken;"
+        },
+        {
+          "file": "src/signIn.ts",
+          "code": "return lookUpToken(token);"
+        },
+        {
+          "file": "src/signIn.ts",
+          "code": "export async function readAccessToken("
+        },
+        {
+          "file": "test/mcpEndpoint.test.ts",
+          "code": "test('nobody gets in without a valid token', async () => {"
+        }
+      ],
+      "comment": "The website compares accessToken.audience with its own address, and this endpoint doesn't compare it with anything. So a token that our sign-in service issued for something else, such as the newsletter, can take and drop shifts here. Could we respond with 401 unless the audience is the address of this server? And a test with a valid token for another service.",
+      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first. The second stayed behind in the website's function, so the new caller never got it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
+      "failingTest": "a token that was issued for another service is refused"
+    },
+    {
+      "id": "drop-says-read-only",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "drop_shift says that it only reads",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "code": "annotations: { readOnlyHint: true, idempotentHint: true },"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "'drop_shift',"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "description: \"Gives up one of the volunteer's own shifts, so that somebody else can take it.\","
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "schedule.drop(shiftId, volunteerId);"
+        }
+      ],
+      "anywhereIn": "test/mcpEndpoint.test.ts",
+      "comment": "This one changes the schedule, but readOnlyHint is true, so an application may call it without asking the volunteer. If the model misunderstands something, a shift is gone and somebody else can take it. Could this be readOnlyHint: false, like take_shift? idempotentHint is right, because dropping a shift twice changes nothing more.",
+      "explanation": "MCP calls these properties tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
+      "failingTest": "drop_shift says that it changes something"
+    },
+    {
+      "id": "synopsis-for-the-model",
+      "kind": "performance",
+      "severity": "non-blocking",
+      "title": "Every shift brings the whole synopsis along",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "code": "return text(JSON.stringify(shifts));"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "return shiftList(schedule.openShifts(from, new Date(from.getTime() + fourWeeks)));"
+        },
+        {
+          "file": "src/schedule.ts",
+          "code": "synopsis: string;"
+        },
+        {
+          "file": "src/schedule.ts",
+          "code": "/** What the play is about, in 200 to 300 words. */"
+        }
+      ],
+      "comment": "These shifts are made for the cards on the website, so each one brings 200 to 300 words about the play. With 40 open shifts, the model has to read about 10,000 words to find a free evening, and most of them are the same. Could we return only the id, the job, the play and the start?",
+      "explanation": "The result of a tool becomes part of the model's input. It takes up room in the context window, it's sent again with every later request of the conversation, and somebody pays for each token. Long input also makes it easier for a model to miss what matters.\n\nThat makes a tool different from a web page, where a field that nobody shows costs little. Choose what a tool returns by asking what the model needs for its next step. The volunteers' applications would still work with the long version, so not everyone would hold up the merge for this.",
+      "failingTest": "neither list of shifts has a synopsis in it"
+    },
+    {
+      "id": "day-before-untested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "Nothing tests the rule about the last 24 hours",
+      "lines": [
+        {
+          "file": "test/mcpEndpoint.test.ts",
+          "code": "test(\"volunteers can drop their own shifts and nobody else's\", async () => {"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "if (new Date(shift.startsAt).getTime() - now().getTime() < 86_400_000) {"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "return failure('It starts within 24 hours. The volunteer has to call the theater.');"
+        }
+      ],
+      "anywhereIn": "test/mcpEndpoint.test.ts",
+      "comment": "The other rules in the description have a test, and this one doesn't. Could you add one that tries to drop a shift that starts tomorrow morning? If the check gets lost one day, we'd find out from an empty coat check.",
+      "explanation": "Go through the description and look for the test that would fail without each rule. This one is easy to miss, because dropping a shift does have a test, and it passes with or without the 24 hours.",
+      "untestedRule": "day-before-rule"
+    },
+    {
+      "id": "number-without-a-name",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "86_400_000 doesn't say that it's a day",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "code": "if (new Date(shift.startsAt).getTime() - now().getTime() < 86_400_000) {"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "const fourWeeks = 28 * 24 * 60 * 60 * 1000;"
+        }
+      ],
+      "comment": "nit: could this be a constant called oneDay, next to fourWeeks? Then nobody has to count the zeros.",
+      "explanation": "A number whose meaning you have to work out is called a magic number. It's worth a short comment, and it shouldn't hold up the merge."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "server-for-every-request",
+      "lines": [
+        {
+          "file": "src/mcpEndpoint.ts",
+          "code": "const handler = createMcpHandler(({ authInfo }) => {"
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "code": "return createShiftServer(volunteerId, { schedule, now });"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "const server = new McpServer({ name: 'harbor-theater', version: '1.0.0' });"
+        }
+      ],
+      "reply": "A new server for every request looks wasteful, but it's how the SDK works: there's one handler, and it calls this function for each request. That fits the protocol. Since revision 2026-07-28, MCP is stateless, so a server can't rely on anything from an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another.",
+      "passingTest": "two volunteers who call one after the other each act for themselves"
+    },
+    {
+      "id": "take-without-looking-first",
+      "lines": [
+        {
+          "file": "src/schedule.ts",
+          "code": "WHERE id = ? AND volunteer_id IS NULL AND starts_at > ?`,"
+        },
+        {
+          "file": "src/schedule.ts",
+          "code": "return changes === 1;"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "if (!schedule.take(shiftId, volunteerId, now())) return failure('That shift is not open.');"
+        }
+      ],
+      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id NULL, and changes tells the second that nothing happened.",
+      "passingTest": "when two volunteers want the same shift, only one of them gets it"
+    },
+    {
+      "id": "failure-is-a-result",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "code": "return { ...text(reason), isError: true };"
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "code": "if (!shift) return failure('The volunteer has no such shift.');"
+        }
+      ],
+      "reply": "A failure that comes back as an ordinary result, with status 200, looks like a mistake. MCP wants it that way when the tool ran and couldn't do what was asked. The application gives the reason to the model, which can explain it or try something else. An HTTP error or a protocol error might never reach the model.",
+      "passingTest": "the model gets the reason when a shift can't be dropped"
+    }
+  ],
+  "takeaway": "Read what a new entry point into your application lets people do, and compare it with the one you already have. Who gets in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
+  "lessons": ["mcp", "tool-use"]
+}

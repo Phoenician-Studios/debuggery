@@ -76,7 +76,7 @@ const recordingShape = z.object({
   fixes: z.array(fixOptionSchema).check(z.minLength(2)),
   explanation: filledText,
   bestPractice: filledText,
-  /** What people call this kind of bug. */
+  /** What people call the bug, or the idea behind it. */
   pattern: z.optional(patternSchema),
   /** Only on JavaScript and TypeScript Levels whose tests run in the browser. */
   project: z.optional(levelProjectSchema),

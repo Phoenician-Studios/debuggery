@@ -1,4 +1,4 @@
-import type { Simulation } from '../engine/simulation.ts';
+import type { Simulation } from '../../simulation/simulation.ts';
 import type { Design } from './design.ts';
 import type { Job, JobQueue } from './jobQueue.ts';
 import type { Log } from './log.ts';

@@ -6,7 +6,7 @@ interface TreeNode {
 }
 
 const heightOf = (node: TreeNode | null) => node?.height ?? 0;
-const leanOf = (node: TreeNode) => heightOf(node.left) - heightOf(node.right);
+const balanceFactorOf = (node: TreeNode) => heightOf(node.left) - heightOf(node.right);
 
 function updateHeight(node: TreeNode): void {
   node.height = 1 + Math.max(heightOf(node.left), heightOf(node.right));
@@ -30,12 +30,12 @@ function rotateLeft(parent: TreeNode, child: TreeNode): TreeNode {
 
 function balance(node: TreeNode): TreeNode {
   const { left, right } = node;
-  if (left && leanOf(node) > 1) {
-    if (left.right && leanOf(left) < 0) node.left = rotateLeft(left, left.right);
+  if (left && balanceFactorOf(node) > 1) {
+    if (left.right && balanceFactorOf(left) < 0) node.left = rotateLeft(left, left.right);
     return rotateRight(node, node.left ?? left);
   }
-  if (right && leanOf(node) < -1) {
-    if (right.left && leanOf(right) > 0) node.right = rotateRight(right, right.left);
+  if (right && balanceFactorOf(node) < -1) {
+    if (right.left && balanceFactorOf(right) > 0) node.right = rotateRight(right, right.left);
     return rotateLeft(node, node.right ?? right);
   }
   return node;

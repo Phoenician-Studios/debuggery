@@ -37,7 +37,7 @@ On a computer the header stays at the top of pages to read or browse. Anything e
 
 1. Give it a module next to the feature it's about, with its storage key, a function to read it and one to save it. `web/src/learn/chosenDepth.ts` is an example. The key starts with `debuggery.`.
 2. Add it to `web/src/settings/settings.ts` with a name, a sentence on what it changes, and its choices. The page shows it, and a reset leaves it alone.
-3. Read it in a component with `useSaved`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
+3. Read it in a component with `useSaved` from `web/src/storage/`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
 
 [ADR 0059](docs/adr/0059-settings-have-one-page.md) says what belongs there and why.
 
@@ -45,7 +45,7 @@ On a computer the header stays at the top of pages to read or browse. Anything e
 
 `web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
 
-Above it, `web/src/list-nav/ListNav.tsx` has the way back to the list, Previous and Next, and a button that opens the whole list. Give it the list and the id of what's open. For a bug, `web/src/bug-hunt/levelsAround.ts` decides which list that is ([ADR 0045](docs/adr/0045-previous-and-next-follow-the-list.md)).
+Above it, `web/src/list-nav/ListNav.tsx` has the way back to the list, Previous and Next, and a button that opens the whole list. Give it the list and the id of what's open. For a bug, `web/src/level-list/levelsAround.ts` decides which list that is ([ADR 0045](docs/adr/0045-previous-and-next-follow-the-list.md)).
 
 ## The galaxy map
 
@@ -60,7 +60,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function or a query yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function or a query yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math, system design, software architecture and AI engineering. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -95,7 +95,9 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every co
 
 A Lesson on something that TypeScript, Java and Python all have can share its text between them ([ADR 0066](docs/adr/0066-languages-can-share-a-lesson.md)). What's true in all three goes in `lessons/shared/<name>.md`, with an `in-language` block wherever a language has something of its own to say. Each of the three Lessons names that file in `sharedText`, and its `lesson.md` has a `## <part>` for every block, with the code, the output and the text. The page then has a switch between them. The build stops when a language is missing a part. `variables` is one of these.
 
-When the text is the same in every language and only the code differs, write one Lesson with `"inEveryLanguage": true` in its `lesson.json` ([ADR 0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). Each example is a `ts`, a `java` and a `python` block, in that order, and then one `output` block, because all three print the same thing. Write each version the way somebody who works in that language would, and keep names from the code out of the text. The page has one address and one read mark, and `/lessons/<id>#java` opens it in Java.
+When the text is the same in every language and only the code differs, write one Lesson with `"inEveryLanguage": true` in its `lesson.json` ([ADR 0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). Each example is a `ts`, a `java` and a `python` block, in that order, and then one `output` block, because all three print the same thing. If the difference between their outputs is what the example is about, give each version an `output` block of its own right after it ([ADR 0074](docs/adr/0074-versions-can-print-different-things.md)). Write each version the way somebody who works in that language would, and keep names from the code out of the text. The page has one address and one read mark, and `/lessons/<id>#java` opens it in Java.
+
+A Lesson about SQL can have its examples in every language too, for queries that a program sends ([ADR 0073](docs/adr/0073-lessons-can-query-postgresql-from-code.md)). An `sql` block with its `output` is still an example of its own, and the code below it, up to the next one, works with its tables. Each version gets a new database with those tables, and finds it in the `DATABASE_URL` variable. The libraries it can use are in `package.json` and, for Java and Python, in `tools/lessons/support/database`.
 
 Spring Boot examples, and Java ones with tests, are laid out like a project ([ADR 0040](docs/adr/0040-java-examples-can-have-several-files.md)). Give each class a block of its own with the file's name after the language, such as `java TrailController.java`, and write it the way you would for production. What only makes the example run, such as the application class or test data, goes in a last block marked `java hidden`. CI runs it, and the page leaves it out. There, `Requests` sends requests to the application and `Calls` calls its beans, and both print each call with its result, which is what the `output` block shows. Every part of a result has a label, such as `Response status:` or `Returned:`, so a reader never has to guess what a line is. JSON has one property per line. Leave out a header unless the lesson is about it, and use the same labels wherever a lesson shows a request and its response. `spring-rest` and `spring-transactions` have one of each.
 
@@ -109,13 +111,15 @@ Write a Lesson the way an experienced colleague would explain the subject to ano
 
 To check a rewrite, put it beside the old text and name what is wrong with each. Then read it as someone who has to explain the idea in an interview, add what's missing, and cut whatever they could do without. If a sentence is hard to say out loud, use code, a table or a list instead.
 
-A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
+A Lesson's `stage` is one of its Track's Stages in `web/src/subjects/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
 
 If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space. Where complexity isn't what an interviewer asks about, as with most asynchronous code, the last section is "A follow-up question" instead: one question about this code that the text above it doesn't answer, with its points folded away.
 
-`pnpm problems:check` runs every Problem, in Node or on PGlite, and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem, in Node or on PGlite, and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. The ones with code in every language also need everything that Java and Python do. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. `pnpm lessons:test` tests the code that runs these examples, on the same server. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
-The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
+The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. Every Lesson needs at least one, and the text has to explain it. A `topic.json` can have `terms` too.
+
+A Path takes pages from several Tracks and sections to teach one thing people do at work, such as being on call. The Paths are lists in `web/src/paths/paths.ts`, and the site finds the titles and times by itself. When you add a Lesson or something to solve, look at whether it belongs on one. `paths.test.ts` holds each of them to the rules in [ADR 0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md).
 
 ## Data structures and algorithms
 
@@ -146,6 +150,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Install                            | `pnpm install`                                                  |
 | Dev server                         | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Check which way folders import     | `pnpm modules:check`, part of `pnpm lint`, see below            |
 | Play the built site in a browser   | `pnpm test:browser`, see below                                  |
 | Build the static site              | `pnpm build` (output in `dist/`)                                |
 | Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
@@ -160,13 +165,24 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
-`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each Path at `/paths/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
 
 The build stops when a page about something to solve gives its answer away. For a Problem that's the name of its pattern, a search term, or anything from its solutions, the approach or the hints. `incidentPages.ts`, `reviewPages.ts` and `labPages.ts` list what it is for the others. If a page can't do without a word, such as the name of the function to write, allow it for that address in `tools/pages/neededWords.ts` (ADRs [0048](docs/adr/0048-a-problems-page-starts-with-the-task.md), [0049](docs/adr/0049-incidents-and-code-reviews-have-pages.md) and [0050](docs/adr/0050-labs-have-pages.md)).
 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
+
+## Where code goes
+
+| Folder    | What it is                             | May import      |
+| --------- | -------------------------------------- | --------------- |
+| `shared/` | What the site and the API agree on     | nothing here    |
+| `worker/` | The API                                | `shared`        |
+| `web/`    | The site                               | `shared`        |
+| `tools/`  | Builds the site and checks the content | `web`, `shared` |
+
+Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `catalog`, for example, has the list of everything on the site, so a Lesson can name a Problem without importing the feature that shows it. `pnpm modules:check` names the imports that break this and says why. When a folder needs something from one above it, such as what finds the next step after a page, `App.tsx` hands it over. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
 
 ## Browser tests
 
@@ -252,7 +268,7 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 
 A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `/labs/ticket-sale`, a link shortener at `/labs/short-links` and order confirmations at `/labs/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
-The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)). Add a new Blueprint to `catalog.ts` and to `labs.ts`, which the build writes its page from ([ADR 0050](docs/adr/0050-labs-have-pages.md)).
+The shared simulation is in `web/src/simulation/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)). Add a new Blueprint to `catalog.ts` and to `labs.ts`, which the build writes its page from ([ADR 0050](docs/adr/0050-labs-have-pages.md)).
 
 ## Interview practice
 
@@ -269,7 +285,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), is built by Cloudflare as soon as something merges.
 - **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A check that ran out of time hasn't passed. The `ready` job before it says which check is in the way. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
 
-`main` is protected: every change needs a pull request with `web`, `lessons` and `levels` passing. A release also needs `browser`. [0065](docs/adr/0065-main-releases-itself.md) explains why.
+`main` is protected: every change needs a pull request with `web`, `lessons`, `levels` and `browser` passing. The ruleset also asks for `browser-tests`, which repeats what `browser` said. [0065](docs/adr/0065-main-releases-itself.md) explains why.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
@@ -354,7 +370,7 @@ Files in `/assets` have a hash in their name, but browsers still ask whether the
 
 The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. Admins read them at `#/admin/feedback`, mark what's been handled and copy one as a draft for a ticket ([0056](docs/adr/0056-admins-read-feedback-on-the-site.md)).
 
-A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/bug-hunt/publicNames.ts` says which Level that is.
+A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/addresses/publicNames.ts` says which Level that is.
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
@@ -428,7 +444,7 @@ When it fails:
 
 1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.
 2. Load the site. The script name in the page's source should have changed, and `/api/health` should answer.
-3. Revert the change on `main` straight away. Until that merges, the next merge brings the problem back.
+3. Revert the change on `main` right away. Until that merges, the next merge brings the problem back.
 
 To undo the rollback itself, choose Promote version on the newer one.
 
@@ -458,13 +474,13 @@ Two marker comments in `project/` sources are stripped before anyone sees the co
 
 A Level can also list `leads` in `level.json`: wrong lines that a good engineer might suspect, each with a reply. A lead costs less than another wrong line. The reply says what the line does and why it isn't the bug, and never points at the faulty one. `line` is the code on that line, and recording fails if it isn't there exactly once.
 
-Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. For a line in another file, write `{ "file": …, "line": … }`. The marked line is still the one the page shows afterwards.
+Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. For a line in another file, write `{ "file": …, "line": … }`. The marked line is still the one the page shows afterward.
 
 `pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test`, `mvn test` or `python3 -m unittest`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
 
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
-It also needs a public name in `web/src/bug-hunt/publicNames.ts`, which goes in its address. Say what somebody noticed, never the cause, because people see the address before the bug ([ADR 0051](docs/adr/0051-a-bugs-address-says-what-was-noticed.md)).
+It also needs a public name in `web/src/addresses/publicNames.ts`, which goes in its address. Say what somebody noticed, never the cause, because people see the address before the bug ([ADR 0051](docs/adr/0051-a-bugs-address-says-what-was-noticed.md)).
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
 

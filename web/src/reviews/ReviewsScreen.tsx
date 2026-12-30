@@ -1,13 +1,9 @@
-import {
-  loadBestScores,
-  practicedScore,
-  resultText,
-  type KeyValueStore,
-} from '../bug-hunt/progress.ts';
+import { loadBestScores, practicedScore, resultText } from '../best-scores/bestScores.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { lessonHref, reviewHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { reviews } from './catalog.ts';
+import { reviews } from '../catalog/reviews.ts';
 import '../practice/practice.css';
 import './review-list.css';
 

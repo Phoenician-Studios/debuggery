@@ -37,8 +37,8 @@ export function GrowthChart() {
       <Plot n={n} />
       <GrowthTable n={n} />
       <p className="growth__note">
-        The times assume a hundred million simple steps a second. That’s roughly what a plain loop
-        manages in TypeScript or Java, and about ten times what it does in Python.
+        The times assume a hundred million simple steps a second, which is a rough guide for
+        TypeScript and Java. In Python, plan with ten times as long.
       </p>
     </div>
   );

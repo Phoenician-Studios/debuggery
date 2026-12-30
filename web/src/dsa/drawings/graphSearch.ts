@@ -26,8 +26,8 @@ const neighborsOf = (town: string) =>
   towns.roads.flatMap(({ from, to }) => (from === town ? [to] : to === town ? [from] : []));
 const listOf = (names: readonly string[]) => names.join(' and ');
 
-/** Searches from A in rings, with one step for each town it takes from the queue. */
-export function searchInRings(): Step[] {
+/** Searches from A level by level, with one step for each town it takes from the queue. */
+export function searchLevelByLevel(): Step[] {
   const steps: Step[] = [];
   const roadsAway = new Map([['A', 0]]);
   const queue = ['A'];
@@ -83,6 +83,6 @@ export function searchInRings(): Step[] {
 }
 
 export const graphSearch: Walkthrough = {
-  title: 'Search in rings, breadth first',
-  steps: searchInRings(),
+  title: 'Search level by level, breadth first',
+  steps: searchLevelByLevel(),
 };

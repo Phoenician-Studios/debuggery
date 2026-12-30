@@ -1,6 +1,6 @@
 > **Cross-site scripting (XSS)** is an attack in which someone gets their own code to run in your page, because the page treats their input as code instead of text.
 
-The browser can't tell that code from yours. It can read what's on the page, change what the visitor sees, and send requests to your server as that visitor. The attacker needs only one place where you print input the wrong way, and most apps print input on every page.
+The browser can't tell that code from yours. It can read what's on the page, change what the visitor sees, and send requests to your server as that visitor. The attacker needs only one place where you print input the wrong way, and many apps print input on every page.
 
 ## How text becomes code
 
@@ -68,7 +68,7 @@ Visitors now see exactly what was typed, and nothing runs. Searching the text fo
 | ------------- | ------------------------------------------------------------------------------- | ------------------------------------------ |
 | **Stored**    | Saved by your server, such as an entry in a guest book                          | Everyone who opens the page                |
 | **Reflected** | In the request, such as a search term, which the server repeats in its response | Whoever opens a link the attacker prepared |
-| **DOM-based** | Read by your own JavaScript, for example from the URL, and written to the page  | Usually whoever opens such a link          |
+| **DOM-based** | Read by your own JavaScript, for example from the URL, and written to the page  | Often whoever opens such a link            |
 
 A DOM-based attack can happen without the server ever seeing the input, because browsers don't send the part of a URL after `#`.
 

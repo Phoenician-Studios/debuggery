@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { designSteps } from '../system-design/designSteps.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';

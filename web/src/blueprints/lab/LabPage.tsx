@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { ClearableStore } from '../../bug-hunt/progress.ts';
+import type { ClearableStore } from '../../storage/store.ts';
 import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { blueprintHref, labsHref } from '../../addresses/hrefs.ts';
@@ -9,7 +9,7 @@ import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
 import { Workspace } from '../../workspace/Workspace.tsx';
 import { nextInList } from '../../next-step/nextInList.ts';
 import { LateNextStep, useNextStepAhead } from '../../next-step/LateNextStep.tsx';
-import { blueprints, pageKind } from '../catalog.ts';
+import { blueprints, pageKind } from '../../catalog/blueprints.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { CrowdPicker } from './CrowdPicker.tsx';

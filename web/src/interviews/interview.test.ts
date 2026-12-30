@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { blueprints } from '../blueprints/catalog.ts';
-import { findLesson } from '../lessons/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { routeAt } from '../addresses/route.ts';
 import { chatApp } from './chat-app/chatApp.ts';
-import { interviews } from './catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import { minutesOf, stepNumbers } from './interview.ts';
 import { newsFeed } from './news-feed/newsFeed.ts';
 import { rateLimiter } from './rate-limiter/rateLimiter.ts';

@@ -4,7 +4,7 @@ Your code already checks data before it saves it, so why repeat the rule in the 
 
 A library keeps members and their loans. These are the rules it gives to the database:
 
-- The **primary key** is the column that identifies a row, so it's unique and never `null`.
+- The **primary key** is the column, or group of columns, that identifies a row, so it's unique and never `null`.
 - `unique` on the email means that no two members can have the same one.
 - `references member` makes `member_id` a **foreign key**: each loan has to belong to a member who exists. Keeping such references valid is called **referential integrity**.
 - `check` can hold any rule about the row, here that a loan lasts from 1 to 60 days.

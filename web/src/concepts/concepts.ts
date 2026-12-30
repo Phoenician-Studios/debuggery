@@ -40,7 +40,7 @@ const concepts = {
   narrowing: { name: 'Type narrowing', about: 'Checks that give a value a more specific type.' },
   conversions: {
     name: 'Type conversion',
-    about: 'Turning a value into another type, on purpose or not.',
+    about: 'Converting a value to another type, on purpose or not.',
   },
   dates: { name: 'Dates and times', about: 'Calendar days, moments in time and time zones.' },
   remainders: { name: 'Modulo', about: 'What is left over after dividing.' },
@@ -79,7 +79,7 @@ const concepts = {
   },
   equality: { name: 'Equality', about: 'When two values count as the same.' },
   exceptions: { name: 'Exceptions', about: 'Raising errors, and handling them.' },
-  concurrency: { name: 'Concurrency', about: 'Several tasks in progress during the same time.' },
+  concurrency: { name: 'Concurrency', about: 'Several tasks in progress during the same period.' },
   'dependency-injection': {
     name: 'Dependency injection',
     about: 'A class gets the objects it needs from outside.',
@@ -151,6 +151,15 @@ const concepts = {
   architecture: {
     name: 'Architecture styles',
     about: 'How an application is divided into parts that are deployed together or apart.',
+  },
+  'language-models': {
+    name: 'Language models',
+    about: 'Models that generate text, and the requests an application sends them.',
+  },
+  'tool-use': {
+    name: 'Tool use',
+    about:
+      'A model asks the application to call a function, and the application decides whether to run it.',
   },
   monitoring: {
     name: 'Monitoring',

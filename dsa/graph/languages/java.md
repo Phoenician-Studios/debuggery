@@ -1,4 +1,4 @@
-The standard library of Java has no graph. You build one from a `Map` of lists, and `computeIfAbsent` creates the list when a node comes up for the first time. In this example, each record says who follows whom:
+The standard library of Java has no graph class. You build one from a `Map` of lists, and `computeIfAbsent` creates the list when a node comes up for the first time. In this example, each record says who follows whom:
 
 ```java
 record Follow(String from, String to) {}

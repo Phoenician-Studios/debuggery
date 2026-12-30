@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { topics } from '../dsa/catalog.ts';
-import { subjects } from '../dsa/subjects.ts';
-import { lessonsIn } from '../lessons/catalog.ts';
-import { trackIds } from '../lessons/trackIds.ts';
+import { lessonsIn } from '../catalog/lessons.ts';
+import { topics } from '../catalog/topics.ts';
+import { subjects } from '../subjects/topicSubjects.ts';
+import { trackIds } from '../subjects/trackIds.ts';
 import { lessonPages, pageCount, topicPages } from './trackPages.ts';
 
 it.each(trackIds)('lists every lesson of %s once, in reading order', (id) => {

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { incidentHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
-import { incidents } from './catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import IncidentsScreen from './IncidentsScreen.tsx';
 
 window.scrollTo = vi.fn();

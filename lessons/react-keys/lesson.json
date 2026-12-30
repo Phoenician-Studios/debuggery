@@ -6,6 +6,7 @@
   "buildsOn": ["react-state"],
   "title": "Lists and keys",
   "summary": "How React decides which row is which.",
+  "terms": ["index as key", "reconciliation", "key prop", "crypto.randomUUID"],
   "minutes": 5,
   "concepts": ["components", "state"]
 }

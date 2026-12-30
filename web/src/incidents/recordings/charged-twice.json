@@ -38,11 +38,11 @@
       "result": "Whatever happened to the first try, the provider can tell that the second one is the same payment.",
       "tests": [
         {
-          "name": "a slow answer doesn't lead to a second charge",
+          "name": "a slow response doesn't lead to a second charge",
           "passed": true
         },
         {
-          "name": "when the answer gets lost, the customer isn't charged again",
+          "name": "when the response gets lost, the customer isn't charged again",
           "passed": true
         },
         {
@@ -67,11 +67,11 @@
       "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the response gets lost on the way back, the customer still pays twice.",
       "tests": [
         {
-          "name": "when the answer gets lost, the customer isn't charged again",
+          "name": "when the response gets lost, the customer isn't charged again",
           "passed": false
         },
         {
-          "name": "a slow answer doesn't lead to a second charge",
+          "name": "a slow response doesn't lead to a second charge",
           "passed": true
         },
         {
@@ -96,7 +96,7 @@
       "result": "A slow charge isn't in the list yet when we ask. It goes through a moment later, and so does the second one.",
       "tests": [
         {
-          "name": "a slow answer doesn't lead to a second charge",
+          "name": "a slow response doesn't lead to a second charge",
           "passed": false
         },
         {
@@ -104,7 +104,7 @@
           "passed": false
         },
         {
-          "name": "when the answer gets lost, the customer isn't charged again",
+          "name": "when the response gets lost, the customer isn't charged again",
           "passed": true
         },
         {
@@ -133,11 +133,11 @@
           "passed": false
         },
         {
-          "name": "a slow answer doesn't lead to a second charge",
+          "name": "a slow response doesn't lead to a second charge",
           "passed": true
         },
         {
-          "name": "when the answer gets lost, the customer isn't charged again",
+          "name": "when the response gets lost, the customer isn't charged again",
           "passed": true
         },
         {
@@ -174,7 +174,7 @@
     }
   ],
   "impact": "Priya, Lucia and Femi each paid twice for one order. Together they're owed $225.00.",
-  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No response means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. An operation is idempotent when doing it more than once has the same effect as doing it once. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to respond, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
+  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No response means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. An operation is idempotent when doing it more than once has the same effect as doing it once. Our key was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to respond, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
   "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
   "timeline": [
     {
@@ -279,27 +279,27 @@
         "    this.deps = deps;",
         "  }",
         "",
-        "  /** Takes the payment for an order, trying again when the provider doesn't answer. */",
+        "  /** Takes the payment for an order, trying again when the provider doesn't respond. */",
         "  async take(order: Order): Promise<Charge> {",
         "    const { provider, clock, log, newKey } = this.deps;",
         "",
         "    for (let attempt = 1; attempt <= paymentTries; attempt += 1) {",
         "      log.info('charging card', { order: order.id, attempt });",
         "      try {",
-        "        const answer = provider.charge({",
+        "        const response = provider.charge({",
         "          orderId: order.id,",
         "          customer: order.customer,",
         "          amountCents: order.totalCents,",
         "          idempotencyKey: newKey(),",
         "        });",
-        "        return await clock.withTimeout(answer, paymentTimeoutMs);",
+        "        return await clock.withTimeout(response, paymentTimeoutMs);",
         "      } catch (error) {",
         "        if (error instanceof CardDeclined) throw error;",
-        "        log.warn('no answer from payment provider', { order: order.id, attempt });",
+        "        log.warn('no response from payment provider', { order: order.id, attempt });",
         "      }",
         "      if (attempt < paymentTries) await clock.sleep(retryDelayMs);",
         "    }",
-        "    throw new PaymentUnclear(`No answer about the payment for ${order.id}`);",
+        "    throw new PaymentUnclear(`No response about the payment for ${order.id}`);",
         "  }",
         "}"
       ]
@@ -313,7 +313,7 @@
         "   * Charges the customer's card.",
         "   *",
         "   * The provider remembers each idempotency key for 24 hours. Requests with the same key",
-        "   * count as one charge, and they all get that charge's answer.",
+        "   * count as one charge, and they all get that charge's response.",
         "   */",
         "  charge(request: ChargeRequest): Promise<Charge>;",
         "",
@@ -340,7 +340,7 @@
     {
       "path": "src/config.ts",
       "lines": [
-        "/** How long we wait for the payment provider to answer before we give up on a try. */",
+        "/** How long we wait for the payment provider to respond before we give up on a try. */",
         "export const paymentTimeoutMs = 2_000;",
         "",
         "/** How many times we try to take a payment, counting the first. */",
@@ -630,7 +630,7 @@
     {
       "at": "2026-11-12T18:34:22.000Z",
       "level": "warn",
-      "message": "no answer from payment provider",
+      "message": "no response from payment provider",
       "fields": {
         "order": "F-2044",
         "attempt": 1
@@ -745,7 +745,7 @@
     {
       "at": "2026-11-12T18:37:33.000Z",
       "level": "warn",
-      "message": "no answer from payment provider",
+      "message": "no response from payment provider",
       "fields": {
         "order": "F-2046",
         "attempt": 1
@@ -860,7 +860,7 @@
     {
       "at": "2026-11-12T18:38:55.000Z",
       "level": "warn",
-      "message": "no answer from payment provider",
+      "message": "no response from payment provider",
       "fields": {
         "order": "F-2048",
         "attempt": 1
@@ -1019,7 +1019,7 @@
     {
       "at": "2026-11-12T18:41:44.000Z",
       "level": "warn",
-      "message": "no answer from payment provider",
+      "message": "no response from payment provider",
       "fields": {
         "order": "F-2051",
         "attempt": 1
@@ -1573,7 +1573,7 @@
           "path": "src/config.ts",
           "lines": [
             "@@ -1,5 +1,5 @@",
-            " /** How long we wait for the payment provider to answer before we give up on a try. */",
+            " /** How long we wait for the payment provider to respond before we give up on a try. */",
             "-export const paymentTimeoutMs = 10_000;",
             "+export const paymentTimeoutMs = 2_000;",
             " ",
@@ -1611,7 +1611,7 @@
       "path": "src/payments.ts",
       "lines": [
         "@@ -24,6 +24,8 @@ export class Payments {",
-        "   /** Takes the payment for an order, trying again when the provider doesn't answer. */",
+        "   /** Takes the payment for an order, trying again when the provider doesn't respond. */",
         "   async take(order: Order): Promise<Charge> {",
         "     const { provider, clock, log, newKey } = this.deps;",
         "+    // Every try is the same payment, so they all carry the same key.",
@@ -1626,7 +1626,7 @@
         "-          idempotencyKey: newKey(),",
         "+          idempotencyKey,",
         "         });",
-        "         return await clock.withTimeout(answer, paymentTimeoutMs);",
+        "         return await clock.withTimeout(response, paymentTimeoutMs);",
         "       } catch (error) {"
       ]
     }

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { conceptIds, relatedBy } from '../concepts/concepts.ts';
-import { levels } from '../bug-hunt/catalog.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { lessons } from '../lessons/catalog.ts';
+import { levels } from '../catalog/levels.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { lessons } from '../catalog/lessons.ts';
 import { allPassed } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { runQueryInPlace } from '../runner/sql/runQueryInPlace.ts';
 import { complexityTitle, splitApproach } from './lastQuestion.ts';
-import { problems } from './catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { wholeProblems } from '../test/problems.ts';
 import { projectFor } from './problem.ts';
 

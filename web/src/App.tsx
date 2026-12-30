@@ -1,27 +1,29 @@
 import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react';
 import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
-import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
-import { findLevel } from './bug-hunt/catalog.ts';
-import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
+import { FallbackBoundary } from './practice/FallbackBoundary.tsx';
+import { findLevel } from './catalog/levels.ts';
+import { browserStore, type ClearableStore } from './storage/store.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
 import { placeOf } from './addresses/place.ts';
 import { movedTo, routeAt, type Route } from './addresses/route.ts';
-import { isAt, type BuiltPage } from './builtPage.ts';
+import { isAt, type BuiltPage } from './page-loading/builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
-import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
+import { loadLastView, saveLastView, viewOf, viewHrefs } from './view-switch/lastView.ts';
 import { Loading, type LoadingProps } from './Loading.tsx';
-import { loadPageFile } from './loadPageFile.ts';
+import { loadPageFile } from './page-loading/loadPageFile.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
-import { LostScreen } from './LostScreen.tsx';
-import { MovedPage } from './MovedPage.tsx';
+import { LostScreen } from './page-loading/LostScreen.tsx';
+import { MovedPage } from './page-loading/MovedPage.tsx';
+import { SuggesterContext } from './next-step/suggesterContext.ts';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { useAccount, type Account } from './progress-sync/useAccount.ts';
-import { tellOthers, useSaved } from './settings/useSaved.ts';
+import { useAccount, type Account } from './account/useAccount.ts';
+import { tellOthers, useSaved } from './storage/useSaved.ts';
+import { suggester } from './suggestions/suggester.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
@@ -51,6 +53,7 @@ const InterviewPlanSection = lazy(() =>
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
+const PathSection = lazy(() => loadPageFile('path', () => import('./paths/PathSection.tsx')));
 const ProblemsScreen = lazy(() =>
   loadPageFile('problems', () => import('./problems/ProblemsScreen.tsx')),
 );
@@ -143,15 +146,22 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
         />
       </FallbackBoundary>
       <main>
-        <LoadBoundary page={address}>
-          <Suspense fallback={<Loading {...loadingAt(route)} />}>
-            {builtPage && isAt(builtPage, address) ? (
-              builtPage.render({ store, route, onProgress: account.save })
-            ) : (
-              <Page route={route} address={address} store={store} account={{ ...account, reset }} />
-            )}
-          </Suspense>
-        </LoadBoundary>
+        <SuggesterContext value={suggester}>
+          <LoadBoundary page={address}>
+            <Suspense fallback={<Loading {...loadingAt(route)} />}>
+              {builtPage && isAt(builtPage, address) ? (
+                builtPage.render({ store, route, onProgress: account.save })
+              ) : (
+                <Page
+                  route={route}
+                  address={address}
+                  store={store}
+                  account={{ ...account, reset }}
+                />
+              )}
+            </Suspense>
+          </LoadBoundary>
+        </SuggesterContext>
       </main>
       <FallbackBoundary fallback={null}>
         <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={hasPlan} />
@@ -212,6 +222,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <LearnSection store={store} />;
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
+    case 'path':
+      return <PathSection pathId={route.pathId} store={store} />;
     case 'lesson':
       return <LessonSection lessonId={route.lessonId} language={route.language} store={store} />;
     case 'topics':

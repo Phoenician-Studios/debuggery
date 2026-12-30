@@ -1,10 +1,10 @@
 `sort` changes the array and returns the same one. `toSorted` doesn't touch it and returns a new one. Both are stable.
 
-Without an argument, both compare the items as text, even if they're numbers. So always pass a function for numbers. It returns a negative number if `a` comes first, a positive one if `b` does, and 0 if they're equal.
+Without an argument, both compare the items as strings, even if they're numbers. So always pass a function for numbers. It returns a negative number if `a` comes first, a positive one if `b` does, and 0 if they're equal.
 
 ```ts
 const prices = [30, 4, 100];
-console.log('As text:', prices.toSorted());
+console.log('As strings:', prices.toSorted());
 console.log(
   'As numbers:',
   prices.toSorted((a, b) => a - b),
@@ -13,12 +13,12 @@ console.log('Unchanged:', prices);
 ```
 
 ```output
-As text: [ 100, 30, 4 ]
+As strings: [ 100, 30, 4 ]
 As numbers: [ 4, 30, 100 ]
 Unchanged: [ 30, 4, 100 ]
 ```
 
-To decide ties with a second rule, use `||`. It goes on to the second comparison when the first one returns 0. For names that people will read, use `localeCompare`. It treats "é" like an "e", and it doesn't put all the lower-case names at the end:
+To decide ties with a second rule, use `||`. It goes on to the second comparison when the first one returns 0. For names that people will read, use `localeCompare`. It treats "é" like an "e", and it doesn't put all the lowercase names at the end:
 
 ```ts
 const people = [

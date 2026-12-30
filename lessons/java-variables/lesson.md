@@ -41,7 +41,7 @@ Ana swam 500.0 meters
 
 Java has two kinds of type:
 
-- A variable of a **primitive type** holds the value itself. There are eight primitive types, and the ones you'll use most are `int` and `long` for whole numbers, `double` for numbers with a fraction, and `boolean` for true or false.
+- A variable of a **primitive type** holds the value itself. There are eight primitive types, and the ones you'll use most are `int` and `long` for integers, which are whole numbers, `double` for numbers with a fraction, and `boolean` for true or false.
 - A variable of a **reference type** holds a reference to an object. `String`, arrays and all classes are reference types. Two variables can refer to the same object, so a change made through one of them is visible through the other.
 
 ## reassigning
@@ -80,7 +80,7 @@ void main() {
 42
 ```
 
-Java is statically typed. When one side of `+` is a `String`, the result is a `String` too, and the compiler won't assign that to an `int`. The mistake never reaches production. You still have to convert the text yourself, and `Integer.parseInt` throws a `NumberFormatException` if it isn't a whole number.
+Java is statically typed. When one side of `+` is a `String`, the result is a `String` too, and the compiler won't assign that to an `int`. The mistake never reaches production. You still have to convert the text yourself, and `Integer.parseInt` throws a `NumberFormatException` if the text isn't an integer.
 
 The compiler checks types, however, and not whether the result makes sense. `IO.println(age + 1)` compiles, because any value can be printed, and it prints 411.
 

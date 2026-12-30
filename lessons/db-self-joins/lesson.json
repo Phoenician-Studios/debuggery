@@ -1,0 +1,20 @@
+{
+  "id": "db-self-joins",
+  "track": "databases",
+  "order": 15,
+  "stage": "harder-questions",
+  "buildsOn": ["db-joins", "db-subqueries"],
+  "title": "Self joins and recursive queries",
+  "summary": "Rows that refer to other rows of the same table, from one manager up to a whole tree.",
+  "terms": [
+    "self join",
+    "recursive CTE",
+    "WITH RECURSIVE",
+    "hierarchy",
+    "tree",
+    "adjacency list",
+    "cycle"
+  ],
+  "minutes": 8,
+  "concepts": ["joins", "queries"]
+}

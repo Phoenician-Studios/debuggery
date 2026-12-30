@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from '../bug-hunt/catalog.ts';
-import { colorCode } from '../editor/colorCode.ts';
-import { getsNoEasier } from '../learn/depth.ts';
-import { lessons, lessonsIn } from './catalog.ts';
-import { colorFile } from './colorFile.ts';
+import { lessons, lessonsIn } from '../catalog/lessons.ts';
+import { levels } from '../catalog/levels.ts';
+import { colorCode } from '../code/colorCode.ts';
+import { colorFile } from '../code/colorFile.ts';
+import { getsNoEasier } from '../subjects/depth.ts';
+import { trackIds } from '../subjects/trackIds.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import { opensWithDefinition } from './definition.ts';
 import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
-import { trackIds } from './trackIds.ts';
-import { findTrack } from './tracks.ts';
 
 it('names the experiments in a lesson', () => {
   const experiment = { kind: 'experiment', name: 'retry-storm' } as const;
@@ -155,10 +155,52 @@ describe('parseLesson', () => {
             java: colorCode(java, 'java'),
             python: colorCode(python, 'python'),
           },
-          output: 'Hello',
+          output: { typescript: 'Hello', java: 'Hello', python: 'Hello' },
         },
         { kind: 'prose', html: '<p>After</p>\n', sections: [] },
       ]);
+    });
+
+    it('keeps the output of each version, when they print different things', () => {
+      const outputOf = (text: string) => `\`\`\`output\n${text}\n\`\`\``;
+      const markdown = [
+        blocks.ts,
+        outputOf('from TypeScript'),
+        blocks.java,
+        outputOf('from Java'),
+        blocks.python,
+        outputOf('from Python'),
+        'After',
+      ];
+      const [example, after] = parseLesson(markdown.join('\n\n'), format);
+      expect(example).toMatchObject({
+        code: { typescript, java, python },
+        output: { typescript: 'from TypeScript', java: 'from Java', python: 'from Python' },
+      });
+      expect(after).toMatchObject({ html: '<p>After</p>\n' });
+    });
+
+    it('refuses the same output after each version', () => {
+      const markdown = [
+        blocks.ts,
+        blocks.output,
+        blocks.java,
+        blocks.output,
+        blocks.python,
+        blocks.output,
+      ];
+      expect(() => parseLesson(markdown.join('\n\n'), format)).toThrow(
+        'All versions of this example print the same, so they need one output, after the last',
+      );
+    });
+
+    it("keeps an example in the track's own language apart from them", () => {
+      const sql = { codeBlock: 'sql', language: 'sql', inEveryLanguage: true } as const;
+      const query = '```sql\nselect 1 as one;\n```\n\n```output\n one\n-----\n 1\n```';
+      const markdown = [query, blocks.ts, blocks.java, blocks.python, blocks.output];
+      const parts = parseLesson(markdown.join('\n\n'), sql);
+      expect(parts.map(({ kind }) => kind)).toEqual(['example', 'example-in-every-language']);
+      expect(parts[0]).toMatchObject({ code: 'select 1 as one;', output: ' one\n-----\n 1' });
     });
 
     it.each([
@@ -170,6 +212,10 @@ describe('parseLesson', () => {
       ['has no output', [blocks.ts, blocks.java, blocks.python, 'Text']],
       ['ends too early', [blocks.ts]],
       ['has an output for one language', [blocks.ts, blocks.output, blocks.java, blocks.python]],
+      [
+        'has an output for two languages',
+        [blocks.ts, blocks.output, blocks.java, blocks.output, blocks.python],
+      ],
     ])('refuses an example that %s', (_name, markdown) => {
       expect(() => parseLesson(markdown.join('\n\n'), format)).toThrow(
         'needs a block for each language (ts, java, python) and then one output',

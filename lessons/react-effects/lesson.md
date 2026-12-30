@@ -1,6 +1,6 @@
 > An **effect** is code that React runs after it has updated the page, to keep something outside React in sync with the component, such as a timer, a subscription or a request to a server.
 
-A component's function should only work out what the page looks like. React may call it many times, so opening a connection in there would open one on every render. `useEffect` is the place for that code. It also has to say how to undo what it started, because a page that never closes its connections keeps receiving updates for things that nobody is looking at.
+A component's function should only calculate what the page looks like. React may call it many times, so opening a connection in there would open one on every render. `useEffect` is the place for that code. It also has to say how to undo what it started, because a page that never closes its connections keeps receiving updates for things that nobody is looking at.
 
 An online editor shows who else has a document open. While someone looks at a document, the page holds a connection for it. `connect` opens the connection and returns a function that closes it.
 
@@ -265,7 +265,7 @@ Wait 200 ms
   Page: (no change)
 ```
 
-Every run of the effect has an `isCurrent` of its own, so the cleanup function only switches off the request that belongs to it. Because the order is stored with its city, the page never shows the previous city under the next order while it waits. In a real project, a library such as TanStack Query usually does this for you, and handles errors, retries and caching as well.
+Every run of the effect has an `isCurrent` of its own, so the cleanup function only switches off the request that belongs to it. Because the order is stored with its city, the page never shows the previous city under the next order while it waits. In a real project, a library such as TanStack Query often does this for you, and handles errors, retries and caching as well.
 
 ## When you don't need an effect
 
@@ -284,6 +284,6 @@ Answer out loud before you open the points: **when does an effect run, and what 
 - The cleanup runs before the effect runs again and when the component unmounts.
 - It stops what the effect started: a timer, a subscription, a request whose response is no longer wanted.
 - A missing dependency leaves the effect with a value from an old render.
-- Values that can be worked out while rendering, and answers to a click, don't need an effect.
+- Values that can be calculated while rendering, and answers to a click, don't need an effect.
 
 </details>

@@ -93,7 +93,7 @@ console.log(greet());
 Good evening, Ana
 ```
 
-That's behind a well-known question. If you create callbacks in a loop that starts with `for (var i = 0; i < 3; i++)`, and they run later, all of them print 3. They share a single `i`, and by then it has reached 3. With `let`, each round of the loop has an `i` of its own, and they print 0, 1 and 2.
+That's behind a well-known question. If you create callbacks in a loop that starts with `for (var i = 0; i < 3; i++)`, and they run later, all of them print 3. They share a single `i`, and by then it has reached 3. With `let`, each iteration of the loop has an `i` of its own, and they print 0, 1 and 2.
 
 Because the closure needs the variable, JavaScript has to keep it in memory for as long as the function exists. That's rarely a problem. When a function lives as long as the page and refers to something large, it's one of the causes of a [memory leak](/lessons/memory-leaks).
 

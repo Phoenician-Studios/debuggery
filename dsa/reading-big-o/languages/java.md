@@ -1,4 +1,4 @@
-In Java, many steps are hidden in streams, because a stream is a loop too. It stops as soon as it has the answer. This one looks for the first price above 10, and notes every price that it looked at:
+In Java, many steps are hidden in streams, because a stream is a loop too. With a short-circuiting operation such as `findFirst`, it stops as soon as it has the answer. This one looks for the first price above 10, and records every price that it looked at:
 
 ```java
 void main() {

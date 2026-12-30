@@ -1,4 +1,4 @@
-If a function calls itself too often, the call stack is full and JavaScript throws an error, which is a `RangeError` in most browsers and an `InternalError` in Firefox. The limit depends on the engine and on how much each call has to keep, and it's often around ten thousand calls:
+If a function calls itself too often, the call stack is full and JavaScript throws an error, which is a `RangeError` in Chrome, Safari and Node.js, and an `InternalError` in Firefox. The limit depends on the engine and on how much each call has to keep, and it's often around ten thousand calls:
 
 ```ts
 const depth = (n: number): number => (n === 0 ? 0 : 1 + depth(n - 1));

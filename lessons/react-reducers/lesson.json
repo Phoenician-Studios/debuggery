@@ -5,7 +5,7 @@
   "stage": "real-screens",
   "buildsOn": ["react-state"],
   "title": "Reducers",
-  "summary": "Four booleans allow sixteen situations. You wanted four.",
+  "summary": "How to describe the situations a screen can be in, so that an impossible one can't be written down.",
   "terms": ["useReducer", "dispatch", "discriminated union", "pure function"],
   "minutes": 5,
   "concepts": ["state", "narrowing"]

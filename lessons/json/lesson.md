@@ -36,13 +36,13 @@ The hotel is gone, the budget has become `null`, and the seats and the museum ha
 | `Map`, `Set`            | `{}`, without the contents         |
 | `bigint`, or a cycle    | It throws a `TypeError`            |
 
-A **cycle** is an object that contains itself, directly or through others.
+An object has a **cycle**, also called a circular reference, when it refers to itself, directly or through others.
 
 This is also why `JSON.parse(JSON.stringify(value))` isn't a safe way to copy an object, although you'll see it in a lot of code. Use `structuredClone`, which keeps dates, Maps, Sets and cycles, and throws an error for a function.
 
 ## Saving a Map
 
-`JSON.stringify` reads an object's properties, and a Map doesn't keep its entries there. Turn it into something that JSON has, such as an array of pairs, and turn it back when you read it:
+`JSON.stringify` reads an object's properties, and a Map doesn't keep its entries there. Convert it to something that JSON has, such as an array of pairs, and convert it back when you read it:
 
 ```ts
 const seats = new Map([
@@ -62,7 +62,7 @@ console.log(again.get('Ben'));
 12B
 ```
 
-`Object.fromEntries(seats)` gives you an object instead, which is easier to read in the text. It turns every key into a string.
+`Object.fromEntries(seats)` gives you an object instead, which is easier to read in the text. Its keys become strings, so the number 1 and the string `'1'` end up as one key.
 
 Whatever you save, test the whole round trip: write the value, read it back and compare the two. A test that only looks at the writing half can't notice that something is missing.
 

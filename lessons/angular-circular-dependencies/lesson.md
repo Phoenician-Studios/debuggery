@@ -1,4 +1,4 @@
-> A **circular dependency** is when two or more services need each other, directly or through others, so none of them can be created first.
+> A **circular dependency** is a chain of dependencies that leads back to its start: two or more services need each other, directly or through others, so none of them can be created first.
 
 Nobody plans one. A service gets one more dependency for a good reason, and that dependency already needed the service, perhaps through two others. The error then appears in a part of the application that you didn't touch. It's also a sign that something is in the wrong place: services in a circle can't be understood, tested or reused without each other.
 
@@ -137,7 +137,7 @@ Click "Sign out"
   Gone: [Sign out]
 ```
 
-`Session` still needs `ActivityLog`, but not the other way round. The log no longer cares where the name comes from, so it's easier to test, and other parts of the application can use it before anyone has signed in.
+`Session` still needs `ActivityLog`, but not the other way around. The log no longer cares where the name comes from, so it's easier to test, and other parts of the application can use it before anyone has signed in.
 
 ## Move what both need into a third service
 
@@ -218,3 +218,18 @@ There's one circle that you won't see when the application starts. A service sen
 ## Files that import each other
 
 Two files can form a circle too, even when no service is involved. The error then says `Cannot access 'X' before initialization`, or something is `undefined` although it's clearly exported. A frequent cause is an `index.ts` that exports everything in a folder, while a file in that same folder imports from it. Import the file directly there. To find the other circles, run `madge --circular`, or turn on the lint rule `import/no-cycle`.
+
+## Explain it
+
+Answer out loud before you open the points: **Angular reports a circular dependency between your services. How do you fix it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Two or more services need each other, directly or through others, so none of them can be created first. The path in the error lists them.
+- Look for the service that needs the least from the one it asks for. Often it's a single value, which the caller can pass to its method.
+- If many places would have to pass it, move what both services need into a third one that depends on neither.
+- Getting the service later through `Injector` only hides the circle. Do that when you can't change either of them.
+- Files can import each other in a circle too, often through an `index.ts`. That's a different error, and importing the file directly fixes it.
+
+</details>

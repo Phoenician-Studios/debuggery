@@ -39,7 +39,7 @@ class MergingHeap:
         return item
 
     def absorb(self, other: MergingHeap) -> None:
-        """Takes everything from the other heap, which is empty afterwards."""
+        """Takes everything from the other heap, which is empty afterward."""
         self._top = merge(self._top, other._top)
         other._top = None
 

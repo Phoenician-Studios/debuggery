@@ -80,7 +80,7 @@ The click changed `id`, so Angular canceled the first request and sent a new one
 
 ## httpResource
 
-For requests to your own API, `httpResource` is shorter. It uses `HttpClient`, so everything that you've set up there for all requests, such as sending a token, works here as well:
+For requests to your own API, `httpResource` is shorter. It uses `HttpClient`, so your **interceptors** work here as well. Those are functions that every request goes through, for example to add a token:
 
 `httpResource<Book>(() => '/api/books/' + this.id())`
 
@@ -205,4 +205,19 @@ The first attempt failed. The list stayed as it was, and the message says what t
 
 ## Where RxJS still fits
 
-A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and a server that keeps sending gives you more than one response. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.
+A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and a server that keeps sending gives you more than one response. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` loads from one, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.
+
+## Explain it
+
+Answer out loud before you open the points: **how do you load data into an Angular component, and which cases does the page have to handle?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- With a `resource`, you say which signals the request depends on and how to send it. For your own API, `httpResource` is shorter and uses your interceptors.
+- The page handles three cases: it's still loading, it failed, or there's a value. Check the error first, because reading the value throws one when loading has failed.
+- When the visitor picks something else, the first request is canceled. So a late response can't replace the right one.
+- The type in `httpResource<Book>` is only a claim. Check the shape of the response at runtime.
+- Don't save with it, because it could cancel the request. Save with an ordinary method, and then call `reload`.
+
+</details>

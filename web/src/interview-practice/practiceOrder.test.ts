@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import {
+  questionId,
+  type PracticeQuestion,
+  type QuestionSubject,
+} from '../catalog/practiceQuestion.ts';
 import { inPracticeOrder, nextQuestion, questionsAbout } from './practiceOrder.ts';
-import { questionId, type PracticeQuestion, type QuestionSubject } from './question.ts';
 
 const ask = (subject: QuestionSubject, pageId: string): PracticeQuestion => ({
   source: 'lesson',

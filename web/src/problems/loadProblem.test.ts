@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { problems } from './catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { loadedProblem, loadProblem } from './loadProblem.ts';
 
 describe('loadProblem', () => {

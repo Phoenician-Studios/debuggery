@@ -1,6 +1,6 @@
 import type { Play, PlayEvent } from '../../../shared/plays.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { loadIds, saveIds } from '../storedIds.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { loadIds, saveIds } from '../storage/storedIds.ts';
 import { sendPlay } from './sendPlay.ts';
 
 /** What this browser has already counted, so that it never counts the same thing twice. */

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import {
   emptyCaseFile,
   hasStarted,
@@ -9,7 +10,6 @@ import {
   type CaseFile,
 } from './caseFile.ts';
 import { loadIncident } from './loadIncident.ts';
-import type { IncidentRecording } from './recording.ts';
 
 const incident = await loadIncident('charged-twice');
 const other = await loadIncident('missing-boxes');
@@ -47,15 +47,6 @@ it('carries on when only the colors of the code have changed', () => {
     fixes: incident.fixes.map((fix) => ({ ...fix, colored: undefined })),
   };
   expect(loadCaseFile(store, recolored)).toEqual(caseFile);
-});
-
-// Goes with the table it's about. If the words of missing-boxes change first, use another incident.
-it('opens an investigation that was saved when the colors still counted', () => {
-  const store = inMemoryStore();
-  const saved = { 'missing-boxes': { fingerprint: 2785191824, actions: [], notes: 'Vans?' } };
-  store.setItem('debuggery.incidents.investigations', JSON.stringify(saved));
-  expect(loadCaseFile(store, other).notes).toBe('Vans?');
-  expect(loadCaseFile(store, { ...other, hints: ['A new hint.'] })).toEqual(emptyCaseFile);
 });
 
 it.each([

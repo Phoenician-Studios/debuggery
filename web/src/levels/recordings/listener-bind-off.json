@@ -148,7 +148,7 @@
   "bestPractice": "To remove a listener you need the exact function you added. Bind once, or use an arrow function stored in a class field, and pass that same reference to both calls. Better still, have on() return an unsubscribe function, or use an AbortSignal, so callers can't get it wrong.",
   "pattern": {
     "name": "Memory leak",
-    "definition": "Memory that's no longer needed is never freed, because something still refers to it."
+    "definition": "Memory that's no longer needed is never released. In a language with garbage collection, the cause is a reference that still leads to it."
   },
   "project": {
     "files": {

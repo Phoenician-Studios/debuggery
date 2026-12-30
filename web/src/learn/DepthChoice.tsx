@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { depths, type Depth } from './depth.ts';
-import { depthNames } from './depthNames.ts';
+import { depths, type Depth } from '../subjects/depth.ts';
+import { depthNames } from '../subjects/depthNames.ts';
 
 interface DepthChoiceProps {
   /** Undefined shows everything. */

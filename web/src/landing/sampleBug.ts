@@ -49,13 +49,13 @@ export const sampleBug = {
   report: 'The tenth stamp should earn a free coffee. Customers only get it on the eleventh.',
   file: { path: 'loyaltyCard.js', lines: colored.map(textOf), colored },
   fault: { file: 'loyaltyCard.js', line: 3 },
-  /** What the code worked out when a card with nine stamps got its tenth. */
+  /** What the code calculated when a card with nine stamps got its tenth. */
   tenthStamp: { stamps: 10, isFree: false },
   /** Why each of the other lines is fine, by its number. */
   innocent: {
     1: 'That line only names the function.',
     2: 'That line is fine. Every coffee adds one stamp.',
-    4: 'That line is fine. It hands back what the lines above worked out.',
+    4: 'That line is fine. It hands back what the lines above calculated.',
     5: 'That’s only the closing bracket.',
   } as Readonly<Record<number, string>>,
   /** The faulty line, written the way it should have been. */

@@ -15,7 +15,7 @@
     },
     {
       "letter": "E",
-      "meaning": "how many connections there are"
+      "meaning": "how many edges there are"
     }
   ],
   "builds": [
@@ -45,9 +45,9 @@
       "why": "Dijkstra never goes back to a place it has settled."
     },
     {
-      "operation": "Notices a loop that keeps getting cheaper",
+      "operation": "Detects a negative cycle",
       "costs": ["No", "Yes"],
-      "why": "If one more round still improves something, there's no shortest path."
+      "why": "That's a loop that keeps getting cheaper. If one more round still improves something, there is one, and there's no shortest path."
     }
   ]
 }

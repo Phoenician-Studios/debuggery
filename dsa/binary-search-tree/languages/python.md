@@ -18,14 +18,14 @@ First from 3 pm on: 1530
 From 10 am to 4 pm: [1100, 1300, 1530]
 ```
 
-`bisect_left` returns the position before any equal values, and `bisect_right` the one after them. Both take a `key`, so a list of tuples or objects can be sorted by one of their fields:
+`bisect_left` returns the index before any equal values, and `bisect_right` the one after them. Both take a `key`, so a list of tuples or objects can be sorted by one of their fields:
 
 ```python
 from bisect import bisect_left
 
 people = [("Ana", 28), ("Bo", 35), ("Cy", 52)]
-position = bisect_left(people, 40, key=lambda person: person[1])
-print("First one aged 40 or more:", people[position])
+index = bisect_left(people, 40, key=lambda person: person[1])
+print("First one aged 40 or more:", people[index])
 ```
 
 ```output

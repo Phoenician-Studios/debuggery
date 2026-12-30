@@ -5,19 +5,19 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { App } from '../App.tsx';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { colorCode } from '../editor/colorCode.ts';
+import { findLesson } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { openBuiltPage } from '../openBuiltPage.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { findLesson } from './catalog.ts';
 import type { LessonPart } from './lesson.ts';
 import { LessonPage } from './LessonPage.tsx';
-import type { LessonSpec } from './lessonSpec.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 
-vi.mock('./catalog.ts', { spy: true });
+vi.mock('../catalog/lessons.ts', { spy: true });
 vi.mock('./loadLessonParts.ts', { spy: true });
 
 // These render the real editor, which a busy machine takes a while to load.
@@ -54,7 +54,7 @@ const parts: LessonPart[] = [
       java: colorCode(code.java, 'java'),
       python: colorCode(code.python, 'python'),
     },
-    output: 'hello',
+    output: { typescript: 'hello', java: 'hello', python: 'hello' },
   },
   { kind: 'prose', html: '<h2 id="section-goodbye">Goodbye</h2>', sections: [] },
 ];
@@ -126,6 +126,33 @@ it('switches every example to another language, and saves the choice', async () 
   cleanup();
   await open('/lessons/greetings');
   expect(language('Java')).toBeChecked();
+});
+
+it('shows what the version in the chosen language prints', async () => {
+  const output = { typescript: 'from Drizzle', java: 'from Hibernate', python: 'from SQLAlchemy' };
+  vi.mocked(loadLessonParts).mockResolvedValue(
+    parts.map((part) => (part.kind === 'example-in-every-language' ? { ...part, output } : part)),
+  );
+  const { container } = await open('/lessons/greetings');
+  expect(example('Example 1, in TypeScript').getByText('from Drizzle')).toBeInTheDocument();
+
+  await userEvent.click(language('Java'));
+  expect(example('Example 1, in Java').getByText('from Hibernate')).toBeInTheDocument();
+  expect(screen.queryByText('from Drizzle')).not.toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+
+it("only shows code that needs a database, and says why it doesn't run here", async () => {
+  vi.mocked(findLesson).mockReturnValue({
+    ...lesson,
+    track: 'databases',
+    stage: 'asking-for-rows',
+  });
+  const { container } = await open('/lessons/greetings');
+  expect(example('Example 1, in TypeScript').getByRole('group')).toHaveTextContent('console.log');
+  expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
+  expect(screen.getByText(/needs a database/)).toBeInTheDocument();
+  await expectNoAxeViolations(container);
 });
 
 it('opens in the language its address names, whatever the reader chose last', async () => {

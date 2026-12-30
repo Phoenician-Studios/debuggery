@@ -13,23 +13,23 @@ const samples = new Float64Array(3);
 samples[0] = 1.5;
 samples[3] = 9;
 console.log('Length:', samples.length);
-console.log('Position 0:', samples[0]);
-console.log('Position 3:', samples[3]);
+console.log('Index 0:', samples[0]);
+console.log('Index 3:', samples[3]);
 ```
 
 ```output
 [ 'a', 'b', 'c', 'd' ]
 Last: d
 Length: 3
-Position 0: 1.5
-Position 3: undefined
+Index 0: 1.5
+Index 3: undefined
 ```
 
-The array of samples has no position 3, so the 9 is dropped without an error.
+The array of samples has no index 3, so the 9 is dropped without an error.
 
 `push` and `pop` work at the end and are fast. `shift`, `unshift` and `splice` may have to move everything that comes after.
 
-If you read past the end of any array, you get `undefined` and no error. TypeScript still says that the value is a `string`, unless the setting `noUncheckedIndexedAccess` is on.
+If you read past the end of any array, you get `undefined` and no error. For a `string[]`, TypeScript still says that the value is a `string`, unless the compiler option `noUncheckedIndexedAccess` is on.
 
 `new Array(3)` creates three empty slots, and `map` and `forEach` skip those. To create an array with a value in every slot, use `Array.from`:
 

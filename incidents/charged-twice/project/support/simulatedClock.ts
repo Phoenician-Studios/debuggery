@@ -25,11 +25,11 @@ export class SimulatedClock implements Clock {
   withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
     return new Promise((resolve, reject) => {
       promise.then(resolve, reject);
-      void this.sleep(ms).then(() => reject(new TimedOut(`No answer after ${ms} ms`)));
+      void this.sleep(ms).then(() => reject(new TimedOut(`No response after ${ms} ms`)));
     });
   }
 
-  /** Runs until nothing is waiting, including work that nobody is waiting for any more. */
+  /** Runs until nothing is waiting, including work that nobody is waiting for anymore. */
   async finish(): Promise<void> {
     await settle();
     while (this.alarms.length > 0) {

@@ -90,6 +90,9 @@ describe('findPages', () => {
     ['modulo', 'Remainders and modulo'],
     ['big o', 'Big O notation'],
     ['useEffect', 'Effects'],
+    ['token bucket', 'Rate limiting'],
+    ['p-value', 'A/B tests and sampling'],
+    ['@SpringBootTest', 'Testing a Spring application'],
   ])('knows what people usually call it: %s', (search, title) => {
     const titles = findPages(search, searchedSubjects).map(({ page }) => page.title);
     // Once, although some subjects share pages.

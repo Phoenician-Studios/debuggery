@@ -1,4 +1,4 @@
-> **Change detection** is how Angular keeps the page up to date. It checks the values that templates use, and changes the page where one is different.
+> **Change detection** is the process by which Angular keeps the page up to date. It checks the values that templates use, and changes the page where one is different.
 
 Checking every component after every click or request would be slow in a large application. So Angular skips the ones that it has no reason to check, and since version 22 that's the default for every component. In older code, you'll see it as an option called `OnPush`.
 
@@ -177,7 +177,7 @@ Click "Add a salad"
 
 There are two common causes. A child changes something in its parent while the child is being created, after the parent's part of the page is done. Or a template calls a method that returns something else each time, such as a new object or the current time.
 
-Moving the change into a `setTimeout` makes the error go away, but the page is then drawn twice, with the wrong value first. Look for the component that should own the value instead. Often the value can be a `computed`, and then nobody has to set it at all.
+Moving the change into a `setTimeout` makes the error go away, but the page is then rendered twice, with the wrong value first. Look for the component that should own the value instead. Often the value can be a `computed`, and then nobody has to set it at all.
 
 ## When checking is slow
 

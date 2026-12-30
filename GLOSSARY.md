@@ -40,7 +40,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. _Avoid:_ category, competency.
 
-**Pattern**: what people call the idea behind a Problem or the kind of bug in a Level, such as Debouncing or Off-by-one error, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. After a Level, the label is _Kind of bug_. _Avoid:_ Concept (that's what an item is tagged with), topic.
+**Pattern**: what people call the idea behind a Problem, or the bug in a Level or the idea behind it, such as Debouncing, Off-by-one error or LRU cache, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. After a Problem, the label is _Pattern_. After a Level, it's _Term to know_, because a name such as LRU cache isn't a kind of bug. _Avoid:_ Concept (that's what an item is tagged with), topic.
 
 ## Bug Hunt
 
@@ -130,13 +130,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math, system design, software architecture and AI engineering. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
 
 **Shared text**: what a Lesson says that's true in TypeScript, Java and Python alike. It's written once, and each language adds its own parts ([0066](docs/adr/0066-languages-can-share-a-lesson.md)). _Avoid:_ template, common text.
 
 **Explain it**: the interview question at the end of a Lesson or a data structure page, with the points of a good answer folded away. The reader answers out loud first. _Avoid:_ quiz, exercise, flashcard.
 
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. On the Learn page, call it a subject. _Avoid:_ category, course, module.
+
+**Path**: pages from any Track, and things to solve, in the order that teaches one thing people do at work, such as being on call. It ends in an incident, a code review or a lab. A Track stays in one subject, and an Interview plan follows a date ([0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md)). Somebody is "on" the Path they last followed a page from, and its pages lead to each other ([0076](docs/adr/0076-pages-follow-the-path-somebody-is-on.md)). _Avoid:_ course, roadmap, career path (it promises no job).
 
 **Category**: a group of Tracks on the Learn page, such as Languages or Frameworks. _Avoid:_ section, topic.
 
@@ -176,19 +178,33 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Interview practice**: the page with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. The menu calls it _Interviews_, which fits on a phone. _Avoid:_ flashcards, quiz.
 
-**Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. _Avoid:_ course, schedule (it has no dates), study path (that's a Track).
+**Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. _Avoid:_ course, schedule (it has no dates), path (that's for a skill, whenever somebody has time).
 
 ## Words we teach
 
-Ordinary software terms where the site once used two words for one thing, or where the exact word matters. We use the one in the official documentation, so that a reader can repeat a sentence from the site in an interview or at work. American spelling throughout: canceled, color, behavior.
+Ordinary software terms where the site once used two words for one thing, or where the exact word matters. We use the one in the official documentation, so that a reader can repeat a sentence from the site in an interview or at work. American spelling throughout: canceled, color, behavior, acknowledgment, afterward, gotten, and anymore as one word.
 
 **Response**: what a server sends back for a request. It _responds with_ or _returns_ a status. This is the word in the HTTP standard. People, interviewers and database queries have answers. _Avoid:_ answer, reply.
 
-**Result**: what a function returns, or what a promise is fulfilled with. A request gets a response, and a call gets a result. _Avoid:_ answer.
+**Result**: what a function or a method returns, what a promise is fulfilled with, and what a cache keeps of it. A request gets a response, and a call gets a result. _Avoid:_ answer.
 
 **Throw and reject**: a function throws an error, and a promise rejects with one. An `async` function that throws returns a promise that rejects. _Avoid:_ refuse, for either of them.
 
 **Attempt and retry**: an attempt is one call, the first one included. A retry is an attempt that follows a failed one, so three attempts are at most two retries.
+
+**String**: a value that holds text, in every language the site teaches. A setting, a cell of a CSV file and a JSON key are strings. _Avoid:_ a text, a piece of text.
+
+**Index**: the number that selects an item in an array, a list or a string, counted from 0. It's the word in the documentation of all three languages, and in their errors (`IndexError`, `IndexOutOfBoundsException`). A cell of a grid or a place in a line of people still has a position. _Avoid:_ position, for an index.
+
+**Integer**: a number without a fractional part, such as -2, 0 or 7. A text for beginners may say once that it's a whole number. _Avoid:_ whole number, as the word a text keeps using.
+
+**Subtree**: a node of a tree together with everything below it. A node of a binary tree has a left subtree and a right subtree. _Avoid:_ branch, side.
+
+**Edge**: what joins two nodes of a graph. Two nodes that share an edge are neighbors. Two nodes are connected when there's a path between them, however long, so code that asks about a single edge is called `hasEdge`. _Avoid:_ connection, for an edge; connected, for neighbors.
+
+**Level**: the nodes that are the same number of steps away from the start of a breadth-first search, and the nodes at the same depth of a tree. _Avoid:_ ring.
+
+**Optimistic locking**: saving only if the record still has the version that was read, and refusing the save otherwise. Also called optimistic concurrency control. Say both the first time.
 
 **URL**: where something is on the web. _Avoid:_ address. That's fine for the browser's address bar, email and IP addresses.
 
@@ -225,3 +241,19 @@ Ordinary software terms where the site once used two words for one thing, or whe
 **Cycle**: a path through a graph that ends where it began. A brief can say that tasks wait for each other in a circle, and what comes after solving says cycle. _Avoid:_ loop, which is a statement in code.
 
 **Sliding window**: a technique that keeps a contiguous range of a sequence and moves it along, adding elements at the end and removing them from the start. The window is the range. _Avoid:_ sliding window algorithm, since many algorithms use the technique.
+
+**Language model**: a machine learning model that generates text by estimating which token is likely to come next. The first time, write _large language model (LLM)_. A model _responds_, like any other service. _Avoid:_ AI for the model itself, bot, brain, and words that give it a mind, such as think or know better.
+
+**Token**: the piece of text a language model works with: a word, a part of one or a single character. An access token is something else, so write _access token_ in full wherever both could be meant.
+
+**Context window**: the largest number of tokens a language model can work with in one request, with the response included. _Avoid:_ memory, because the model keeps nothing between requests.
+
+**Hallucination**: a false or made-up statement that a language model presents as a fact. _Avoid:_ lie, bug.
+
+**Tool use**: a language model responds with a request to call a function, and the application decides whether to run it. The request is a _tool call_. _Function calling_ is the other common name, so mention it once.
+
+**Agent**: an application in which a language model chooses the next step in a loop. It says nothing about how much the agent may do.
+
+**Prompt injection**: input that makes a language model behave in a way its developer didn't intend, whether a user writes it or the model reads it somewhere. _Avoid:_ jailbreak, which is only one kind.
+
+**Model Context Protocol (MCP)**: the open protocol that connects AI applications to external tools and data. The _host_ is the AI application, a _client_ is the part of it that communicates with one server, and a _server_ offers tools, resources and prompts. Its versions are _revisions_, named by date. Say which one a text describes.

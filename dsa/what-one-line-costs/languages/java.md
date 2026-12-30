@@ -1,19 +1,19 @@
-| Operation                                                    | Cost                  |
-| ------------------------------------------------------------ | --------------------- |
-| `ArrayList`: `get`, `set`, `size`                            | O(1)                  |
-| `ArrayList`: `add` at the end                                | O(1), amortized       |
-| `ArrayList`: `add(0, x)`, `remove(0)`, `contains`, `indexOf` | O(n)                  |
-| `LinkedList`: `get(i)`                                       | O(n)                  |
-| `ArrayDeque`: both ends                                      | O(1), amortized       |
-| `HashMap`, `HashSet`: `get`, `put`, `contains`               | O(1) on average       |
-| `TreeMap`, `TreeSet`: the same, and `floor`, `ceiling`       | O(log n)              |
-| `PriorityQueue`: `add`, `poll`                               | O(log n)              |
-| `PriorityQueue`: `contains`, `remove(x)`                     | O(n)                  |
-| `List.copyOf`, `substring`, `stream().toList()`              | O(size of the result) |
+| Operation                                                                        | Cost                  |
+| -------------------------------------------------------------------------------- | --------------------- |
+| `ArrayList`: `get`, `set`, `size`                                                | O(1)                  |
+| `ArrayList`: `add` at the end                                                    | O(1), amortized       |
+| `ArrayList`: `add(0, x)`, `remove(0)`, `contains`, `indexOf`                     | O(n)                  |
+| `LinkedList`: `get(i)`                                                           | O(n)                  |
+| `ArrayDeque`: both ends                                                          | O(1), amortized       |
+| `HashMap`, `HashSet`: `get`, `put`, `contains`                                   | O(1) on average       |
+| `TreeMap`, `TreeSet`: the same, and `floorKey`, `ceilingKey`, `floor`, `ceiling` | O(log n)              |
+| `PriorityQueue`: `add`, `poll`                                                   | O(log n)              |
+| `PriorityQueue`: `contains`, `remove(x)`                                         | O(n)                  |
+| `List.copyOf`, `substring`, `stream().toList()`                                  | O(size of the result) |
 
 `+=` on a `String` in a loop copies everything each time. Use a `StringBuilder`, which keeps free room at the end like an `ArrayList`. A single line such as `"Hi " + name + "!"` is fine.
 
-`List.copyOf` costs nothing if the list can't be changed anyway, because it returns the same one. This example shows both:
+`List.copyOf` usually costs nothing if the list is already unmodifiable, as one from `List.of` is, because it returns the same list. This example shows both:
 
 ```java
 void main() {

@@ -139,7 +139,7 @@ console.log(flag.length, [...flag].length);
 4 2
 ```
 
-`length` counts UTF-16 code units, which are 16 bits each. A letter takes one of them, and most emoji take two or more. The spread operator, `...`, takes a string apart into code points, which keeps the thumb whole. The flag still consists of two code points.
+`length` counts UTF-16 code units, which are 16 bits each. A letter takes one of them, and most emoji take two or more. Spread syntax, `...`, takes a string apart into code points, which keeps the thumb whole. The flag still consists of two code points.
 
 To split a string into what people see as characters, use `Intl.Segmenter`.
 
@@ -150,7 +150,7 @@ To split a string into what people see as characters, use `Intl.Segmenter`.
 
 - No method changes a string. `toUpperCase` and the others return a new one, so you have to store the result.
 - You can share a string freely, because its text never changes.
-- Adding to a string in a loop can copy all of the text so far on every round, which is O(n²) work.
+- Adding to a string in a loop can copy all of the text so far each time, which is O(n²) work.
 - Collecting the pieces in an array and calling `join` once is O(n).
 
 </details>

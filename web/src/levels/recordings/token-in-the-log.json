@@ -18,7 +18,7 @@
     "strings"
   ],
   "minutes": 6,
-  "bugReport": "Alder Tools, one of our partners, asked why somebody had used their API token from an address they don't know. We keep tokens in a password manager, and only two people can open it. Then we searched our logs for the token and found it 14 times, all from the afternoon when Alder's server was down. Everyone in the company can read the logs. In the same log lines, other secrets do say [hidden].",
+  "bugReport": "Alder Tools, one of our partners, asked why somebody had used their API token from an IP address they don't recognize. We keep tokens in a password manager, and only two people can open it. Then we searched our logs for the token and found it 14 times, all from the afternoon when Alder's server was down. Everyone in the company can read the logs. In the same log lines, other secrets do say [hidden].",
   "files": [
     {
       "path": "src/stockSync.ts",
@@ -147,7 +147,7 @@
   "fixes": [
     {
       "id": "ignore-capitals",
-      "summary": "Compare names in small letters, so capitals make no difference.",
+      "summary": "Compare names in lower case, so capitalization makes no difference.",
       "snippet": "const isSecret = SECRET_NAMES.includes(name.toLowerCase());",
       "correct": true
     },
@@ -170,11 +170,11 @@
       "correct": false
     }
   ],
-  "explanation": "The list says authorization, and the header is sent as Authorization. includes compares text exactly, so the capital A was enough to let it through. The recorded values show token: true for the partner's settings and Authorization: false for the header, in the same log entry.\n\nHTTP treats header names the same with and without capitals, so code that compares them has to do so too.\n\nAdding Authorization to the list fixes one spelling. A partner that wants its token in X-API-Key still leaks, and that token doesn't start with Bearer. Looking for a part of the name compares capitals as well, so nothing changes.",
-  "bestPractice": "Log the fields you need, one by one, in place of a whole request with the secrets taken out. A list of what's allowed fails safely, because a new field stays out until somebody adds it. A list of what's forbidden leaks whatever nobody thought of.\n\nKeep a filter like this one as a second layer, and test it with the names your code really sends. If a secret has been in a log, replace the secret. Deleting the lines isn't enough, because you can't know who has read them.",
+  "explanation": "The list says authorization, and the header is sent as Authorization. includes compares text exactly, so the capital A was enough to let it through. The recorded values show token: true for the partner's settings and Authorization: false for the header, in the same log entry.\n\nHTTP header names are case-insensitive, so code that compares them has to ignore case too.\n\nAdding Authorization to the list fixes one spelling. A partner that wants its token in X-API-Key still leaks, and that token doesn't start with Bearer. Looking for a part of the name is case-sensitive as well, so nothing changes.",
+  "bestPractice": "Log the fields you need, one by one, in place of a whole request with the secrets taken out. A list of what's allowed, an allowlist, fails safely, because a new field stays out until somebody adds it. A list of what's forbidden, a denylist, leaks whatever nobody thought of.\n\nKeep a filter like this one as a second layer, and test it with the names your code really sends. If a secret has been in a log, rotate it, which means replacing it with a new one. Deleting the lines isn't enough, because you can't know who has read them.",
   "pattern": {
     "name": "Insertion of sensitive information into a log file",
-    "definition": "A program writes a password, a token or personal data to its log, where more people can read it than should. It's number 532 in the CWE catalog."
+    "definition": "A program writes a password, a token or personal data to its log, where more people can read it than should. It's CWE-532 in the Common Weakness Enumeration."
   },
   "project": {
     "files": {

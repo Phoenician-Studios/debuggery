@@ -1,8 +1,8 @@
-> **Sharding** means splitting the data of one database into parts, called shards, that are stored on different servers. Each server stores only its own part, and handles the writes for it.
+> **Sharding** is a method of splitting the data of one database into parts, called shards, that are stored on different servers. Each server stores only its own part, and handles the writes for it.
 
 An app for cyclists saves every ride that its users record, with the route and the speed. It has replicas for the reads, and a cache. Then the first warm Sunday of spring arrives, and saving a ride takes ten seconds. Every ride has to be written by the one primary, and more replicas don't change that.
 
-When one database can't keep up with the writes anymore, sharding is the way to add more of them. It's also hard to undo. How well it works depends almost entirely on one decision, which is how you choose the shard for each ride. The value that you choose it by is called the **shard key**.
+When one database can't keep up with the writes anymore, sharding is the way to add more of them. It's also hard to undo. How well it works depends above all on one decision, which is how you choose the shard for each ride. The value that you choose it by is called the **shard key**.
 
 ## Choosing the shard key
 
@@ -34,13 +34,13 @@ Writes per shard, by user: [ 250, 250, 250, 250 ]
 
 Splitting by month looks tidy, but all of this Sunday's rides are from the same month. One shard gets all the work, and three have nothing to do. Splitting by user spreads the writes. It also keeps the rides of each person together, so "show me my rides" still asks only one shard.
 
-"Who rode the furthest this week?" now has to ask all four shards and combine the results, and it's as slow as the slowest of them. So choose the key for the question that you're asked most often, and find another way to answer the rest, such as a table of weekly totals that a job keeps up to date.
+"Who rode the farthest this week?" now has to ask all four shards and combine the results, and it's as slow as the slowest of them. So choose the key for the question that you're asked most often, and find another way to answer the rest, such as a table of weekly totals that a job keeps up to date.
 
 ## Adding a shard
 
-`user % 4` works until you need a fifth shard. If you divide by five instead, most users belong to another shard than before, as [Remainders and modulo](/lessons/math-remainders) shows. All of their data has to be copied while people are using the app.
+`user % 4` works until you need a fifth shard. If you divide by five instead, most users belong to a different shard than before, as [Remainders and modulo](/lessons/math-remainders) shows. All of their data has to be copied while people are using the app.
 
-**Consistent hashing** avoids most of that. Imagine a circle, called the **hash ring**. A hash function turns any text into a number that looks random, and that number is a position on the ring. Each shard gets many positions, called **virtual nodes**. Each user gets one, and belongs to the first shard that comes after it. A new shard only takes over the users just before its own positions, and all the others stay where they are.
+**Consistent hashing** avoids most of that. Imagine a circle, called the **hash ring**. A hash function turns any string into a number that looks random, and that number is a position on the ring. Each shard gets many positions, called **virtual nodes**. Each user gets one, and belongs to the first shard that comes after it. A new shard only takes over the users just before its own positions, and all the others stay where they are.
 
 The example moves 10,000 users from four shards to five, with a remainder and with a ring. `hash` is the hash function, and you don't need to follow how it works:
 
@@ -85,7 +85,7 @@ Users who move with a remainder: 8050
 Users who move with a ring: 2202
 ```
 
-The new shard should have a fifth of the users in the end, so about 2,000 have to move in any case. The ring comes close to that, and the remainder moves almost four times as many.
+The new shard should have a fifth of the users in the end, so about 2,000 have to move in any case. The ring comes close to that, and the remainder moves four times as many as necessary.
 
 In this experiment, start with one virtual node for each shard and then add more. Look at how many users move, and at the size of the fullest shard:
 
@@ -93,7 +93,7 @@ In this experiment, start with one virtual node for each shard and then add more
 add-shard
 ```
 
-With one virtual node, few users move, but some shards end up with far more of them than others. With many, each shard owns a lot of small parts of the ring instead of one that may be large, so the sizes even out.
+With one virtual node, the ring already moves fewer users than the remainder, but the shards end up with very different numbers of them. With many, each shard owns a lot of small parts of the ring instead of one that may be large, so the sizes even out.
 
 Two other methods do the same job:
 

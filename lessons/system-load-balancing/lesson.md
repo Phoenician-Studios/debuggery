@@ -1,6 +1,6 @@
-> A **load balancer** is a server that distributes incoming requests over several other servers, so that no single one has to handle them all.
+> A **load balancer** is a server that distributes incoming requests across several other servers, so that no single one has to handle them all.
 
-You need one as soon as an application runs on more than one server, which is how most of them handle growth and survive the failure of a machine. Setting up the load balancer is the easy part. The application behind it often relies on being alone without anybody having noticed, and those assumptions break on the day that the second server arrives.
+You need one as soon as an application runs on more than one server, which is a common way to handle growth and to survive the failure of a machine. Setting up the load balancer is the easy part. The application behind it often relies on being alone without anybody having noticed, and those assumptions break on the day that the second server arrives.
 
 ## Two servers, two memories
 
@@ -83,7 +83,7 @@ Round robin: 100, 100, 100 requests, 20 s on average
 Fewest unfinished: 168, 120, 12 requests, 6.8 s on average
 ```
 
-Round robin gives a third of the visitors to the slow server, however slow it gets. The second method, usually called **least connections**, sends most of the work around it without knowing why it's slow.
+Round robin gives a third of the visitors to the slow server, however slow it gets. The second method, which is called **least connections**, sends most of the work around it without knowing why it's slow.
 
 It has a weakness of its own. A server that fails every request immediately never has any unfinished ones, so it looks free and gets more requests than all the others. That's why the load balancer also has to know whether a server works.
 
@@ -115,8 +115,8 @@ All three servers use that database. When it stops responding for a moment, they
 - **How many servers you can lose.** If three servers are 80% busy and one fails, the other two would have to be 120% busy. Leave enough room for that. [Queueing](/lessons/math-queues) shows why you need even more, because waiting times grow long before a server is full.
 - **How you stop a server.** Before a restart, stop sending it new requests and let it finish the ones it has. Otherwise every release interrupts a few.
 - **How you start one.** A server that has just started has empty caches, so give it a small share of the requests at first.
-- **What happens when the load balancer fails.** If there's only one, the whole site goes down with it. A part like that is called a **single point of failure**. Load balancers that you rent from a cloud provider usually run on several machines. If you run your own, run two.
-- **Whether you need it yet.** One larger server is simpler than three, and it can handle more than most people expect. It can't restart without the site being down, though, and that's often the first good reason for a second one.
+- **What happens when the load balancer fails.** If there's only one, the whole site goes down with it. A part like that is called a **single point of failure**. Load balancers that you rent from a cloud provider often run on several machines already. If you run your own, run two.
+- **Whether you need it yet.** One larger server is simpler than three, and it can handle more than many people expect. It can't restart without the site being down, though, and that's often the first good reason for a second one.
 
 **Try it:** in the second example, let the third server fail immediately by giving it 0 seconds. Where do most of the requests go now?
 

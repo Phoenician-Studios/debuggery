@@ -29,9 +29,30 @@ describe('running a project', () => {
     expect(result.outcome).toEqual({ kind: 'finished' });
     expect(result.tests).toEqual([
       { name: 'adds', passed: true },
-      { name: 'adds wrongly', passed: false, message: 'Expected: 4\nReceived: 3' },
+      {
+        name: 'adds wrongly',
+        passed: false,
+        comparison: {
+          kind: 'values',
+          expected: [{ text: '4', differs: true }],
+          received: [{ text: '3', differs: true }],
+        },
+      },
     ]);
     expect(allPassed(result)).toBe(false);
+  });
+
+  it("reports a test's own message apart from the values it compared", async () => {
+    const { tests } = await run(`${nodeTests}
+      test('counts', () => assert.equal(1, 2, 'counts every page'));
+      test('explains', () => assert.throws(() => { throw new Error('no') }, { message: 'yes' }));
+      test('refuses', () => assert.throws(() => 1));`);
+    expect(tests).toMatchObject([
+      { message: 'counts every page', comparison: { received: [{ text: '1' }] } },
+      { message: "The error's message is different", comparison: { received: [{ text: "'no'" }] } },
+      { message: 'Expected an error, but nothing was thrown' },
+    ]);
+    expect(tests[2]).not.toHaveProperty('comparison');
   });
 
   it('prints console output in order and allows await at the top level', async () => {
@@ -131,7 +152,7 @@ describe('running a project', () => {
     expect(logs).toEqual(['pouring', 'water ready']);
   });
 
-  it('waits for an interval until it is cleared, and never for a cancelled timer', async () => {
+  it('waits for an interval until it is cleared, and never for a canceled timer', async () => {
     const { logs } = await run(`
       let count = 0;
       const ticking = setInterval((word: string) => {

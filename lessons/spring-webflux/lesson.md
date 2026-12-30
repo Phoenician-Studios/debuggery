@@ -1,6 +1,6 @@
 > **WebFlux** is Spring's non-blocking web framework. It handles all requests with a few threads: instead of waiting for a slow response, a thread works on another request.
 
-In an ordinary Spring application, every request gets its own thread. If the request waits half a second for another service, the thread waits with it. A server with 200 threads can have 200 requests waiting, and the next one has to queue, even if the processor has almost nothing to do.
+In an ordinary Spring application, which is built on Spring MVC, every request gets its own thread. If the request waits half a second for another service, the thread waits with it. A server with 200 threads can have 200 requests waiting, and the next one has to queue, even if the processor has almost nothing to do.
 
 WebFlux has about one thread for each processor core. A thread starts the call to the other service and goes on with another request. When the response arrives, a thread continues the first request from where it stopped. The event loop in JavaScript uses the same idea. In return, your code must never block one of those threads, and that's harder than it sounds.
 
@@ -146,7 +146,7 @@ Reactor refuses `block()`, because that's its own method. It can't see that a li
 
 Move calls like that to `Schedulers.boundedElastic()`, a pool that's meant for waiting. In your tests, a tool called BlockHound finds the ones that you've missed.
 
-JPA always blocks, so it doesn't fit. A WebFlux application that does all its reading through JPA has the difficulties of both and the advantages of neither. A database driver that doesn't block needs to support R2DBC.
+JPA always blocks, so it doesn't fit. A WebFlux application that does all its reading through JPA has the difficulties of both and the advantages of neither. To use a database without blocking, you need a driver for R2DBC in place of JDBC.
 
 ## Decide whether you need it
 

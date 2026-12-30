@@ -22,4 +22,4 @@ deque([19, 21, 24], maxlen=3)
 
 With a `maxlen`, a full deque drops an item from the other end for each one that you add, so it always holds the last few. Taking from an empty deque raises an `IndexError`.
 
-The standard library has two more queues, and both are for passing work along: `queue.Queue` between threads, and `asyncio.Queue` between coroutines. Give them a `maxsize`, and `put` waits while the queue is full.
+The standard library also has queues for passing work along: `queue.Queue` between threads, and `asyncio.Queue` between coroutines. Give them a `maxsize`, and `put` waits while the queue is full.

@@ -6,7 +6,7 @@
   "designStep": 5,
   "buildsOn": ["system-replicas"],
   "title": "Sharding",
-  "summary": "What to do when one database can't keep up with the saving.",
+  "summary": "What to do when one database can't keep up with the writes.",
   "terms": ["shards", "consistent hashing"],
   "minutes": 9,
   "concepts": ["sharding"]

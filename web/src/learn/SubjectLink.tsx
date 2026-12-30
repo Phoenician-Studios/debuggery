@@ -1,8 +1,8 @@
+import { readingTime } from '../catalog/stages.ts';
+import type { Depth } from '../subjects/depth.ts';
+import { depthNames } from '../subjects/depthNames.ts';
 import type { Subject, SubjectPage } from './categories.ts';
 import { Constellation } from './Constellation.tsx';
-import type { Depth } from './depth.ts';
-import { depthNames } from './depthNames.ts';
-import { readingTime } from './stages.ts';
 import { startingPoint } from './startingPoint.ts';
 
 interface SubjectLinkProps {

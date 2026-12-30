@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PracticeQuestion } from '../catalog/practiceQuestion.ts';
+import { subjectName } from '../catalog/questions.ts';
+import type { SelfMark } from '../explain-it/selfMarks.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { subjectName } from './catalog.ts';
-import type { PracticeQuestion } from './question.ts';
-import type { SelfMark } from './selfMarks.ts';
 
 interface QuestionScreenProps {
   question: PracticeQuestion;

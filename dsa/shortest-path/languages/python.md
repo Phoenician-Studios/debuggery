@@ -30,4 +30,4 @@ Distances from a: {'a': 0, 'b': 3, 'c': 1}
 
 `math.inf` is larger than every number, and it stays `inf` when you add something to it.
 
-When two distances are equal, the heap compares the places next. That works for text. If your places are objects that can't be compared, put a counter between the distance and the place.
+When two distances are equal, the heap compares the places next. That works for strings. If your places are objects that can't be compared, put a counter between the distance and the place.

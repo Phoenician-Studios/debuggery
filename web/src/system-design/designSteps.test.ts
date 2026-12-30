@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { lessons } from '../lessons/catalog.ts';
+import { lessons } from '../catalog/lessons.ts';
 import { designSteps, designStepsLessonId, findDesignStep } from './designSteps.ts';
 
 it('has the steps the lesson teaches, in the same order', () => {

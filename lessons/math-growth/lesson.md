@@ -1,4 +1,4 @@
-> **Quadratic growth** means that twice the input takes about four times the work, as when everything is compared with everything else. **Exponential growth** means that each step multiplies the amount, for example by two.
+> **Quadratic growth** is growth with the square of the input: twice the input takes about four times the work, as when everything is compared with everything else. **Exponential growth** is growth by a constant factor: each step multiplies the amount, for example by two.
 
 Both look harmless at first. A loop inside a loop is instant on the 100 rows in your test, and a wait that doubles starts at one second. You notice the difference when a customer has 10,000 rows, or when the client has been waiting for a quarter of an hour. If you can recognize the two in code and estimate the numbers, you find out before your users do.
 
@@ -37,7 +37,7 @@ You can also count the connections while people join. The second person adds 1, 
 
 To add that up quickly, pair the smallest number with the largest: 1 + 9, 2 + 8, 3 + 7 and 4 + 6 are 10 each, and the 5 in the middle is left over, which makes 45. In general, 1 + 2 + … + n is `n * (n + 1) / 2`.
 
-You get this sum whenever a loop does a little more work in each round. One example is adding items to the front of an array one at a time, because everything that's already there has to move.
+You get this sum whenever a loop does a little more work in each iteration. One example is adding items to the front of an array one at a time, because everything that's already there has to move.
 
 ```ts
 for (const n of [10, 100, 1_000, 10_000]) {

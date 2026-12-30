@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { z } from 'zod/mini';
-import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
+import { incidentSummarySchema } from '../../web/src/catalog/incidentRecording.ts';
+import { problemTermsSchema, problemSummarySchema } from '../../web/src/catalog/problemSpec.ts';
+import { reviewSummarySchema } from '../../web/src/catalog/reviewRecording.ts';
 import { levelReportSchema, levelSummarySchema } from '../../web/src/levels/recording.ts';
-import { problemTermsSchema, problemSummarySchema } from '../../web/src/problems/problem.ts';
-import { reviewSummarySchema } from '../../web/src/reviews/recording.ts';
 import { inOrder } from './inOrder.ts';
 
 interface SummaryList {

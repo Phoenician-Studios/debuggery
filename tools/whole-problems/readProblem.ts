@@ -1,10 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  problemSpecSchema,
-  type Problem,
-  type ProblemSpec,
-} from '../../web/src/problems/problem.ts';
+import { problemSpecSchema, type ProblemSpec } from '../../web/src/catalog/problemSpec.ts';
+import type { Problem } from '../../web/src/problems/problem.ts';
 
 /** The files beside problem.json that a player's browser needs. */
 const textFiles = {

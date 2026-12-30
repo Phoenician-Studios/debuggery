@@ -3,11 +3,12 @@ import { cleanup, configure, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { interviewPlanHref, levelHref, progressHref, universeHref } from '../addresses/hrefs.ts';
-import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
+import { firstLevelId, levels } from '../catalog/levels.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { menuSections, practiceSections } from '../menu/sections.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { mira } from '../test/mira.ts';

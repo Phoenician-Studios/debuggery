@@ -1,12 +1,12 @@
 > A **memory leak** is memory that a program no longer needs and never frees. In JavaScript, that means an object you're finished with that can still be reached, because something still refers to it.
 
-You never free memory yourself in JavaScript. The **garbage collector**, a part of the engine that runs now and then, removes every object that your running code can no longer reach. It can't know that you're finished with an object, only that nothing refers to it any more.
+You never free memory yourself in JavaScript. The **garbage collector**, a part of the engine that runs now and then, removes every object that your running code can no longer reach. It can't know that you're finished with an object, only that nothing refers to it anymore.
 
-A leak is easy to miss while you develop, because you reload the page every few minutes. In production, the page or the server gets slower over hours, and it's fine again after a restart. That's the usual sign. Most leaks have one of three causes.
+A leak is easy to miss while you develop, because you reload the page every few minutes. In production, the page or the server gets slower over hours, and it's fine again after a restart. That's the usual sign. Three causes are common.
 
 ## Collections that only grow
 
-A cache is the most common one. If nothing ever removes an entry, every new key stays until the program ends. This example fills two caches with the pages of 5,000 visitors. One of them removes its oldest entry when it gets too large:
+A cache is a common one. If nothing ever removes an entry, every new key stays until the program ends. This example fills two caches with the pages of 5,000 visitors. One of them removes its oldest entry when it gets too large:
 
 ```ts
 class SmallCache<Value> {
@@ -117,4 +117,4 @@ You can't loop over a `WeakMap` or ask for its size, because what's in it depend
 3. Compare the two, and look for something of which there are ten more.
 4. Select one of them. The list of **retainers** shows what refers to it, step by step, up to something that never goes away. One of those references shouldn't be there, and that's the leak.
 
-For a server, start Node with `--inspect` and do the same from Chrome. In a graph of the memory, it's normal that the line rises and falls, because the garbage collector runs only now and then. If the low points keep getting higher, there's a leak.
+For a server, start Node.js with `--inspect` and do the same from Chrome. In a graph of the memory, it's normal that the line rises and falls, because the garbage collector runs only now and then. If the low points keep getting higher, there's a leak.

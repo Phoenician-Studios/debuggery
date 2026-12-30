@@ -20,7 +20,7 @@ Popped: write title
 Top: null
 ```
 
-On an empty deque, `pop` throws a `NoSuchElementException`, while `peek` and `poll` return `null`. An `ArrayDeque` doesn't accept `null` as an item, so that answer can only mean "empty".
+On an empty deque, `pop` throws a `NoSuchElementException`, while `peek` and `poll` return `null`. An `ArrayDeque` doesn't accept `null` as an item, so a `null` from them can only mean that the deque is empty.
 
 The first line shows the order: a `Deque` prints from the top down. The old `Stack` class prints from the bottom up.
 

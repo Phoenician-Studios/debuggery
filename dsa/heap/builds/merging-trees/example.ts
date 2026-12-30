@@ -32,7 +32,7 @@ class MergingHeap {
     return item;
   }
 
-  /** Takes everything from the other heap, which is empty afterwards. */
+  /** Takes everything from the other heap, which is empty afterward. */
   absorb(other: MergingHeap): void {
     this.#top = merge(this.#top, other.#top);
     other.#top = null;

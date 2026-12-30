@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lessonsIn } from '../lessons/catalog.ts';
+import { lessonsIn } from '../catalog/lessons.ts';
 import { whereYouStopped } from './whereYouStopped.ts';
 
 const java = lessonsIn('java').map(({ id }) => id);

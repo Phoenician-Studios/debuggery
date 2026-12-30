@@ -70,6 +70,11 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0066](0066-languages-can-share-a-lesson.md)                  | Languages can share a lesson                                                     | Accepted                                         |
 | [0067](0067-an-own-crowd-never-counts.md)                     | A lab can take a crowd of the player's own, which never counts                   | Accepted                                         |
 | [0068](0068-one-language-for-the-whole-site.md)               | One language for the whole site, and solutions in Java and Python                | Accepted                                         |
-| [0069](0069-a-lesson-can-change-only-its-code.md)             | A lesson can change only its code with the language                              | Accepted                                         |
+| [0069](0069-a-lesson-can-change-only-its-code.md)             | A lesson can change only its code with the language                              | Accepted, changed in part by 0073 and 0074       |
 | [0070](0070-problems-in-sql-run-on-postgresql.md)             | A Problem can be in SQL, on PostgreSQL in the player's browser                   | Accepted                                         |
 | [0071](0071-values-sit-beside-the-code.md)                    | Values from the run sit beside the code                                          | Accepted                                         |
+| [0072](0072-folders-import-each-other-one-way.md)             | Folders import each other one way, and lint checks it                            | Accepted                                         |
+| [0073](0073-lessons-can-query-postgresql-from-code.md)        | Lessons can query PostgreSQL from code in every language                         | Accepted                                         |
+| [0074](0074-versions-can-print-different-things.md)           | The versions of an example can print different things                            | Accepted                                         |
+| [0075](0075-a-path-goes-across-tracks-to-one-skill.md)        | A Path goes across Tracks to one skill                                           | Accepted, point 4 changed by 0076                |
+| [0076](0076-pages-follow-the-path-somebody-is-on.md)          | Pages follow the Path somebody is on                                             | Accepted                                         |

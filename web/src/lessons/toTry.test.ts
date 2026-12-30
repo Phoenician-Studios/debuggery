@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { noFilters } from '../level-list/filters.ts';
 import type { LevelSummary } from '../levels/recording.ts';
-import type { ProblemSummary } from '../problems/problem.ts';
 import { bugsToTry, problemsToTry } from './toTry.ts';
 
 const level = (id: string, lessons: string[]): LevelSummary => ({

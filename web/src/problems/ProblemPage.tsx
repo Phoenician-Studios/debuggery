@@ -1,5 +1,5 @@
 import { Loading } from '../Loading.tsx';
-import { loadPageFile } from '../loadPageFile.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { loadedProblem, loadProblem } from './loadProblem.ts';
 import { ProblemScreen, type ProblemScreenProps } from './ProblemScreen.tsx';

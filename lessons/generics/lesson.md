@@ -1,4 +1,4 @@
-> **Generics** let a function or a type work with many types without losing track of which one it was given. The type is left open as a **type parameter**, such as the `T` in `Array<T>`, and filled in at each use.
+> **Generics** are a language feature that lets a function or a type work with many types without losing track of which one it was given. The type is left open as a **type parameter**, such as the `T` in `Array<T>`, and filled in at each use.
 
 You use generics long before you write any, because arrays, Maps and promises are all generic. You need one of your own when a function works for every type, and the caller should still know which type comes back.
 
@@ -48,7 +48,7 @@ If the parameter were simply `HasId[]`, this would still run, but TypeScript wou
 
 ## Keys that belong to an object
 
-`keyof` gives you the names of an object's properties as a union, and `Item[Key]` is the type of one of those properties. Together, they let a function accept the name of a property and return the right type for it:
+`keyof` gives you the names of an object's properties as a union, and `Item[Key]`, an indexed access type, is the type of one of those properties. Together, they let a function accept the name of a property and return the right type for it:
 
 ```ts
 function pluck<Item, Key extends keyof Item>(items: readonly Item[], key: Key): Item[Key][] {
@@ -102,7 +102,7 @@ console.log(change({ id: 'r1', name: 'Soup', minutes: 40 }, { minutes: 25 }), la
 { id: 'r1', name: 'Soup', minutes: 25 } Name
 ```
 
-If you add a field to `Recipe`, TypeScript reports an error at `labels` until the new field has a label too.
+If you add a property to `Recipe`, TypeScript reports an error at `labels` until the new property has a label too.
 
 ## Where generics don't help
 

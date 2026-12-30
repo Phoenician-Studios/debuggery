@@ -1,5 +1,5 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { loadIds, saveIds } from '../storedIds.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { loadIds, saveIds } from '../storage/storedIds.ts';
 
 const solvedKey = 'debuggery.blueprints.solved';
 

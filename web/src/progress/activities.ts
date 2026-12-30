@@ -1,16 +1,17 @@
-import { levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { levels } from '../catalog/levels.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { interviewHref, interviewPracticeHref } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
-import { interviews } from '../interviews/catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
-import { loadRead } from '../lessons/readLessons.ts';
+import { loadRead } from '../lesson-links/readLessons.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
-import { problems } from '../problems/catalog.ts';
-import { loadLastEdited, loadSolved } from '../problems/notebook.ts';
+import { problems } from '../catalog/problems.ts';
+import { loadLastEdited, loadSolved } from '../problem-notebook/notebook.ts';
 import { whereToGo } from '../problems/whereToGo.ts';
 import {
   bugHunt,

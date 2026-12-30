@@ -19,7 +19,7 @@ const pictureReach = 1.15;
 const sliceCount = 7;
 
 /**
- * Paints one galaxy seen from above: colour in rgb, dust in alpha. The spiral is the same
+ * Paints one galaxy seen from above: color in rgb, dust in alpha. The spiral is the same
  * curve `discPoint` scatters stars along, so gas and stars line up.
  */
 const paintFragment = `

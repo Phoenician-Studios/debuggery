@@ -9,12 +9,12 @@ import type { ChargeNotice } from '../src/webhooks.ts';
 
 /** How the provider treats one request. */
 export type Behavior =
-  /** Charges the card and answers after this long. */
-  | { answersAfterMs: number }
+  /** Charges the card and responds after this long. */
+  | { respondsAfterMs: number }
   /** The connection drops before the request arrives, so nothing is charged. */
   | { loses: 'request' }
   /** The card is charged, but the connection drops before we hear about it. */
-  | { loses: 'answer' }
+  | { loses: 'response' }
   | { declines: true };
 
 export interface ProviderCharge extends Charge {
@@ -23,7 +23,7 @@ export interface ProviderCharge extends Charge {
   at: string;
 }
 
-const usualAnswer: Behavior = { answersAfterMs: 340 };
+const usualResponse: Behavior = { respondsAfterMs: 340 };
 const never = new Promise<never>(() => {});
 
 /** Stands in for the payment provider, and keeps its own list of charges. */
@@ -44,7 +44,7 @@ export class FakeProvider implements PaymentProvider {
   }
 
   charge(request: ChargeRequest): Promise<Charge> {
-    const behavior = this.planned.get(request.customer)?.shift() ?? usualAnswer;
+    const behavior = this.planned.get(request.customer)?.shift() ?? usualResponse;
     if ('loses' in behavior && behavior.loses === 'request') return never;
 
     const charge = this.byKey.get(request.idempotencyKey) ?? this.makeCharge(request, behavior);
@@ -57,7 +57,7 @@ export class FakeProvider implements PaymentProvider {
   }
 
   private async makeCharge(request: ChargeRequest, behavior: Behavior): Promise<Charge> {
-    await this.clock.sleep('answersAfterMs' in behavior ? behavior.answersAfterMs : 340);
+    await this.clock.sleep('respondsAfterMs' in behavior ? behavior.respondsAfterMs : 340);
     if ('declines' in behavior) throw new CardDeclined('card declined');
 
     const { orderId, customer, amountCents, idempotencyKey } = request;

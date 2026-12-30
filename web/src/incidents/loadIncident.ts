@@ -1,4 +1,4 @@
-import { incidentRecordingSchema, type IncidentRecording } from './recording.ts';
+import { incidentRecordingSchema, type IncidentRecording } from '../catalog/incidentRecording.ts';
 
 const recordingFiles = import.meta.glob<unknown>('./recordings/*.json', { import: 'default' });
 const loaded = new Map<string, IncidentRecording>();

@@ -1,6 +1,6 @@
-> An **aggregate function**, such as `count` or `sum`, turns many rows into one value. **`GROUP BY`** divides the rows into groups first, so you get one value for each group.
+> An **aggregate function**, such as `count` or `sum`, calculates one value from many rows. **`GROUP BY`** divides the rows into groups first, so you get one value for each group.
 
-Most reports come down to this: sales for each month, orders for each customer, errors for each hour. The database can add up millions of rows and send you twelve numbers, which is far faster than loading all of the rows into your program and adding them up there.
+Many reports come down to this: sales for each month, orders for each customer, errors for each hour. The database can add up millions of rows and send you twelve numbers, which is far faster than loading all of the rows into your program and adding them up there.
 
 A cinema wants to know how its screenings are selling. The first query looks at all of them together, and the second one at each film:
 
@@ -60,7 +60,7 @@ PostgreSQL allows one more case. If you group by the primary key of a table, you
 
 ## WHERE and HAVING
 
-`where` picks rows before they're grouped. `having` picks groups afterwards, so it can use aggregates, which `where` can't. The cinema looks for the films that sold more than 100 tickets in the blue hall, which takes both:
+`where` picks rows before they're grouped. `having` picks groups afterward, so it can use aggregates, which `where` can't. The cinema looks for the films that sold more than 100 tickets in the blue hall, which takes both:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);

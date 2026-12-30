@@ -184,7 +184,7 @@ Answer out loud before you open the points: **what does `yield` do, and when wou
 - `yield` returns a value and pauses the function. The next `next()` continues from there, with the same local variables.
 - Values are only made when somebody asks for them, which is called lazy evaluation.
 - Use one for data that's too large for memory, for values that never end, or when you may stop early.
-- Use a list if you need the values more than once, or their number, or one by its position.
+- Use a list if you need the values more than once, or their number, or one by its index.
 - It can only be used once, and its errors appear when it's used, not when it's called.
 
 </details>

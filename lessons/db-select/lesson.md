@@ -1,8 +1,8 @@
-> A **relational database** keeps data in tables, made of rows and columns. **`SELECT`** is the SQL statement that reads from them, and its result is a table as well.
+> A **relational database** is a database that keeps data in tables, made of rows and columns. **`SELECT`** is the SQL statement that reads from them, and its result is a table as well.
 
-Nearly every application keeps its data in a relational database, and SQL is how you talk to it. You'll need it well beyond the code that you write: to check whether a customer's order was really saved, to find the row that a bug report is about, or to answer a question from a colleague in marketing.
+Many applications keep their data in a relational database, and SQL is how you talk to it. You'll need it well beyond the code that you write: to check whether a customer's order was really saved, to find the row that a bug report is about, or to answer a question from a colleague in marketing.
 
-SQL is **declarative**, which means that you describe the rows you want, and the database works out how to find them. That makes simple queries easy to read, and it hides a few surprises. This lesson covers the ones that people run into first.
+SQL is **declarative**, which means that you describe the rows you want, and the database determines how to find them. That makes simple queries easy to read, and it hides a few surprises. This lesson covers the ones that people run into first.
 
 A film festival keeps its films in a table with a title, a country and a length. The query asks for the films shorter than two hours, with the longest first:
 
@@ -35,15 +35,15 @@ Read it in this order: take the rows from `film`, keep those `where` the length 
 
 ## Conditions
 
-| Condition                      | It keeps rows where                              |
-| ------------------------------ | ------------------------------------------------ |
-| `country = 'Japan'`            | The country is Japan. One `=`, and single quotes |
-| `country <> 'Japan'`           | The country is something else                    |
-| `minutes between 90 and 100`   | The length is from 90 to 100, both included      |
-| `country in ('Peru', 'Japan')` | The country is one of these                      |
-| `title like 'Night%'`          | The title starts with Night. `%` is any text     |
+| Condition                      | It keeps rows where                                          |
+| ------------------------------ | ------------------------------------------------------------ |
+| `country = 'Japan'`            | The country is Japan. One `=`, and single quotes             |
+| `country <> 'Japan'`           | The country is something else                                |
+| `minutes between 90 and 100`   | The length is from 90 to 100, both included                  |
+| `country in ('Peru', 'Japan')` | The country is one of these                                  |
+| `title like 'Night%'`          | The title starts with Night. `%` matches any text, even none |
 
-You can combine conditions with `and`, `or` and `not`. Be careful when you mix the first two, because `and` binds more tightly than `or`, just as multiplication comes before addition. Somebody wants the films from Iceland or Japan that are shorter than 100 minutes, and writes it in two ways:
+You can combine conditions with `and`, `or` and `not`. Be careful when you mix the first two, because `and` has higher **precedence** than `or`: it's applied first, just as multiplication comes before addition. Somebody wants the films from Iceland or Japan that are shorter than 100 minutes, and writes it in two ways:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -76,9 +76,9 @@ The first query kept every film from Iceland, however long it is, because the le
 
 ## Rows have no order until you ask for one
 
-Without `order by`, the database may return the rows in any order. Usually it's the order in which they were saved, so a program that relies on it works for months. Then a row is updated, or the database chooses a different way to read the table, and the order changes. If it matters, ask for it.
+Without `order by`, the database may return the rows in any order. Often it's the order in which they were saved, so a program that relies on it works for months. Then a row is updated, or the database chooses a different way to read the table, and the order changes. If it matters, ask for it.
 
-`limit` cuts the result off after a number of rows. It only makes sense together with `order by`, because otherwise you can't know which rows you get. Here are the two longest films:
+`limit` cuts the result off after a number of rows. In a program, use it together with `order by`, because otherwise you can't know which rows you get. Here are the two longest films:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -101,11 +101,11 @@ INSERT 4
 
 The `id` at the end decides between films of the same length. Without it, the order of two such films isn't fixed, and one of them could appear on both the first and the second page of a list, while the other appears on neither.
 
-## The order in which it's worked out
+## The order in which it's evaluated
 
 You write `select` first, but logically the database works in another order: `from`, `where`, `group by`, `having`, `select`, `order by`, `limit`. It may do the work differently inside, as long as the result is the same.
 
-That order explains an error that puzzles many beginners. Both queries below give the length in hours a name, and only the second one may use that name:
+That order explains an error that puzzles many beginners. Both queries below give the length in hours a name with `as`, which is called an **alias**, and only the second one may use it:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -128,20 +128,20 @@ ERROR: column "hours" does not exist
  Night Ferry   | 1.7
 ```
 
-`select` creates the name `hours`. `where` comes before it, so it doesn't know the name yet, while `order by` comes after it. To filter by the rounded hours, repeat the calculation in `where`. If you mean every film longer than two hours, write `minutes > 120` instead. It also finds one of 121 minutes, which rounds to 2.0, and the database can use an [index](/lessons/db-indexes) on `minutes` for it.
+`select` creates the alias `hours`. `where` comes before it, so it doesn't know the name yet, while `order by` comes after it. To filter by the rounded hours, repeat the calculation in `where`. If you mean every film longer than two hours, write `minutes > 120` instead. It also finds one of 121 minutes, which rounds to 2.0, and the database can use an [index](/lessons/db-indexes) on `minutes` for it.
 
 The same order explains the difference between `where` and `having`. `where` filters rows before they're grouped, and `having` filters the groups. The lesson on [grouping](/lessons/db-group-by) shows both.
 
 ## Explain it
 
-Answer out loud before you open the points: **in which order is a SELECT statement worked out, and why does it matter?**
+Answer out loud before you open the points: **in which order is a SELECT statement evaluated, and why does it matter?**
 
 <details>
 <summary>What a good answer covers</summary>
 
 - `from` and joins, `where`, `group by`, `having`, `select`, `order by`, `limit`.
 - That's the logical order. The database may do the work differently, as long as the result is the same.
-- A name given in `select` can be used in `order by`, but not in `where`.
+- An alias given in `select` can be used in `order by`, but not in `where`.
 - `where` filters rows before they're grouped, and `having` filters the groups.
 - Without `order by`, no order is promised, so `limit` alone returns arbitrary rows.
 

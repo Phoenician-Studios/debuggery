@@ -63,7 +63,7 @@ We could not load this
 
 JavaScript accepts any value as a condition and converts it. A few values, such as `0`, `''`, `null` and `undefined`, count as false and are called **falsy**. All others are **truthy**. The first condition therefore treats 0 as a missing answer. The complete list is in the lesson on [converting values](/lessons/conversions).
 
-When you compare two values, use `===`. The older `==` converts one side first, and the results are often surprising.
+When you compare two values, use `===`, which is called strict equality. The older `==`, loose equality, first converts the values if their types differ, and the results are often surprising.
 
 ## choosing
 
@@ -123,9 +123,9 @@ ash
 Empty after 4 days
 ```
 
-`for...of` goes through the items, and `entries()` adds the position. To count without a list, or to go backward, write `for (let i = 0; i < n; i++)`.
+`for...of` goes through the items, and `entries()` adds the index. To count without a list, or to go backward, use a loop with a counter, such as `for (let i = 0; i < n; i++)`.
 
-`for...in` looks almost the same as `for...of`, and goes through the names of an object's properties instead. On an array, it gives you the positions, and as strings: `'0'`, `'1'`, `'2'`.
+`for...in` looks almost the same as `for...of`, and goes through the names of an object's properties instead. On an array, it gives you the indexes, and as strings: `'0'`, `'1'`, `'2'`.
 
 ## removing
 
@@ -144,7 +144,7 @@ console.log([2, 4, 9, 7].filter((score) => score >= 5));
 [ 9, 7 ]
 ```
 
-The loop left a 4 behind, and JavaScript didn't report anything. After 2 was removed, 4 moved to the first position. The loop went on with the second one, so it never looked at the 4.
+The loop left a 4 behind, and JavaScript didn't report anything. After 2 was removed, 4 moved to index 0. The loop went on with index 1, so it never looked at the 4.
 
 `filter` leaves the original alone and returns a new array with the items to keep, so there's nothing to skip.
 
@@ -154,7 +154,7 @@ The loop left a 4 behind, and JavaScript didn't report anything. After 2 was rem
 <summary>What a good answer covers</summary>
 
 - Removing an item moves all of the later ones forward by one place.
-- The loop goes on to the next position, so it skips the item that has just moved into the current one.
+- The loop goes on to the next index, so it skips the item that has just moved into the current one.
 - JavaScript reports no error, so the mistake only shows in the result.
 - Build a new array with the items to keep, with `filter`.
 

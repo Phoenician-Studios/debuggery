@@ -11,7 +11,7 @@
 | `deque`: `d[i]` in the middle                       | O(n)                  |
 | `heapq`: `heappush`, `heappop`                      | O(log n)              |
 
-`len` never counts the items, because every collection stores its size. `x in range(...)` is O(1) for whole numbers, because Python calculates the answer from the start, the stop and the step.
+`len` never counts the items, because the built-in collections store their size. `x in range(...)` is O(1) for an `int`, because Python calculates the answer from the start, the stop and the step.
 
 The most common improvement is to replace a list that you search with a set. This example finds the names that two lists share. With `if name in invited`, it would take O(n × m), and with a set it takes O(n + m):
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { depths } from '../subjects/depth.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
-import { depths } from './depth.ts';
 
 describe('the chosen depth', () => {
   it('shows everything until the reader chooses', () => {

@@ -58,7 +58,7 @@ describe('runProject', () => {
     worker.dispatchEvent(new Event('error'));
     expect((await result).outcome).toMatchObject({
       kind: 'crashed',
-      message: expect.stringContaining("didn't load"),
+      message: expect.stringContaining('didn’t load'),
     });
   });
 

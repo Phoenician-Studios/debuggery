@@ -43,16 +43,16 @@ choosing
 There are three situations, and each has its own loop:
 
 - **You want every item of a collection.** Let the loop hand you the items one by one. Start with this one, because there's no counter that you could get wrong.
-- **You need to count, or you need the position of an item.** Positions start at 0, so the last one is one less than the length. Running one time too many or too few is known as an **off-by-one error**.
+- **You need to count, or you need the index of an item.** Indexes start at 0, so the last one is one less than the length. Running one time too many or too few is known as an **off-by-one error**.
 - **You can't know beforehand how often it will run.** Repeat while a condition holds. Something inside the loop has to bring the end closer, or it never stops.
 
-This program goes through a list of trees in the first two ways. The third loop works out how many days a stock of 20 lasts, if 6 are used every day:
+This program goes through a list of trees in the first two ways. The third loop calculates how many days a stock of 20 lasts, if 6 are used every day:
 
 ```in-language
 loops
 ```
 
-`break` leaves a loop early, and `continue` skips to the next round.
+Each run of a loop's body is called an **iteration**. `break` leaves the loop early, and `continue` skips to the next iteration.
 
 ## Changing a list while you loop over it
 

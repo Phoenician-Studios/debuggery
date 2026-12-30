@@ -1,7 +1,7 @@
 import { topicsHref } from '../addresses/hrefs.ts';
 import { findLanguage, languageIds } from '../languages/languages.ts';
+import type { Depth } from '../subjects/depth.ts';
 import type { Category } from './categories.ts';
-import type { Depth } from './depth.ts';
 import { PageLinks } from './PageLinks.tsx';
 import { sortForDepth } from './startingPoint.ts';
 import { SubjectLink } from './SubjectLink.tsx';

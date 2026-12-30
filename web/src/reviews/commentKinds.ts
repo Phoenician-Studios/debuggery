@@ -1,4 +1,4 @@
-import type { CommentKind, Severity } from './recording.ts';
+import type { CommentKind, Severity } from '../catalog/reviewRecording.ts';
 
 /** What each kind of comment is called, and what it's for. */
 export const kindNames: Record<CommentKind, { name: string; about: string }> = {

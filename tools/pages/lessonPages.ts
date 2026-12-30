@@ -5,14 +5,14 @@ import type { LoadModule, SitePage } from './sitePage.ts';
 /** A page for every lesson. */
 export async function lessonPages(load: LoadModule, manifest: Manifest): Promise<SitePage[]> {
   const { lessons } =
-    await load<typeof import('../../web/src/lessons/catalog.ts')>('/src/lessons/catalog.ts');
+    await load<typeof import('../../web/src/catalog/lessons.ts')>('/src/catalog/lessons.ts');
   const { loadLessonParts } = await load<typeof import('../../web/src/lessons/loadLessonParts.ts')>(
     '/src/lessons/loadLessonParts.ts',
   );
   const { experimentsIn } =
     await load<typeof import('../../web/src/lessons/lesson.ts')>('/src/lessons/lesson.ts');
   const { findTrack } =
-    await load<typeof import('../../web/src/lessons/tracks.ts')>('/src/lessons/tracks.ts');
+    await load<typeof import('../../web/src/subjects/tracks.ts')>('/src/subjects/tracks.ts');
   const { lessonHref } =
     await load<typeof import('../../web/src/addresses/hrefs.ts')>('/src/addresses/hrefs.ts');
 

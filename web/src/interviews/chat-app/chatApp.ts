@@ -1,5 +1,5 @@
-import { orderConfirmations } from '../../blueprints/catalog.ts';
-import { chatAppSummary } from '../catalog.ts';
+import { orderConfirmations } from '../../catalog/blueprints.ts';
+import { chatAppSummary } from '../../catalog/interviews.ts';
 import type { Interview } from '../interview.ts';
 import { lab, lesson } from '../practiceLinks.ts';
 
@@ -113,7 +113,7 @@ export const chatApp: Interview = {
         {
           id: 'client-id',
           text: 'The app gives each message an id of its own before it sends it.',
-          why: 'If the acknowledgement gets lost, it sends the message again with the same id, and the server saves it only once. The id is an idempotency key.',
+          why: 'If the acknowledgment gets lost, it sends the message again with the same id, and the server saves it only once. The id is an idempotency key.',
           practice: idempotency,
         },
         {
@@ -194,7 +194,7 @@ export const chatApp: Interview = {
         {
           question: 'What changes with end-to-end encryption?',
           answer:
-            'The server passes on text it can’t read. So it can’t search messages or show their text in a notification, and the app has to do that. In most designs, each device has its own keys, so a new laptop can’t read old messages until another device or a backup passes them on. The server still sees who writes to whom, and when.',
+            'The server passes on text it can’t read. So it can’t search messages or show their text in a notification, and the app has to do that. In many designs, each device has its own keys, so a new laptop can’t read old messages until another device or a backup passes them on. The server still sees who writes to whom, and when.',
         },
       ],
     },

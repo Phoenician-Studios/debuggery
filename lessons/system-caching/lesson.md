@@ -1,6 +1,6 @@
 > A **cache** is a copy of data in a place that's faster to reach than the original, so that the same result doesn't have to be fetched or calculated every time.
 
-A cache is one of the simplest ways to make a slow page fast. It's also a second copy of your data, and that copy doesn't know when the original changes. Most of the work with caches is deciding how old a copy may get, and what happens when it's gone.
+A cache is one of the simplest ways to make a slow page fast. It's also a second copy of your data, and that copy doesn't know when the original changes. Much of the work with a cache is deciding how old a copy may get, and what happens when it's gone.
 
 ## How often it helps
 
@@ -60,7 +60,7 @@ For 50 seconds, readers saw the wrong amount. How long that's acceptable depends
 
 ## Deleting the copy after a change
 
-You can also delete the copy whenever the original changes, so that the next reader gets the new version. This is called **invalidation**. Save to the database first and delete the copy afterwards. In the other order, a reader can come in between and store the old value again.
+You can also delete the copy whenever the original changes, so that the next reader gets the new version. This is called **invalidation**. Save to the database first and delete the copy afterward. In the other order, a reader can come in between and store the old value again.
 
 Even the right order has a gap. In this example, a reader and an author are active at the same moment:
 
@@ -122,7 +122,7 @@ Database calls, everyone asks: 300
 Database calls, sharing one: 1
 ```
 
-This works within one server. With twenty servers, the database gets twenty calls, which is usually fine.
+This works within one server. With twenty servers, the database gets at most twenty calls at once, instead of one for every reader.
 
 ## Trade-offs
 

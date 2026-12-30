@@ -1,7 +1,7 @@
+import type { Deploy, EvidenceTable, LogLine, QueryPlan } from '../catalog/incidentRecording.ts';
+import { fieldsText } from '../evidence/logLines.ts';
 import type { Pin } from './investigation.ts';
-import { fieldsText } from './logLines.ts';
 import { clockTime } from './moments.ts';
-import type { Deploy, EvidenceTable, LogLine, QueryPlan } from './recording.ts';
 
 /** What the evidence tabs need to show pins and change them. */
 export interface PinBoard {

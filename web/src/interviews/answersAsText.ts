@@ -1,6 +1,7 @@
+import type { InterviewSummary } from '../catalog/interviews.ts';
 import { designSteps } from '../system-design/designSteps.ts';
 import type { Answers } from './answers.ts';
-import { stepNumbers, type InterviewSummary } from './interview.ts';
+import { stepNumbers } from './interview.ts';
 
 /** Everything the player wrote, to take along. Steps they left empty are left out. */
 export function answersAsText({ title }: InterviewSummary, { texts }: Answers): string {

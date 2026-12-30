@@ -18,9 +18,9 @@ print(degrees[0], degrees[-1], len(degrees))
 18 17 4
 ```
 
-A negative position counts from the end, so `-1` is the last item. Reading a position that doesn't exist raises an `IndexError`, so a mistake shows up at once.
+A negative index counts from the end, so `-1` is the last item. Reading an index that doesn't exist raises an `IndexError`, so a mistake shows up at once.
 
-`insert(1, x)` adds an item at a position. `remove(x)` looks for a value and removes the first match, while `pop()` removes and returns the last item.
+`insert(1, x)` adds an item at an index. `remove(x)` looks for a value and removes the first match, while `pop()` removes and returns the last item.
 
 ## selecting
 

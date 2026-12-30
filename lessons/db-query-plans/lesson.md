@@ -82,9 +82,9 @@ A `Nested Loop` runs its second step once for each row of the first. For a singl
 
 ## When the estimate is wrong
 
-The **planner**, which other databases call the query optimizer, works out what each possible plan would cost and takes the cheapest. For that, it has to estimate how many rows each step will return, which is called the **cardinality**. It bases the estimate on statistics that it keeps about every table.
+The **planner**, which other databases call the query optimizer, estimates what each plan that it considers would cost, and takes the cheapest. For that, it has to estimate how many rows each step will return, which is called the **cardinality**. It bases the estimate on statistics that it keeps about every table.
 
-If you run `explain analyze` without the option `costs off`, it shows the estimate next to the actual number. When the planner expected 10 rows and got 400,000, it chose its plan for a situation that didn't exist. There are two usual reasons:
+If you run `explain analyze` without the option `costs off`, it shows the estimate next to the actual number. When the planner expected 10 rows and got 400,000, it chose its plan for a situation that didn't exist. There are two common reasons:
 
 - **The statistics are out of date,** often after a big import. Run `analyze` on the table.
 - **Two columns are related,** such as the city and the country. The planner treats them as independent and estimates too low. `create statistics` tells PostgreSQL to look at them together.
@@ -98,7 +98,7 @@ If you run `explain analyze` without the option `costs off`, it shows the estima
 
 The lines that start with `Buffers` show how many pages were found in memory (`hit`) and how many had to be read from outside it (`read`). A query that's slow only the first time was probably waiting for the disk. `explain analyze` prints these lines by default since version 18. Before that, you add the option `buffers`.
 
-Finally, check how often the application sends the query. A quick query that's sent 500 times for one page does more harm than a slow one that's sent once, and no plan will show you that.
+Finally, check how often the application sends the query. A quick query that's sent 500 times for one page can do more harm than a slow one that's sent once, and no plan will show you that.
 
 ## Explain it
 

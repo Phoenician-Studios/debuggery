@@ -27,6 +27,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   blueprint: { section: 'labs', loading: { shape: 'workspace' } },
   learn: { section: 'learn', loading: { shape: 'panels', title: 'Learn' } },
   track: { section: 'learn', loading: { shape: 'article' } },
+  path: { section: 'learn', loading: { shape: 'article' } },
   lesson: { section: 'learn', loading: { shape: 'article' } },
   topics: { section: 'learn', loading: { shape: 'article' } },
   topic: { section: 'learn', loading: { shape: 'article' } },

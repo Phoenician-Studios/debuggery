@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { CodeFile } from '../bug-hunt/CodeFile.tsx';
-import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
-import type { LineRef } from '../bug-hunt/round.ts';
-import { findLevel, firstLevelId } from '../bug-hunt/catalog.ts';
+import { CodeFile } from '../line-hunt/CodeFile.tsx';
+import { ConfirmLine } from '../line-hunt/ConfirmLine.tsx';
+import type { LineRef } from '../line-hunt/line.ts';
+import { findLevel, firstLevelId } from '../catalog/levels.ts';
 import { levelHref } from '../addresses/hrefs.ts';
-import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
+import { useLineSelection } from '../line-hunt/useLineSelection.ts';
 import { ColoredText } from '../code/ColoredText.tsx';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import { sampleBug } from './sampleBug.ts';

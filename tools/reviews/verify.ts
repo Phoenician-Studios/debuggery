@@ -1,7 +1,10 @@
 import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { reviewRecordingSchema, type ReviewRecording } from '../../web/src/reviews/recording.ts';
+import {
+  reviewRecordingSchema,
+  type ReviewRecording,
+} from '../../web/src/catalog/reviewRecording.ts';
 import { diffFiles } from '../incidents/fileDiff.ts';
 import type { TestResult } from '../incidents/testResult.ts';
 import { copyTree, listFiles } from '../levels/files.ts';

@@ -1,10 +1,10 @@
 import { useId } from 'react';
+import type { ReviewFile } from '../catalog/reviewRecording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { kindNames } from './commentKinds.ts';
 import { canDecide, type Decision, type Draft } from './draft.ts';
 import { placeName } from './places.ts';
-import type { ReviewFile } from './recording.ts';
 
 interface FinishReviewProps {
   draft: Draft;

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { galaxyHref, incidentHref, levelHref } from '../addresses/hrefs.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
+import { incidents } from '../catalog/incidents.ts';
+import { SignalGlyph } from './SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { project, type Lens, type ScreenPoint } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -188,7 +188,7 @@ export function GalaxyMap({
     drag.current = { isDown: true, hasMoved: true, x: event.clientX, y: event.clientY };
   }
 
-  /** Leans the camera slightly towards the pointer, which is what makes the depth visible. */
+  /** Leans the camera slightly toward the pointer, which is what makes the depth visible. */
   function lookTowards({ clientX, clientY, currentTarget }: PointerEvent<HTMLElement>) {
     const { left, top, width, height } = currentTarget.getBoundingClientRect();
     sceneRef.current?.lean((clientX - left) / width - 0.5, (clientY - top) / height - 0.5);

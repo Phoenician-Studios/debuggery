@@ -5,7 +5,7 @@
   "stage": "real-data",
   "buildsOn": ["angular-signals", "angular-services"],
   "title": "Loading data with resource",
-  "summary": "Loading, failed, there, and nothing out of date.",
+  "summary": "Keeping the value, the error and the loading state together, and ignoring a response that's out of date.",
   "terms": ["httpResource"],
   "minutes": 6,
   "concepts": ["async", "http-apis", "state"]

@@ -11,6 +11,7 @@ const lesson = {
   track: 'java',
   stage: 'the-basics',
   summary: 'A summary.',
+  terms: ['heap'],
   minutes: 5,
   concepts: ['references'],
 };

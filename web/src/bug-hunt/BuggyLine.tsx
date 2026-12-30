@@ -1,5 +1,5 @@
+import { CodeSnippet } from '../code/CodeSnippet.tsx';
 import type { Recording } from '../levels/recording.ts';
-import { CodeSnippet } from './CodeSnippet.tsx';
 import { coloredFaultLine, faultLine } from './faultLine.ts';
 
 /** The line with the bug and where it is, for a list that may also show the fix. */

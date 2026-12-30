@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { commentKinds, type CommentKind } from '../catalog/reviewRecording.ts';
 import { kindNames } from './commentKinds.ts';
-import { commentKinds, type CommentKind } from './recording.ts';
 
 interface CommentFormProps {
   onAdd: (kind: CommentKind, note: string) => void;
