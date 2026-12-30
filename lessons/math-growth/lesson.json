@@ -5,6 +5,7 @@
   "stage": "measuring",
   "title": "Quadratic and exponential growth",
   "summary": "What happens when everything has to talk to everything else, and how fast doubling adds up.",
+  "terms": ["O(n²)", "exponential backoff", "compound growth"],
   "minutes": 7,
   "concepts": ["growth"],
   "buildsOn": ["math-logarithms"]

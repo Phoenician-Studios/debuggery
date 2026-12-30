@@ -6,6 +6,7 @@
   "buildsOn": ["react-state", "react-effects"],
   "title": "Testing React components",
   "summary": "Find things the way people do, and wait for what comes later.",
+  "terms": ["React Testing Library", "getByRole", "findBy", "userEvent", "snapshot test"],
   "minutes": 7,
   "concepts": ["testing", "components", "async"]
 }

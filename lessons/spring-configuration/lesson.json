@@ -5,6 +5,15 @@
   "stage": "a-working-api",
   "title": "Configuration",
   "summary": "Settings that change between your laptop and production.",
+  "terms": [
+    "@ConfigurationProperties",
+    "@Value",
+    "application.yaml",
+    "application.properties",
+    "profile",
+    "auto-configuration",
+    "environment variables"
+  ],
   "minutes": 7,
   "concepts": ["configuration"]
 }

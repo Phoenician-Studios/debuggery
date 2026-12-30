@@ -186,6 +186,6 @@ Answer out loud before you open the points: **a table of employees has a `manage
 - The second has no fixed number of steps, so it's a recursive query.
 - It has a start, `union all`, and a second part that joins the rows of the last iteration with the table. It ends when an iteration finds nothing.
 - If the data can contain a cycle, stop it with `cycle` or with a limit on the depth.
-- `manager_id` needs an index, because each round searches by it.
+- `manager_id` needs an index, because each iteration searches by it.
 
 </details>
