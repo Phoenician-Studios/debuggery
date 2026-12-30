@@ -111,3 +111,18 @@ gave up, RUNNING
 When you submit a task, you get a `Future`, which will hold the result. If the task fails, it holds the exception instead, and if you never call `get()`, nobody finds out. The work silently didn't happen. Call `get()`, or catch and log the exception inside the task.
 
 Give your threads a name as well, by passing the pool a `ThreadFactory`. A log line or a thread dump then tells you which pool a thread belongs to, and that's often the first thing you want to know when something hangs.
+
+## Explain it
+
+Answer out loud before you open the points: **how do you choose the size of a thread pool, and what happens when all of its threads are busy?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- For work that computes, use about as many threads as there are processors. For work that waits, more threads help. Virtual threads are so cheap that you don't need a pool.
+- When all threads are busy, new tasks wait in the queue. The queue of `newFixedThreadPool` has no limit, so it can grow until the memory is full.
+- Give the queue a limit, and decide what happens to the next task. The pool can refuse it, or `CallerRunsPolicy` lets the caller do the work, which is a form of backpressure.
+- The limit also protects the service that you call. With virtual threads, use a semaphore for that.
+- A task that waits for another task in the same pool can block it forever. Give the two kinds of task a pool each.
+
+</details>
