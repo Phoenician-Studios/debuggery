@@ -2,6 +2,7 @@ import type { Difficulty } from '../difficulty/difficulty.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
+import { RestPacer } from './restPacer.ts';
 import { GalaxyScene } from './scene.ts';
 import { buildSky } from './sky/particles.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -39,6 +40,7 @@ export function startTestFlight({ canvas, size, detail, chart, onLanding }: Test
     canvas,
     sky: buildSky(galaxies, detail),
     hasMotion: true,
+    restPacer: new RestPacer(),
     onFrame: () => {
       const now = performance.now();
       if (lastFrameAt !== null) frames.push(now - lastFrameAt);

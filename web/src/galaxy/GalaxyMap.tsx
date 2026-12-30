@@ -11,6 +11,7 @@ import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
 import { MapControls } from './MapControls.tsx';
 import { nameOffset, nudgeOffButtons, placeNames, type Box, type NameSlot } from './placeNames.ts';
+import { RestPacer } from './restPacer.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
 import { layoutOf, nameNudge, signalPosition, signalRoom, type MapLayout } from './signals.ts';
@@ -51,6 +52,9 @@ const dragThreshold = 5;
 const radiansPerPixel = 0.005;
 /** The star index lists every Incident. The map shows as many as it has room for. */
 const signaled = incidents.slice(0, signalRoom);
+
+/** Outlives the map, so a slow device doesn't have to show again that it's slow on each visit. */
+const restPacer = new RestPacer();
 
 const wideLayout = '(min-width: 60rem)';
 
@@ -102,6 +106,7 @@ export function GalaxyMap({
       canvas,
       sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
+      restPacer,
       onFrame: overlayPlacer(overlay, chart, () => latest.current.view, map),
     });
     const measure = () => {
