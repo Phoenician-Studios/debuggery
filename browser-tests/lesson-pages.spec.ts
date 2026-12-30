@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { expectNoAxeViolations, test } from './site.ts';
+import { expectNoAxeViolations, keepMapStill, test } from './site.ts';
 import { holdScripts, layout, scripts, stylesAndFonts } from './takingOver.ts';
 
 const lesson = '/lessons/java-arrays';
@@ -124,6 +124,7 @@ test('keeps the text when only the lesson’s own script is gone', async ({ page
 });
 
 test('goes back and forward between a lesson and the rest of the site', async ({ page }) => {
+  await keepMapStill(page);
   await page.goto('/#/bug-hunt');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find the bug');
   await page.goto(lesson);

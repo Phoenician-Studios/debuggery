@@ -33,6 +33,15 @@ async function finishAnimations(): Promise<void> {
   await Promise.allSettled(ending.map(({ finished }) => finished));
 }
 
+/**
+ * Asks for less motion, so the map stands still. Without a graphics card, as in CI, drawing it over
+ * and over takes all of the page's time, and one click can wait for half a minute. A test that opens
+ * the map to check something else calls this first.
+ */
+export async function keepMapStill(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+}
+
 /** Nothing is wider than the screen. */
 export async function expectNoSidewaysScroll(page: Page): Promise<void> {
   // A phone zooms out until everything fits, and `innerWidth` grows with that. `clientWidth` doesn't.
