@@ -6,6 +6,13 @@
   "buildsOn": ["math-remainders", "math-logarithms"],
   "title": "Key exchange",
   "summary": "The remainders that let a browser and a server agree on a key in public.",
+  "terms": [
+    "Diffie-Hellman",
+    "public-key cryptography",
+    "elliptic curve",
+    "discrete logarithm",
+    "man-in-the-middle"
+  ],
   "minutes": 7,
   "concepts": ["public-keys"]
 }

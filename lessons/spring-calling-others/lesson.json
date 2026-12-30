@@ -6,6 +6,7 @@
   "buildsOn": ["spring-rest", "spring-proxies"],
   "title": "Timeouts when calling another service",
   "summary": "Set a time limit, retry with care, and stay up when the other service is down.",
+  "terms": ["RestClient", "@Retryable", "jitter", "exponential backoff", "fallback"],
   "minutes": 7,
   "concepts": ["http-apis", "resilience"]
 }

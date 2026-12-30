@@ -6,6 +6,15 @@
   "designStep": 5,
   "title": "Rate limiting",
   "summary": "Keeping one busy customer from slowing down everyone else.",
+  "terms": [
+    "token bucket",
+    "fixed window",
+    "sliding window",
+    "429 Too Many Requests",
+    "Retry-After",
+    "throttling",
+    "load shedding"
+  ],
   "minutes": 7,
   "concepts": ["rate-limiting"]
 }
