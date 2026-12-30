@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,10 +9,12 @@ import {
   visibleTestPath,
 } from '../../web/src/problems/problem.ts';
 import { problemSpecSchema, type ProblemSpec } from '../../web/src/catalog/problemSpec.ts';
+import { otherLanguages, otherSolutionPaths } from '../../web/src/problems/otherSolution.ts';
 import { allPassed } from '../../web/src/runner/project.ts';
 import { runQueryInPlace } from '../../web/src/runner/sql/runQueryInPlace.ts';
 import { readProblem } from '../whole-problems/readProblem.ts';
 import { nodeRunner } from '../levels/runners/node.ts';
+import { languageMistakes } from './languageMistakes.ts';
 
 export async function readProblemSpec(problemDir: string): Promise<ProblemSpec> {
   const raw: unknown = JSON.parse(await readFile(join(problemDir, 'problem.json'), 'utf8'));
@@ -26,7 +29,8 @@ const extensions = { typescript: 'ts', sql: 'sql' } as const;
  * only the solution passes.
  */
 export async function verifyProblem(problemDir: string): Promise<string[]> {
-  const { id, nearMisses, language } = await readProblemSpec(problemDir);
+  const spec = await readProblemSpec(problemDir);
+  const { id, nearMisses, language } = spec;
   const extension = extensions[language];
   const scratch = await mkdtemp(join(tmpdir(), `debuggery-${id}-`));
 
@@ -51,6 +55,10 @@ export async function verifyProblem(problemDir: string): Promise<string[]> {
 
   try {
     const problems = await unlistedNearMisses(problemDir, nearMisses, extension);
+    const others = otherLanguages.filter((other) =>
+      existsSync(join(problemDir, otherSolutionPaths[other])),
+    );
+    for (const mistake of languageMistakes(spec, others)) problems.push(`${id}: ${mistake}`);
     if (await passes('starter')) problems.push(`${id}: the starter code already passes`);
     if (!(await passes('solution'))) problems.push(`${id}: the reference solution fails`);
     for (const nearMiss of nearMisses) {

@@ -8,6 +8,7 @@
     "definition": "A fixed number of workers that each take the next task when they finish one, so no more than that many run at once. In JavaScript, the workers are async functions, not threads."
   },
   "terms": ["concurrency limit", "semaphore"],
+  "typeScriptOnly": "it's about promises",
   "hints": [
     "Picture `limit` people sharing one to-do list. Each takes the next item, finishes it, and comes back for another.",
     "An async function with a `while` loop can be one of those people. Start `limit` of them, share one `next` counter, and wait for them all.",

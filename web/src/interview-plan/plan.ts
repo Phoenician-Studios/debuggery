@@ -85,7 +85,7 @@ export function gapsFor(stack: StackId): string[] {
   if (stack === 'java' || stack === 'python') {
     const language = stack === 'java' ? 'Java' : 'Python';
     gaps.push(
-      `The editor for the problems runs TypeScript. You can also solve them in ${language} and compare how you did it.`,
+      `The editor for the problems runs TypeScript. Most problems also have a solution in ${language} that you can compare yours with.`,
     );
   }
   return gaps;

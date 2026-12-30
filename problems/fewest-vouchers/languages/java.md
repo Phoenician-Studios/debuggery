@@ -1,0 +1,1 @@
+An `int` has no infinity. `Integer.MAX_VALUE` is tempting, but adding 1 to it overflows to a negative number, which would then win as the smallest. `amount + 1` is safe. No answer can be that large, because every voucher pays at least 1.
