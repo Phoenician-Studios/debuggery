@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hiddenTestsFor, judgeWrittenFix, visibleTestsFor } from '../bug-hunt/writtenFix.ts';
 import type { Recording } from '../levels/recording.ts';
@@ -10,12 +10,27 @@ import { runInPlace } from './runInPlace.ts';
 
 const playable = recordings.filter(({ project }) => project);
 
+/** The files that a Fix option replaces, by their path in the project. */
+async function filesOfFix(levelId: string, fixId: string): Promise<Record<string, string>> {
+  const folder = join('levels', levelId, 'fixes', fixId);
+  const entries = await readdir(folder, { recursive: true, withFileTypes: true });
+  const paths = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name));
+  return Object.fromEntries(
+    await Promise.all(
+      paths.map(async (path) => [relative(folder, path), await readFile(path, 'utf8')] as const),
+    ),
+  );
+}
+
 /** What the browser says about a Level with one of its Fix options typed in by the player. */
 async function judgeFixOption(level: Recording, fixId: string) {
-  const project = required(level.project, `${level.id}'s project`);
+  const shipped = required(level.project, `${level.id}'s project`);
+  const files = { ...shipped.files, ...(await filesOfFix(level.id, fixId)) };
+  const project = { ...shipped, files };
   const file = level.fault.file;
-  const code = await readFile(join('levels', level.id, 'fixes', fixId, file), 'utf8');
-  const fix = { project, file, code };
+  const fix = { project, file, code: required(files[file], file) };
   const visible = await runInPlace(visibleTestsFor(fix));
   const hidden = await runInPlace(hiddenTestsFor(fix));
   return judgeWrittenFix(visible, hidden);

@@ -35,7 +35,7 @@ not a number
 
 Name the exception that you expect. `except Exception:` also catches your own mistakes, such as the `NameError` from a misspelled variable. If there's only a `pass` under it, nobody finds out. A bare `except:` catches even more, including the `KeyboardInterrupt` that Ctrl+C causes, so you may not be able to stop the program.
 
-If a function can't do anything about an error, it should let it go on to its caller. Sometimes that caller would need to know too much to understand it. Then raise an error of your own, and keep the original with `from`. This program reads the port of a server from its settings:
+If a function can't do anything about an error, it should let it go on to its caller. Sometimes that caller would need to know too much to understand it. Then raise an error of your own, and keep the original with `from`, which is called **exception chaining**. This program reads the port of a server from its settings:
 
 ```python
 class SettingsError(Exception):
@@ -65,9 +65,9 @@ The caller only has to know about `SettingsError`. Whoever investigates the prob
 
 ## Check first, or just try?
 
-There are two ways to deal with a file that may not exist. You can check first, which Python programmers call **LBYL**, "look before you leap". Or you can open it and catch the `FileNotFoundError`, which is **EAFP**, "easier to ask for forgiveness than permission". Python code usually does the second.
+There are two ways to deal with a file that may not exist. You can check first, which Python programmers call **LBYL**, "look before you leap". Or you can open it and catch the `FileNotFoundError`, which is **EAFP**, "easier to ask for forgiveness than permission". The second is the common style in Python.
 
-The reason is more than style. Between the check and the opening, another program could delete the file, and then the check was worth nothing. If you just open it, there's no moment in between.
+The reason is more than style. Between the check and the opening, another program could delete the file, and then the check was worth nothing. That's a race condition. If you just open the file, there's no moment in between.
 
 ## Clean up after a block
 
@@ -108,7 +108,7 @@ Error: The order has no items
 Orders: []
 ```
 
-Python calls `__enter__` before the block and `__exit__` after it. `__exit__` is told about the exception, so it could take back the order that had already been saved. After that, the exception goes on to the `except`. If `__exit__` returned a true value, it would stop there, which you rarely want, because nobody would know that the order failed.
+Python calls `__enter__` before the block and `__exit__` after it. `__exit__` is told about the exception, so it could roll back the order that had already been inserted. After that, the exception goes on to the `except`. If `__exit__` returned a true value, it would stop there, which you rarely want, because nobody would know that the order failed.
 
 This version is kept short: if the `COMMIT` itself fails, the transaction stays open. In a project, use the context manager that your database library brings, because it covers such cases.
 
@@ -121,7 +121,7 @@ Answer out loud before you open the points: **what does `with` do that you'd oth
 <details>
 <summary>What a good answer covers</summary>
 
-- `with` calls `__enter__` before the block and `__exit__` after it, also after an exception or a `return`.
+- `with` calls `__enter__` before the block and `__exit__` after it, even after an exception or a `return`.
 - The cleanup is written once, in the context manager, and nobody who uses it can forget it.
 - Files, locks and database transactions are the usual examples.
 - Catch the specific exception, in the place where you can do something about it.

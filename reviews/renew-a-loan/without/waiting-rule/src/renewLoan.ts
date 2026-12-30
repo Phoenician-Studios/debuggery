@@ -17,7 +17,7 @@ interface Library {
   today: string;
 }
 
-/** Answers POST /loans/:id/renew. */
+/** Responds to POST /loans/:id/renew. */
 export function renewLoan(request: RenewRequest, { store, today }: Library) {
   return store.inTransaction(() => {
     const loan = store.find(request.loanId);

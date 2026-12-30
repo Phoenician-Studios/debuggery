@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { loadSession } from './lab/savedSession.ts';
 import { orderConfirmationsFormat } from './order-confirmations/sessionFormat.ts';
 import { shortLinksFormat } from './short-links/sessionFormat.ts';

@@ -6,8 +6,8 @@ import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
 import { firstChoice, saveChoice } from './interview-plan/choice.ts';
 import { recordings } from './test/recordings.ts';
-import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
-import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
+import { bestScoresKey, loadBestScores, persistBestScores } from './best-scores/bestScores.ts';
+import { scoredChoiceKey } from './scored-rounds/scoredChoice.ts';
 import {
   settingsHref,
   profileHref,
@@ -29,8 +29,8 @@ import {
 import { placeOf } from './addresses/place.ts';
 import { routeAt } from './addresses/route.ts';
 import { Loading } from './Loading.tsx';
-import { problems } from './problems/catalog.ts';
-import { saveDraft } from './problems/notebook.ts';
+import { problems } from './catalog/problems.ts';
+import { saveDraft } from './problem-notebook/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
@@ -327,6 +327,7 @@ describe('App', () => {
 
   it.each([
     ['/lessons/generics', 'Generics', 'JavaScript and TypeScript'],
+    ['/paths/on-call', 'On call', 'Learning path'],
     ['/problems/mailing-batches', 'Split a mailing into batches', 'TypeScript problem'],
     ['/incidents/charged-twice', 'A customer gets charged twice', 'Production incident'],
     ['/reviews/renew-a-loan', 'Let members renew a loan online', 'TypeScript code review'],

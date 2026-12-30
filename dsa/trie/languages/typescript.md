@@ -41,4 +41,4 @@ Starting with d: [ 'dog' ]
 
 Sort the list with a plain `sort()`. It compares strings in the same way as `<`, which the search uses. `localeCompare` has a different order, and the search would miss words.
 
-To go through the letters of a word, use `for...of`, as the build does. `word[i]` cuts an emoji in half, because the positions in a string count UTF-16 units, and most emoji take two of them.
+To go through the letters of a word, use `for...of`, as the build does. `word[i]` cuts an emoji in half, because the indexes of a string count UTF-16 code units, and most emoji take at least two of them.

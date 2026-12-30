@@ -4,7 +4,7 @@ export interface Job {
   kind: 'confirm' | 'stock';
   order: Order;
   sentAt: number;
-  /** How many times a worker has got it. */
+  /** How many times a worker has gotten it. */
   deliveries: number;
   /** Finished, dropped or set aside. The queue has forgotten it. */
   isGone: boolean;

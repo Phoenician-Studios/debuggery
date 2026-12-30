@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import { fieldsText, filterLogs } from '../../incidents/logLines.ts';
-import type { LogLine } from '../../incidents/recording.ts';
+import type { LogLine } from '../../catalog/incidentRecording.ts';
+import { fieldsText, filterLogs } from '../../evidence/logLines.ts';
 
 interface ServerLogsProps {
   /** Which lines these are. */

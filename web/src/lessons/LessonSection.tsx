@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { learnHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { findLesson } from './catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { LessonPage } from './LessonPage.tsx';
 import '../practice/practice.css';
 

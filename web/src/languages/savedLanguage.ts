@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { defaultLanguage, languageIdSchema, type LanguageId } from './languages.ts';
 
 export const languageKey = 'debuggery.dsa.language';

@@ -1,0 +1,1471 @@
+{
+  "id": "costly-assistant",
+  "title": "The chat assistant suddenly costs five times as much",
+  "stack": "Node, TypeScript, SQLite, a language model",
+  "difficulty": "medium",
+  "topics": [
+    "prompt caching",
+    "the cost of a language model"
+  ],
+  "concepts": [
+    "language-models",
+    "caching"
+  ],
+  "minutes": 15,
+  "alert": {
+    "from": "Ingrid, ferry office",
+    "at": "2026-11-19T08:20:00Z",
+    "message": "The chat assistant on our website cost 22 dollars yesterday. It's been about 4 a day since we got it. It wasn't any busier than usual, so is somebody misusing it? If it goes on like this, we'll pay more than 600 dollars a month. Should we switch to a cheaper model?"
+  },
+  "guide": {
+    "logs": "What the assistant wrote down on Tuesday from 5 to 6:35 p.m., oldest first. Each response has a line with three numbers of tokens: input is what the model read, cached is the part of that at the lower price, and output is what it wrote. A token is a piece of text, on average about four characters of English.",
+    "filterExample": "C-4885, or started",
+    "database": "The report that the office gets every morning. It starts and ends on a Wednesday, so you can compare the two."
+  },
+  "hints": [
+    "Compare the two Wednesdays in daily_usage, column by column. Besides the cost, which number changed the most, and what does a token cost in each case?",
+    "Follow the cached tokens through Tuesday evening. After deploy 96 there are 0 for one response. After which deploy does it stay at 0? Then read in src/provider.ts when a token counts as cached.",
+    "Open src/instructions.ts. Only the start of a request gets the lower price: the part that's the same as in an earlier one, from the first word on. What do these instructions start with?"
+  ],
+  "fixes": [
+    {
+      "id": "time-with-the-question",
+      "summary": "Take the time out of the instructions, and save it at the end of each question.",
+      "snippet": "const sent = `Sent at ${now().toISOString()}.`;\nconversations.add(conversation, {\n  role: 'user',\n  content: `${question}\\n\\n${sent}`,\n});",
+      "correct": true,
+      "result": "The instructions are the same in every request again, so they cost a tenth. Wednesday would have cost $4.84, and the model still knows what time it is. The instructions still say that all times are in UTC. Each time is saved with its question, so the earlier part of a conversation doesn't change either. If the website ever shows an old conversation, it has to leave that line out.",
+      "tests": [
+        {
+          "name": "in a replay of the week, both Wednesdays cost about the same",
+          "passed": true
+        },
+        {
+          "name": "the model still knows what time it is",
+          "passed": true
+        },
+        {
+          "name": "the model still knows how a long conversation started",
+          "passed": true
+        },
+        {
+          "name": "a long response still fits",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "round-to-the-minute",
+      "summary": "Keep the time on the first line, but round it down to the minute.",
+      "snippet": "`It is ${now.toISOString().slice(0, 16)}Z. All of our times are in UTC.`,",
+      "correct": false,
+      "result": "Two requests would only start the same way if they came in the same minute. On Wednesday, three out of four responses were the first of their minute, so the day would still have cost $18.00.",
+      "tests": [
+        {
+          "name": "in a replay of the week, both Wednesdays cost about the same",
+          "passed": false
+        },
+        {
+          "name": "the model still knows what time it is",
+          "passed": true
+        },
+        {
+          "name": "the model still knows how a long conversation started",
+          "passed": true
+        },
+        {
+          "name": "a long response still fits",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "shorter-responses",
+      "summary": "Go back to 120 output tokens, since those cost the most.",
+      "snippet": "maxOutputTokens: 120,",
+      "correct": false,
+      "result": "An output token costs the most, but there aren't many of them: $1.67 of Wednesday's $22.05. The day would still have cost $21.52, and long responses would stop in the middle of a sentence again.",
+      "tests": [
+        {
+          "name": "in a replay of the week, both Wednesdays cost about the same",
+          "passed": false
+        },
+        {
+          "name": "a long response still fits",
+          "passed": false
+        },
+        {
+          "name": "the model still knows what time it is",
+          "passed": true
+        },
+        {
+          "name": "the model still knows how a long conversation started",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "recent-messages",
+      "summary": "Send only the last three messages instead of the whole conversation.",
+      "snippet": "messages: conversations\n  .messagesOf(conversation)\n  .slice(-3),",
+      "correct": false,
+      "result": "The conversation is a small part of the input. The instructions are about 8,000 of the 8,300 tokens in an average request, so the day would still have cost $21.75. And the model would forget what people told it at the start.",
+      "tests": [
+        {
+          "name": "in a replay of the week, both Wednesdays cost about the same",
+          "passed": false
+        },
+        {
+          "name": "the model still knows how a long conversation started",
+          "passed": false
+        },
+        {
+          "name": "the model still knows what time it is",
+          "passed": true
+        },
+        {
+          "name": "a long response still fits",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "preventions": [
+    {
+      "id": "same-start-test",
+      "summary": "Add a test that two people's requests, a minute apart, start with the same text.",
+      "worth": "best",
+      "tradeoff": "It takes a few lines, costs nothing to run, and fails before a deploy instead of after one. It also catches the next thing that somebody puts at the top, such as the visitor's name. But it only checks what our code sends, so it wouldn't notice a change at the provider."
+    },
+    {
+      "id": "cached-share-alert",
+      "summary": "Send an alert when less than half of an hour's input tokens were cached.",
+      "worth": "helps",
+      "tradeoff": "In the week before, no hour was below 75 percent, so this would have told us on Tuesday evening, for about 2 dollars instead of 22. It also notices causes that nobody thought of, so it goes well with the test. But the change is already live by then, and somebody has to be there to act. It should also skip an hour with only a few requests, because those can miss the cache on their own."
+    },
+    {
+      "id": "daily-limit",
+      "summary": "Set a limit of 10 dollars a day at the provider.",
+      "worth": "weak",
+      "tradeoff": "The bill could never surprise us this much again. But on Wednesday the assistant would have stopped before 1 p.m., and nobody would have known why. A limit is a good last resort. It turns an expensive day into an outage, and it doesn't find the cause."
+    },
+    {
+      "id": "cheaper-model",
+      "summary": "Switch to a model that costs half as much.",
+      "worth": "weak",
+      "tradeoff": "Wednesday would have cost 11 dollars, which is still almost three times what a day used to cost. We'd have to test whether a cheaper model responds as well, and the next change to the first line would do the same thing again."
+    }
+  ],
+  "impact": "From Tuesday evening on, a response cost more than five times as much as before, about 4.5 cents instead of 0.8. That's 18 dollars too much on Wednesday alone. The people who used the chat didn't notice anything.",
+  "explanation": "A model doesn't remember anything between two requests, so each request carries the instructions and the whole conversation. Prompt caching makes that cheaper: the provider keeps its work on a request for a while, and when another one starts with the same tokens, it doesn't have to process that part again. Here those tokens cost a tenth.\n\nThe part that has to be the same is called the prefix. It goes from the first token to the first difference, and everything after that is charged in full. Deploy 98 put the time on the first line, down to the millisecond. So no two requests started the same way, and the 8,000 tokens of handbook and timetable below it were new every time. The model read about as much as before, but those tokens cost ten times as much.\n\nDeploy 96 changed the instructions too, and it only made one response more expensive. The new text was the same for everybody, so the next request matched again.\n\nThat answers both of Ingrid's questions. Nobody was misusing the assistant, and a cheaper model wouldn't have fixed it.",
+  "bestPractice": "Put what stays the same first and what changes last: the instructions, then the conversation, then anything about this moment, such as the time. Add new messages at the end, and don't change the ones you already sent. Then read how your provider does it. Some only cache a request when you ask for it, some charge extra for saving it, and one that's too short isn't cached at all.\n\nA request that misses the cache works like any other, so no error tells you about it. Read the number of cached tokens that comes back with each response, and watch it as you would the hit rate of any other cache. If a deploy makes it drop, rolling back is a good first step. Here it would have saved the money, but the assistant wouldn't have known the time, so it still needed the fix.",
+  "timeline": [
+    {
+      "at": "2026-11-17T17:12:00Z",
+      "text": "Deploy 96 adds a paragraph about dogs. The next response has no cached tokens, and the one after it does."
+    },
+    {
+      "at": "2026-11-17T17:31:00Z",
+      "text": "Deploy 97 lets responses be longer. The start of a request stays the same, and so does the number of cached tokens."
+    },
+    {
+      "at": "2026-11-17T17:54:00Z",
+      "text": "Deploy 98 puts the time on the first line of the instructions."
+    },
+    {
+      "at": "2026-11-17T18:03:11Z",
+      "text": "The first response since then has no cached tokens. That could be a coincidence, because the one before it was almost 14 minutes earlier and the cache lasts ten."
+    },
+    {
+      "at": "2026-11-17T18:04:43Z",
+      "text": "The next one comes a minute and a half later and has no cached tokens either. From here on, no response has any."
+    },
+    {
+      "at": "2026-11-17T18:20:00Z",
+      "text": "Deploy 99 changes the chat button. It has nothing to do with the cost."
+    },
+    {
+      "at": "2026-11-18T12:53:30Z",
+      "text": "Wednesday has cost 10 dollars by now, more than twice what a whole day used to cost."
+    },
+    {
+      "at": "2026-11-19T08:20:00Z",
+      "text": "Ingrid sees the morning report, and asks about a cheaper model."
+    }
+  ],
+  "lessons": [
+    "language-models",
+    "system-caching"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/assistant.ts",
+      "lines": [
+        "import type { Conversations } from './conversations.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { ModelSettings } from './modelSettings.ts';",
+        "import type { Provider } from './provider.ts';",
+        "",
+        "export interface AssistantDeps {",
+        "  provider: Provider;",
+        "  writeInstructions: (now: Date) => string;",
+        "  settings: ModelSettings;",
+        "  conversations: Conversations;",
+        "  log: Log;",
+        "  now: () => Date;",
+        "}",
+        "",
+        "/** Responds to people in the chat on our website. */",
+        "export class Assistant {",
+        "  private readonly deps: AssistantDeps;",
+        "",
+        "  constructor(deps: AssistantDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  async respond(conversation: string, question: string): Promise<string> {",
+        "    const { provider, writeInstructions, settings, conversations, log, now } = this.deps;",
+        "    conversations.add(conversation, { role: 'user', content: question });",
+        "",
+        "    const { text, usage } = await provider.respond({",
+        "      ...settings,",
+        "      instructions: writeInstructions(now()),",
+        "      messages: conversations.messagesOf(conversation),",
+        "    });",
+        "",
+        "    conversations.add(conversation, { role: 'assistant', content: text });",
+        "    conversations.addUsage(conversation, now(), usage);",
+        "    log.info('response sent', {",
+        "      conversation,",
+        "      input: usage.inputTokens,",
+        "      cached: usage.cachedTokens,",
+        "      output: usage.outputTokens,",
+        "    });",
+        "    return text;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/handbook.ts",
+      "lines": [
+        "export const handbook = `Tickets: 9 dollars for an adult, 4 for a child from 4 to 15, and free for younger",
+        "children. A return ticket costs twice as much and is valid for a month.",
+        "",
+        "Vehicles: 28 dollars for a car or a van up to 6 meters, driver included. Longer ones pay 5 dollars for",
+        "each extra meter. Vehicles need a reservation and have to be at the ramp 20 minutes before departure.",
+        "",
+        "Bicycles: 3 dollars. No reservation needed.",
+        "",
+        "Dogs travel free on every ferry. On the open deck they need a leash. In the lounge they have to be in a",
+        "carrier, except for assistance dogs.",
+        "",
+        "Bad weather: if we cancel a ferry, the ticket is valid on any other one that week, or we refund it.",
+        "",
+        "Changes: a reservation can be changed until an hour before departure, on our website or by phone.`;"
+      ]
+    },
+    {
+      "path": "src/instructions.ts",
+      "lines": [
+        "import { handbook } from './handbook.ts';",
+        "import { winterTimetable } from './timetable.ts';",
+        "",
+        "/** What the model reads before the conversation. */",
+        "export function writeInstructions(now: Date): string {",
+        "  return [",
+        "    `It is ${now.toISOString()}. All of our times are in UTC.`,",
+        "    'You help people who want to take one of our ferries. Respond in the language they write in.',",
+        "    \"If you can't find something below, say so and give them our phone number, 555 0134.\",",
+        "    handbook,",
+        "    winterTimetable(),",
+        "  ].join('\\n\\n');",
+        "}"
+      ]
+    },
+    {
+      "path": "src/modelSettings.ts",
+      "lines": [
+        "export const modelSettings = {",
+        "  model: 'wren-2',",
+        "  /** Where the provider cuts a response off. */",
+        "  maxOutputTokens: 400,",
+        "};",
+        "",
+        "export type ModelSettings = typeof modelSettings;"
+      ]
+    },
+    {
+      "path": "src/provider.ts",
+      "lines": [
+        "export interface Message {",
+        "  role: 'user' | 'assistant';",
+        "  content: string;",
+        "}",
+        "",
+        "export interface ModelRequest {",
+        "  model: string;",
+        "  instructions: string;",
+        "  /** The conversation so far, with the newest question last. */",
+        "  messages: Message[];",
+        "  maxOutputTokens: number;",
+        "}",
+        "",
+        "/** A token is a piece of text, on average about four characters of English. Each one costs money. */",
+        "export interface Usage {",
+        "  inputTokens: number;",
+        "  /**",
+        "   * How many of the input tokens repeat the start of a request from the last ten minutes, word for",
+        "   * word. They cost a tenth. The provider counts them in steps of 128, from 1,024 on.",
+        "   */",
+        "  cachedTokens: number;",
+        "  outputTokens: number;",
+        "}",
+        "",
+        "/** The company that runs the model for us. */",
+        "export interface Provider {",
+        "  respond(request: ModelRequest): Promise<{ text: string; usage: Usage }>;",
+        "}"
+      ]
+    },
+    {
+      "path": "src/timetable.ts",
+      "lines": [
+        "interface Route {",
+        "  ports: [string, string];",
+        "  minutes: number;",
+        "  /** Hours of the first and the last departure. */",
+        "  from: number;",
+        "  until: number;",
+        "}",
+        "",
+        "const routes: Route[] = [",
+        "  { ports: ['Port Merrin', 'Heron Island'], minutes: 45, from: 6, until: 21 },",
+        "  { ports: ['Port Merrin', 'Skell'], minutes: 70, from: 7, until: 19 },",
+        "  { ports: ['Skell', 'Tarn Island'], minutes: 25, from: 7, until: 20 },",
+        "];",
+        "",
+        "const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];",
+        "",
+        "/** Every departure of a week, one on each line. It stays the same from October to March. */",
+        "export function winterTimetable(): string {",
+        "  return days.flatMap((day) => routes.flatMap((route) => departures(day, route))).join('\\n');",
+        "}",
+        "",
+        "/** One an hour in each direction. On Sundays the first two don't run. */",
+        "function departures(day: string, { ports: [a, b], minutes, from, until }: Route): string[] {",
+        "  const lines: string[] = [];",
+        "  for (let hour = day === 'Sunday' ? from + 2 : from; hour <= until; hour += 1) {",
+        "    lines.push(`${day} ${clock(hour * 60)} ${a} to ${b}, arrives ${clock(hour * 60 + minutes)}`);",
+        "    lines.push(",
+        "      `${day} ${clock(hour * 60 + 30)} ${b} to ${a}, arrives ${clock(hour * 60 + 30 + minutes)}`,",
+        "    );",
+        "  }",
+        "  return lines;",
+        "}",
+        "",
+        "function clock(minutes: number): string {",
+        "  const parts = [Math.floor(minutes / 60), minutes % 60];",
+        "  return parts.map((part) => String(part).padStart(2, '0')).join(':');",
+        "}"
+      ]
+    },
+    {
+      "path": "src/usageReport.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "",
+        "/** What the provider charges, in US dollars for a million tokens. */",
+        "const prices = { input: 5, cachedInput: 0.5, output: 25 };",
+        "",
+        "/** What the assistant cost each day, and why. The office gets this every morning. */",
+        "export function dailyUsage(db: DatabaseSync) {",
+        "  return db",
+        "    .prepare(",
+        "      `SELECT substr(at, 1, 10) AS day,",
+        "              round((sum(input_tokens - cached_tokens) * ${prices.input}",
+        "                + sum(cached_tokens) * ${prices.cachedInput}",
+        "                + sum(output_tokens) * ${prices.output}) / 1e6, 2) AS cost_usd,",
+        "              round(sum(input_tokens) / 1e6, 2) AS input_millions,",
+        "              round(sum(cached_tokens) / 1e6, 2) AS of_which_cached,",
+        "              round(sum(output_tokens) / 1e6, 3) AS output_millions,",
+        "              count(DISTINCT conversation) AS conversations",
+        "       FROM responses GROUP BY day ORDER BY day`,",
+        "    )",
+        "    .all();",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/instructions.ts",
+    "line": 7
+  },
+  "leads": [
+    {
+      "file": "src/modelSettings.ts",
+      "line": 4,
+      "reply": "Responses did get longer, and output has the highest price. But calculate what that costs: Wednesday had about 17,000 more output tokens than the Wednesday before, and at 25 dollars a million that's 42 cents. The day cost 18 dollars more."
+    },
+    {
+      "file": "src/handbook.ts",
+      "line": 9,
+      "reply": "Good thinking, because this did change what every request starts with. Look at the logs right after deploy 96, though. One response had no cached tokens, and the next one had 7,936 again. That's one expensive response, not a day of them."
+    },
+    {
+      "file": "src/instructions.ts",
+      "line": 11,
+      "reply": "The timetable is long, about 7,800 tokens, and it goes along with every question. That was true last week too, and a day cost 4 dollars. What did those tokens cost then, and what do they cost now?"
+    },
+    {
+      "file": "src/assistant.ts",
+      "line": 30,
+      "reply": "Every request carries the whole conversation, because the model doesn't remember anything between two requests. It's worth a look. But it added up to 4.08 million input tokens on Wednesday and 3.96 million the week before, so the conversations aren't what changed."
+    },
+    {
+      "file": "src/assistant.ts",
+      "line": 29,
+      "reply": "Very close. This hands over the time, and it's new since deploy 98. Now look at what the instructions do with it."
+    },
+    {
+      "file": "src/usageReport.ts",
+      "line": 4,
+      "reply": "The report is right, and the prices didn't change. But keep them in mind: an input token costs ten times as much when it isn't cached. Which column of daily_usage does that point you to?"
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-11-17T17:03:02.474Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4972",
+        "input": 7997,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:04:00.554Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4972",
+        "input": 8136,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:05:03.719Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4972",
+        "input": 8275,
+        "cached": 8064,
+        "output": 66
+      }
+    },
+    {
+      "at": "2026-11-17T17:09:28.004Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4948",
+        "input": 7995,
+        "cached": 7936,
+        "output": 118
+      }
+    },
+    {
+      "at": "2026-11-17T17:10:10.128Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4948",
+        "input": 8132,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:10:44.075Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4885",
+        "input": 7997,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:11:48.589Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4885",
+        "input": 8132,
+        "cached": 7936,
+        "output": 48
+      }
+    },
+    {
+      "at": "2026-11-17T17:11:57.398Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4948",
+        "input": 8269,
+        "cached": 8064,
+        "output": 42
+      }
+    },
+    {
+      "at": "2026-11-17T17:12:00.000Z",
+      "level": "info",
+      "message": "assistant started",
+      "fields": {
+        "deploy": "96"
+      }
+    },
+    {
+      "at": "2026-11-17T17:13:05.904Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4885",
+        "input": 8234,
+        "cached": 0,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:13:36.852Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4948",
+        "input": 8365,
+        "cached": 7936,
+        "output": 90
+      }
+    },
+    {
+      "at": "2026-11-17T17:16:49.808Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4902",
+        "input": 8032,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:17:32.209Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4902",
+        "input": 8171,
+        "cached": 7936,
+        "output": 64
+      }
+    },
+    {
+      "at": "2026-11-17T17:19:27.530Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4902",
+        "input": 8254,
+        "cached": 8064,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:20:53.005Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4902",
+        "input": 8393,
+        "cached": 8192,
+        "output": 108
+      }
+    },
+    {
+      "at": "2026-11-17T17:25:38.004Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4960",
+        "input": 8032,
+        "cached": 7936,
+        "output": 79
+      }
+    },
+    {
+      "at": "2026-11-17T17:26:53.218Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4960",
+        "input": 8132,
+        "cached": 7936,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:28:38.263Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4960",
+        "input": 8269,
+        "cached": 8064,
+        "output": 120
+      }
+    },
+    {
+      "at": "2026-11-17T17:30:32.592Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4960",
+        "input": 8408,
+        "cached": 8192,
+        "output": 81
+      }
+    },
+    {
+      "at": "2026-11-17T17:31:00.000Z",
+      "level": "info",
+      "message": "assistant started",
+      "fields": {
+        "deploy": "97"
+      }
+    },
+    {
+      "at": "2026-11-17T17:37:27.581Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4952",
+        "input": 8032,
+        "cached": 7936,
+        "output": 56
+      }
+    },
+    {
+      "at": "2026-11-17T17:38:52.119Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4941",
+        "input": 8032,
+        "cached": 7936,
+        "output": 104
+      }
+    },
+    {
+      "at": "2026-11-17T17:39:08.454Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4952",
+        "input": 8109,
+        "cached": 7936,
+        "output": 196
+      }
+    },
+    {
+      "at": "2026-11-17T17:40:29.206Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4941",
+        "input": 8155,
+        "cached": 7936,
+        "output": 72
+      }
+    },
+    {
+      "at": "2026-11-17T17:40:58.466Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4952",
+        "input": 8324,
+        "cached": 8064,
+        "output": 154
+      }
+    },
+    {
+      "at": "2026-11-17T17:42:12.437Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4941",
+        "input": 8245,
+        "cached": 8064,
+        "output": 153
+      }
+    },
+    {
+      "at": "2026-11-17T17:42:47.310Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4952",
+        "input": 8498,
+        "cached": 8320,
+        "output": 43
+      }
+    },
+    {
+      "at": "2026-11-17T17:43:01.611Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4941",
+        "input": 8417,
+        "cached": 8192,
+        "output": 68
+      }
+    },
+    {
+      "at": "2026-11-17T17:43:33.221Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4919",
+        "input": 8030,
+        "cached": 7936,
+        "output": 56
+      }
+    },
+    {
+      "at": "2026-11-17T17:44:02.305Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4952",
+        "input": 8560,
+        "cached": 8448,
+        "output": 104
+      }
+    },
+    {
+      "at": "2026-11-17T17:44:37.391Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4919",
+        "input": 8105,
+        "cached": 7936,
+        "output": 134
+      }
+    },
+    {
+      "at": "2026-11-17T17:46:45.425Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4919",
+        "input": 8258,
+        "cached": 8064,
+        "output": 105
+      }
+    },
+    {
+      "at": "2026-11-17T17:47:31.190Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4919",
+        "input": 8383,
+        "cached": 8192,
+        "output": 132
+      }
+    },
+    {
+      "at": "2026-11-17T17:49:25.293Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4919",
+        "input": 8535,
+        "cached": 8320,
+        "output": 214
+      }
+    },
+    {
+      "at": "2026-11-17T17:54:00.000Z",
+      "level": "info",
+      "message": "assistant started",
+      "fields": {
+        "deploy": "98"
+      }
+    },
+    {
+      "at": "2026-11-17T18:03:11.684Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4864",
+        "input": 8048,
+        "cached": 0,
+        "output": 183
+      }
+    },
+    {
+      "at": "2026-11-17T18:04:43.948Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4864",
+        "input": 8250,
+        "cached": 0,
+        "output": 66
+      }
+    },
+    {
+      "at": "2026-11-17T18:06:41.460Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4864",
+        "input": 8336,
+        "cached": 0,
+        "output": 106
+      }
+    },
+    {
+      "at": "2026-11-17T18:08:08.169Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4943",
+        "input": 8048,
+        "cached": 0,
+        "output": 70
+      }
+    },
+    {
+      "at": "2026-11-17T18:08:39.787Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4864",
+        "input": 8461,
+        "cached": 0,
+        "output": 123
+      }
+    },
+    {
+      "at": "2026-11-17T18:09:00.287Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4943",
+        "input": 8137,
+        "cached": 0,
+        "output": 209
+      }
+    },
+    {
+      "at": "2026-11-17T18:09:45.085Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4943",
+        "input": 8365,
+        "cached": 0,
+        "output": 143
+      }
+    },
+    {
+      "at": "2026-11-17T18:10:19.001Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4961",
+        "input": 8048,
+        "cached": 0,
+        "output": 164
+      }
+    },
+    {
+      "at": "2026-11-17T18:10:41.639Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4882",
+        "input": 8048,
+        "cached": 0,
+        "output": 50
+      }
+    },
+    {
+      "at": "2026-11-17T18:11:28.670Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4961",
+        "input": 8232,
+        "cached": 0,
+        "output": 155
+      }
+    },
+    {
+      "at": "2026-11-17T18:11:42.447Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4943",
+        "input": 8527,
+        "cached": 0,
+        "output": 190
+      }
+    },
+    {
+      "at": "2026-11-17T18:12:40.555Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4882",
+        "input": 8117,
+        "cached": 0,
+        "output": 203
+      }
+    },
+    {
+      "at": "2026-11-17T18:13:28.650Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4961",
+        "input": 8408,
+        "cached": 0,
+        "output": 201
+      }
+    },
+    {
+      "at": "2026-11-17T18:13:39.941Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4943",
+        "input": 8736,
+        "cached": 0,
+        "output": 215
+      }
+    },
+    {
+      "at": "2026-11-17T18:14:25.388Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4882",
+        "input": 8340,
+        "cached": 0,
+        "output": 219
+      }
+    },
+    {
+      "at": "2026-11-17T18:15:10.559Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4961",
+        "input": 8628,
+        "cached": 0,
+        "output": 45
+      }
+    },
+    {
+      "at": "2026-11-17T18:15:50.141Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4881",
+        "input": 8046,
+        "cached": 0,
+        "output": 196
+      }
+    },
+    {
+      "at": "2026-11-17T18:16:15.440Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4890",
+        "input": 8048,
+        "cached": 0,
+        "output": 104
+      }
+    },
+    {
+      "at": "2026-11-17T18:17:55.214Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4881",
+        "input": 8261,
+        "cached": 0,
+        "output": 151
+      }
+    },
+    {
+      "at": "2026-11-17T18:18:15.440Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4890",
+        "input": 8169,
+        "cached": 0,
+        "output": 98
+      }
+    },
+    {
+      "at": "2026-11-17T18:18:37.442Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4914",
+        "input": 8049,
+        "cached": 0,
+        "output": 72
+      }
+    },
+    {
+      "at": "2026-11-17T18:19:22.420Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4881",
+        "input": 8431,
+        "cached": 0,
+        "output": 80
+      }
+    },
+    {
+      "at": "2026-11-17T18:19:28.362Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4890",
+        "input": 8286,
+        "cached": 0,
+        "output": 130
+      }
+    },
+    {
+      "at": "2026-11-17T18:19:31.924Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4914",
+        "input": 8140,
+        "cached": 0,
+        "output": 128
+      }
+    },
+    {
+      "at": "2026-11-17T18:20:00.000Z",
+      "level": "info",
+      "message": "assistant started",
+      "fields": {
+        "deploy": "99"
+      }
+    },
+    {
+      "at": "2026-11-17T18:20:09.479Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4890",
+        "input": 8435,
+        "cached": 0,
+        "output": 216
+      }
+    },
+    {
+      "at": "2026-11-17T18:20:40.930Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4914",
+        "input": 8287,
+        "cached": 0,
+        "output": 158
+      }
+    },
+    {
+      "at": "2026-11-17T18:21:03.133Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4887",
+        "input": 8046,
+        "cached": 0,
+        "output": 41
+      }
+    },
+    {
+      "at": "2026-11-17T18:21:20.469Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4881",
+        "input": 8530,
+        "cached": 0,
+        "output": 177
+      }
+    },
+    {
+      "at": "2026-11-17T18:21:47.407Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4914",
+        "input": 8462,
+        "cached": 0,
+        "output": 65
+      }
+    },
+    {
+      "at": "2026-11-17T18:22:40.049Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4887",
+        "input": 8104,
+        "cached": 0,
+        "output": 203
+      }
+    },
+    {
+      "at": "2026-11-17T18:24:21.615Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4887",
+        "input": 8326,
+        "cached": 0,
+        "output": 219
+      }
+    },
+    {
+      "at": "2026-11-17T18:26:27.038Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4887",
+        "input": 8565,
+        "cached": 0,
+        "output": 97
+      }
+    },
+    {
+      "at": "2026-11-17T18:27:48.781Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4897",
+        "input": 8048,
+        "cached": 0,
+        "output": 58
+      }
+    },
+    {
+      "at": "2026-11-17T18:29:06.299Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4897",
+        "input": 8123,
+        "cached": 0,
+        "output": 186
+      }
+    },
+    {
+      "at": "2026-11-17T18:30:10.424Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4897",
+        "input": 8324,
+        "cached": 0,
+        "output": 102
+      }
+    },
+    {
+      "at": "2026-11-17T18:31:50.246Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4897",
+        "input": 8445,
+        "cached": 0,
+        "output": 53
+      }
+    },
+    {
+      "at": "2026-11-17T18:32:50.192Z",
+      "level": "info",
+      "message": "response sent",
+      "fields": {
+        "conversation": "C-4897",
+        "input": 8515,
+        "cached": 0,
+        "output": 189
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "daily_usage",
+      "columns": [
+        "day",
+        "cost_usd",
+        "input_millions",
+        "of_which_cached",
+        "output_millions",
+        "conversations"
+      ],
+      "rows": [
+        [
+          "2026-11-11",
+          4.03,
+          3.96,
+          3.79,
+          0.05,
+          121
+        ],
+        [
+          "2026-11-12",
+          3.96,
+          3.75,
+          3.54,
+          0.047,
+          118
+        ],
+        [
+          "2026-11-13",
+          4.5,
+          4.34,
+          4.12,
+          0.055,
+          133
+        ],
+        [
+          "2026-11-14",
+          4.55,
+          4.58,
+          4.4,
+          0.058,
+          142
+        ],
+        [
+          "2026-11-15",
+          4.43,
+          4.21,
+          3.99,
+          0.053,
+          127
+        ],
+        [
+          "2026-11-16",
+          3.97,
+          3.75,
+          3.54,
+          0.047,
+          115
+        ],
+        [
+          "2026-11-17",
+          7.75,
+          3.75,
+          2.73,
+          0.05,
+          119
+        ],
+        [
+          "2026-11-18",
+          22.05,
+          4.08,
+          0,
+          0.067,
+          124
+        ]
+      ],
+      "about": "What the assistant cost each day, with the tokens in millions. The provider, the company that runs the model, charges 5 dollars for a million input tokens, 50 cents for a million cached ones, and 25 dollars for a million output tokens. The four deploys went out on the evening of November 17."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "96",
+      "title": "Tell the assistant about dogs",
+      "author": "Oskar",
+      "at": "2026-11-17T17:12:00Z",
+      "changes": [
+        {
+          "path": "src/handbook.ts",
+          "lines": [
+            "@@ -6,6 +6,9 @@ each extra meter. Vehicles need a reservation and have to be at the ramp 20 minu",
+            " ",
+            " Bicycles: 3 dollars. No reservation needed.",
+            " ",
+            "+Dogs travel free on every ferry. On the open deck they need a leash. In the lounge they have to be in a",
+            "+carrier, except for assistance dogs.",
+            "+",
+            " Bad weather: if we cancel a ferry, the ticket is valid on any other one that week, or we refund it.",
+            " ",
+            " Changes: a reservation can be changed until an hour before departure, on our website or by phone.`;"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "97",
+      "title": "Stop cutting off long responses",
+      "author": "Lina",
+      "at": "2026-11-17T17:31:00Z",
+      "changes": [
+        {
+          "path": "src/modelSettings.ts",
+          "lines": [
+            "@@ -1,7 +1,7 @@",
+            " export const modelSettings = {",
+            "   model: 'wren-2',",
+            "   /** Where the provider cuts a response off. */",
+            "-  maxOutputTokens: 120,",
+            "+  maxOutputTokens: 400,",
+            " };",
+            " ",
+            " export type ModelSettings = typeof modelSettings;"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "98",
+      "title": "Let the assistant say which ferry is next",
+      "author": "Oskar",
+      "at": "2026-11-17T17:54:00Z",
+      "changes": [
+        {
+          "path": "src/assistant.ts",
+          "lines": [
+            "@@ -5,7 +5,7 @@ import type { Provider } from './provider.ts';",
+            " ",
+            " export interface AssistantDeps {",
+            "   provider: Provider;",
+            "-  writeInstructions: () => string;",
+            "+  writeInstructions: (now: Date) => string;",
+            "   settings: ModelSettings;",
+            "   conversations: Conversations;",
+            "   log: Log;",
+            "@@ -26,7 +26,7 @@ export class Assistant {",
+            " ",
+            "     const { text, usage } = await provider.respond({",
+            "       ...settings,",
+            "-      instructions: writeInstructions(),",
+            "+      instructions: writeInstructions(now()),",
+            "       messages: conversations.messagesOf(conversation),",
+            "     });",
+            " "
+          ]
+        },
+        {
+          "path": "src/instructions.ts",
+          "lines": [
+            "@@ -2,8 +2,9 @@ import { handbook } from './handbook.ts';",
+            " import { winterTimetable } from './timetable.ts';",
+            " ",
+            " /** What the model reads before the conversation. */",
+            "-export function writeInstructions(): string {",
+            "+export function writeInstructions(now: Date): string {",
+            "   return [",
+            "+    `It is ${now.toISOString()}. All of our times are in UTC.`,",
+            "     'You help people who want to take one of our ferries. Respond in the language they write in.',",
+            "     \"If you can't find something below, say so and give them our phone number, 555 0134.\",",
+            "     handbook,"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "99",
+      "title": "Make the chat button easier to find",
+      "author": "Lina",
+      "at": "2026-11-17T18:20:00Z",
+      "changes": [
+        {
+          "path": "src/chatButton.ts",
+          "lines": [
+            "@@ -1,2 +1,3 @@",
+            " /** Opens the chat. It's on every page of our website. */",
+            "-export const chatButton = '<button type=\"button\" class=\"chat-button\">Help</button>';",
+            "+export const chatButton =",
+            "+  '<button type=\"button\" class=\"chat-button chat-button-corner\">Ask a question</button>';"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/assistant.ts",
+      "lines": [
+        "@@ -5,7 +5,7 @@ import type { Provider } from './provider.ts';",
+        " ",
+        " export interface AssistantDeps {",
+        "   provider: Provider;",
+        "-  writeInstructions: (now: Date) => string;",
+        "+  writeInstructions: () => string;",
+        "   settings: ModelSettings;",
+        "   conversations: Conversations;",
+        "   log: Log;",
+        "@@ -22,11 +22,12 @@ export class Assistant {",
+        " ",
+        "   async respond(conversation: string, question: string): Promise<string> {",
+        "     const { provider, writeInstructions, settings, conversations, log, now } = this.deps;",
+        "-    conversations.add(conversation, { role: 'user', content: question });",
+        "+    const sent = `Sent at ${now().toISOString()}.`;",
+        "+    conversations.add(conversation, { role: 'user', content: `${question}\\n\\n${sent}` });",
+        " ",
+        "     const { text, usage } = await provider.respond({",
+        "       ...settings,",
+        "-      instructions: writeInstructions(now()),",
+        "+      instructions: writeInstructions(),",
+        "       messages: conversations.messagesOf(conversation),",
+        "     });",
+        " "
+      ]
+    },
+    {
+      "path": "src/instructions.ts",
+      "lines": [
+        "@@ -2,11 +2,11 @@ import { handbook } from './handbook.ts';",
+        " import { winterTimetable } from './timetable.ts';",
+        " ",
+        " /** What the model reads before the conversation. */",
+        "-export function writeInstructions(now: Date): string {",
+        "+export function writeInstructions(): string {",
+        "   return [",
+        "-    `It is ${now.toISOString()}. All of our times are in UTC.`,",
+        "     'You help people who want to take one of our ferries. Respond in the language they write in.',",
+        "     \"If you can't find something below, say so and give them our phone number, 555 0134.\",",
+        "+    'Each question ends with the time it was sent. All of our times are in UTC.',",
+        "     handbook,",
+        "     winterTimetable(),",
+        "   ].join('\\n\\n');"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-import { blueprints } from '../blueprints/catalog.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { levels } from '../catalog/levels.ts';
 import {
   blueprintHref,
   incidentHref,
@@ -15,12 +15,12 @@ import {
   universeHref,
 } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { lessons } from '../lessons/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { lessons } from '../catalog/lessons.ts';
 import type { IconId } from '../menu/SectionIcon.tsx';
 import type { ItemKind } from '../player-progress/playerProgress.ts';
-import { problems } from '../problems/catalog.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { problems } from '../catalog/problems.ts';
+import { reviews } from '../catalog/reviews.ts';
 
 export interface Item {
   id: string;

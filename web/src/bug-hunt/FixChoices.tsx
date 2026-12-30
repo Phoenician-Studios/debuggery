@@ -1,6 +1,6 @@
 import type { FixOption } from '../levels/recording.ts';
 import { scoringRules } from './scoring.ts';
-import { CodeSnippet } from './CodeSnippet.tsx';
+import { CodeSnippet } from '../code/CodeSnippet.tsx';
 
 interface FixChoicesProps {
   fixes: readonly FixOption[];

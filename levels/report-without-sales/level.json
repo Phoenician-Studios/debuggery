@@ -53,7 +53,7 @@
       "correct": false
     }
   ],
-  "explanation": "paid_sales uses yield, so calling it returns a generator. A generator hands out each value once. sum went through all the sales, and the second loop then asked for the next one and there was none. That isn't an error in Python: a loop over a used-up generator runs zero times. The recorded values show the right total and nothing left in sales right after it. iter(sales) doesn't start again, because a generator is its own iterator and iter returns the same object. Making the lines first only moves the problem: the lines are right then, and the total is €0.00. A list of the rows doesn't help either, because paid_sales still returns a generator. A list of the sales holds all of them, so you can loop over it as often as you like.",
+  "explanation": "paid_sales uses yield, so calling it returns a generator. A generator hands out each value once. sum went through all the sales, and the second loop then asked for the next one and there was none. That isn't an error in Python: a loop over an exhausted generator runs zero times. The recorded values show the right total and nothing left in sales right after it. iter(sales) doesn't start again, because a generator is its own iterator and iter returns the same object. Making the lines first only moves the problem: the lines are right then, and the total is €0.00. A list of the rows doesn't help either, because paid_sales still returns a generator. A list of the sales holds all of them, so you can loop over it as often as you like.",
   "pattern": {
     "name": "Exhausted iterator",
     "definition": "An iterator that has handed out its last value. Every later loop over it sees no values, and Python raises no error."

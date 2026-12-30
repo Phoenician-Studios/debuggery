@@ -1,9 +1,9 @@
+import type { QueryPlan } from '../catalog/incidentRecording.ts';
 import { Output } from '../code/Output.tsx';
 import type { Following } from './following.ts';
 import { mentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { planPin, type PinBoard } from './pins.ts';
-import type { QueryPlan } from './recording.ts';
 
 interface QueryPlansProps {
   about: string | undefined;

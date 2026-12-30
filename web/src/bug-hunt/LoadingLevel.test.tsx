@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { levels } from '../catalog/levels.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { levels } from './catalog.ts';
 import { LoadingLevel } from './LoadingLevel.tsx';
 
 afterEach(cleanup);

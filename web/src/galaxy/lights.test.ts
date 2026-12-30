@@ -29,7 +29,7 @@ it('shows a beacon for every star, lit once solved', () => {
   ]);
 });
 
-it('gives harder stars their own colour and a bigger size', () => {
+it('gives harder stars their own color and a bigger size', () => {
   const [easy, hard] = lightsFor(chart, {}).beacons;
   expect(hard?.color).not.toEqual(easy?.color);
   expect(hard?.magnitude).toBeGreaterThan(easy?.magnitude ?? NaN);

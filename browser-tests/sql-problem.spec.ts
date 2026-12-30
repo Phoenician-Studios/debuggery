@@ -105,7 +105,7 @@ test('says what to do when the download fails, and then does it', async ({ page 
   await page.goto(address);
   await run(page, solution);
   await expect(
-    page.getByText("PostgreSQL didn't download. Check your connection, then try again."),
+    page.getByText('PostgreSQL didn’t download. Check your connection, then try again.'),
   ).toBeVisible();
   await page.unroute(/pglite\.wasm/);
   await page.getByRole('button', { name: 'Run the tests' }).click();

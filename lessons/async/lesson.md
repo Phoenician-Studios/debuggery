@@ -1,6 +1,6 @@
 > A **promise** is an object that stands for the result of work that may not have finished yet, and that can succeed or fail. `await` pauses an `async` function until the promise settles, and lets other code run in the meantime.
 
-Asking a server for data takes time, and a page that stood still while it waited would be unusable. JavaScript therefore starts the work, gives you a promise at once, and carries on. The difficulty is that your code no longer runs strictly from top to bottom, so you have to know what waits for what.
+Asking a server for data takes time, and a page that stood still while it waited would be unusable. JavaScript therefore starts the work, gives you a promise at once, and carries on. Work that finishes later like this is called **asynchronous**. The difficulty is that your code no longer runs strictly from top to bottom, so you have to know what waits for what.
 
 A promise starts out **pending**. Later, it's either **fulfilled** with a value or **rejected** with an error. Here, somebody gets a cup while the water is heating up:
 
@@ -82,7 +82,7 @@ The `await` has to be inside the `try`. If you call `openShop(7)` there without 
 
 ## Canceling a timer
 
-`setTimeout` returns an id. If you pass that to `clearTimeout` before the time is up, the function never runs. Clearing a timer that has already run does nothing, so there's no need to check first:
+`setTimeout` returns a value that identifies the timer, which is a number in browsers. If you pass that to `clearTimeout` before the time is up, the function never runs. Clearing a timer that has already run does nothing, so there's no need to check first:
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

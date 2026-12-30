@@ -1,13 +1,13 @@
-import { depthNames } from '../learn/depthNames.ts';
+import { depthNames } from '../subjects/depthNames.ts';
 import { learnHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { topics } from './catalog.ts';
+import { topics } from '../catalog/topics.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
-import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
-import type { TopicSubject } from './subjects.ts';
-import type { TopicKind } from './topic.ts';
-import { useLanguageChoice } from '../languages/useLanguageChoice.ts';
+import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
+import type { TopicSubject } from '../subjects/topicSubjects.ts';
+import type { TopicKind } from '../subjects/topicSubjects.ts';
+import { useLanguageChoice } from '../language-switch/useLanguageChoice.ts';
 
 interface TopicsScreenProps {
   subject: TopicSubject;

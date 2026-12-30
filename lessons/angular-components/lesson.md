@@ -4,7 +4,7 @@ Inputs and outputs are the only things that a parent and a child have to know ab
 
 What takes some practice is deciding who owns a value. A child may read an input, but it can't change it. When something should change, the child asks, and the parent decides.
 
-A recipe site lets its readers choose for how many people they cook. The picker has the buttons, and the recipe works out the amount of flour:
+A recipe site lets its readers choose for how many people they cook. The picker has the buttons, and the recipe calculates the amount of flour:
 
 ```ts servings-picker.ts
 import { Component, input, output } from '@angular/core';
@@ -124,7 +124,7 @@ Click "Luna is back"
   Page: All the dogs have been out
 ```
 
-`track` tells Angular which item is which when the list changes, like `key` in React. Use an id from the data. If you track `$index`, the position in the list, then removing the first row makes Angular reuse its elements for the next item, and whatever somebody typed into that row ends up next to the wrong one.
+`track` tells Angular which item is which when the list changes, like `key` in React. Use an id from the data. If you track `$index`, the item's index in the list, then removing the first row makes Angular reuse its elements for the next item, and whatever somebody typed into that row ends up next to the wrong one.
 
 `@empty` shows something when the list has no items. Without it, people see a blank space and wonder whether the page is broken.
 

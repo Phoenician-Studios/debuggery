@@ -1,0 +1,34 @@
+import { declinedKey } from '../account/invitation.ts';
+import { subjectsKey } from '../explain-it/selfMarks.ts';
+import { countedKeys } from '../play-counts/countPlay.ts';
+import { syncRecordKey } from '../progress-sync/syncRecord.ts';
+import type { ClearableStore } from '../storage/store.ts';
+import { briefWidthKey } from '../workspace/briefWidth.ts';
+import { settings } from './settings.ts';
+
+/** What every key of ours starts with. Anything else on this address isn't ours to delete. */
+const ownPrefix = 'debuggery.';
+
+/**
+ * What a reset leaves alone. Everything else goes, so new progress needs nothing here, and a new
+ * setting is forgotten until it's in `settings` or here. Bookkeeping has to be added, because it's what keeps
+ * deleted progress from coming back. ADR 0044 has the reasons.
+ */
+const keptKeys: ReadonlySet<string> = new Set([
+  // How the player likes the site. The settings page has the first ones.
+  ...settings.map(({ key }) => key),
+  subjectsKey,
+  briefWidthKey,
+  // They said no to signing in.
+  declinedKey,
+  // The reset the player's account still has to hear about.
+  syncRecordKey,
+  // What this browser has counted, so that solving it again doesn't count twice.
+  ...Object.values(countedKeys),
+]);
+
+/** Deletes everything the player has done and written in this browser. It can't be undone. */
+export function resetPlayerProgress(store: ClearableStore): void {
+  const deleted = store.keys().filter((key) => key.startsWith(ownPrefix) && !keptKeys.has(key));
+  for (const key of deleted) store.removeItem(key);
+}

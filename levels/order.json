@@ -17,6 +17,7 @@
   "customer-search-injection",
   "someone-elses-invoice",
   "gold-without-paying",
+  "session-spread-first",
   "token-in-the-log",
   "cart-count-as-cast",
   "price-from-before",

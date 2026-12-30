@@ -121,9 +121,9 @@ An image gets its name from `alt`. If it's only decoration, write `alt=""`, and 
 
 ## Where the focus goes
 
-Tab follows the order of the elements in the HTML, wherever CSS puts them on the screen. `tabindex="0"` adds an element to that order. With `tabindex="-1"`, your code can focus an element that Tab skips. Avoid higher numbers, because they jump ahead of everything else on the page.
+By default, Tab follows the order of the elements in the HTML, wherever CSS puts them on the screen. `tabindex="0"` adds an element to that order. With `tabindex="-1"`, your code can focus an element that Tab skips. Avoid higher numbers, because they jump ahead of everything else on the page.
 
-A dialog needs more care. The focus has to move into it when it opens, it can't reach the page behind the dialog while that's open, and it has to return to where it was afterwards. A `<dialog>` does all of that when you open it with `showModal()`. Here it asks before a visit is canceled:
+A dialog needs more care. The focus has to move into it when it opens, it can't reach the page behind the dialog while that's open, and it has to return to where it was afterward. A `<dialog>` does all of that when you open it with `showModal()`. Here it asks before a visit is canceled:
 
 ```html visit.html
 <button class="cancel" type="button">Cancel the visit</button>

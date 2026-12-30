@@ -38,7 +38,7 @@ public class BookingController {
     } catch (SeatsTakenException e) {
       return failed("seats taken", HttpStatus.CONFLICT, "Somebody just took those seats.");
     } catch (UnknownSeatException e) {
-      return failed("no such seat", HttpStatus.BAD_REQUEST, "We don't have that seat any more.");
+      return failed("no such seat", HttpStatus.BAD_REQUEST, "We don't have that seat anymore.");
     } catch (NotEnoughMoneyException e) {
       return failed("not enough money", HttpStatus.PAYMENT_REQUIRED, "Your card has too little.");
     }

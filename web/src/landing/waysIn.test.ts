@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { blueprints } from '../blueprints/catalog.ts';
-import { levels } from '../bug-hunt/catalog.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { interviews } from '../interviews/catalog.ts';
-import { lessons } from '../lessons/catalog.ts';
-import { problems } from '../problems/catalog.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { interviews } from '../catalog/interviews.ts';
+import { lessons } from '../catalog/lessons.ts';
+import { levels } from '../catalog/levels.ts';
+import { problems } from '../catalog/problems.ts';
+import { reviews } from '../catalog/reviews.ts';
 import { waysIn } from './waysIn.ts';
 
 it('gives an example that exists for every section', () => {

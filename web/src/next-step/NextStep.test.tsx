@@ -2,27 +2,22 @@
 import { renderToString } from 'react-dom/server';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { SignInContext } from '../account/signInContext.ts';
-import {
-  inMemoryStore,
-  persistBestScores,
-  practicedScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
-import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
+import { persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { loadSuggest } from './loadSuggest.ts';
+import { required } from '../test/required.ts';
 import { NextStep } from './NextStep.tsx';
-import { SaveInvitation } from './SaveInvitation.tsx';
+import type { Suggest, Suggestion } from './suggestion.ts';
+import { SuggesterContext, type Suggester } from './suggesterContext.ts';
 
-// It loads the titles of everything on the site, which takes seconds on a busy machine.
-beforeAll(async () => {
-  await import('./suggest.ts');
-}, 30_000);
 afterEach(cleanup);
 
 const inList = { label: 'Next incident: Slow today', href: '/#/incidents/slow-today' };
+const elsewhere = { label: 'Next in Bug Hunt: The missing page', href: '/#/bug-hunt/missing-page' };
+const inPlan = { label: 'Next in your plan: Joins', href: '/lessons/db-joins' };
 const invitation = { name: 'Save your progress' };
 
 function storeWith(...solved: string[]) {
@@ -30,6 +25,26 @@ function storeWith(...solved: string[]) {
   persistBestScores(store, Object.fromEntries(solved.map((id) => [id, practicedScore])));
   return store;
 }
+
+function suggesterWith({ hasOwnOrder = false, found = elsewhere as Suggestion }): Suggester {
+  return {
+    hasOwnOrder: () => hasOwnOrder,
+    load: () => Promise.resolve(() => found),
+    soFar: () => undefined,
+  };
+}
+
+const openIn = (suggester: Suggester, next: Suggestion | undefined) =>
+  render(
+    <SuggesterContext value={suggester}>
+      <NextStep
+        store={inMemoryStore()}
+        currentId="incident:charged-twice"
+        inList={next}
+        finished="You’ve resolved every incident."
+      />
+    </SuggesterContext>,
+  );
 
 function open({
   store = inMemoryStore(),
@@ -66,40 +81,62 @@ describe('the next step', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('leads somewhere else after the last one', async () => {
-    const { container } = render(
-      <NextStep
-        store={inMemoryStore()}
-        currentId="incident:charged-twice"
-        inList={undefined}
-        finished="You’ve resolved every incident."
-      />,
-    );
+  it('leads somewhere else after the last one, once what finds it is here', async () => {
+    const { container } = openIn(suggesterWith({ found: elsewhere }), undefined);
     expect(screen.getByText('You’ve resolved every incident.')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /^Next in Bug Hunt: / })).toBeInTheDocument();
+    const link = await screen.findByRole('link', { name: 'Next in Bug Hunt: The missing page →' });
+    expect(link).toHaveAttribute('href', elsewhere.href);
     await expectNoAxeViolations(container);
   });
 
-  it('is in a page that the build writes, as somebody new would see it', async () => {
-    const { suggest } = await import('./suggest.ts');
-    await loadSuggest();
-    const html = renderToString(
-      <NextStep
-        store={storeWith('pagination-gap')}
-        currentId="topic:trie"
-        inList={undefined}
-        finished="That was the last one."
-      />,
-    );
-    const forSomebodyNew = suggest(inMemoryStore(), 'topic:trie', undefined);
-    expect(html).toContain(`href="${forSomebodyNew.href}"`);
+  it('leads to Progress after the last one when that can’t be downloaded', async () => {
+    const offline = { ...suggesterWith({}), load: () => Promise.reject(new Error('offline')) };
+    openIn(offline, undefined);
+    expect(await screen.findByRole('link', { name: 'See your progress →' })).toBeInTheDocument();
   });
 
-  it('goes on with the interview plan of somebody who has one', async () => {
-    const store = inMemoryStore();
-    saveChoice(store, firstChoice);
-    render(<NextStep store={store} currentId="lesson:db-indexes" inList={inList} finished="" />);
-    expect(await screen.findByRole('link', { name: /plan/ })).toBeInTheDocument();
+  it('downloads nothing while the list says enough', () => {
+    const load = vi.fn(() => Promise.resolve(() => elsewhere));
+    openIn({ ...suggesterWith({}), load }, inList);
+    expect(screen.getByRole('link', { name: /^Next incident/ })).toBeInTheDocument();
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it('asks further for somebody with an interview plan, and keeps the list until then', async () => {
+    openIn(suggesterWith({ hasOwnOrder: true, found: inPlan }), inList);
+    expect(screen.getByRole('link', { name: /^Next incident/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Next in your plan/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Next incident/ })).not.toBeInTheDocument();
+  });
+
+  it('has a link to the whole Path under it for somebody on one', async () => {
+    const whole = { label: 'See the whole path: On call', href: '/paths/on-call' };
+    const found = { label: 'Next on your path: Joins', href: '/lessons/db-joins', whole };
+    const { container } = openIn(suggesterWith({ hasOwnOrder: true, found }), inList);
+    const next = await screen.findByRole('link', { name: 'Next on your path: Joins →' });
+    const link = screen.getByRole('link', { name: whole.label });
+    expect(link).toHaveAttribute('href', whole.href);
+    expect(next.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await expectNoAxeViolations(container);
+  });
+
+  it('is in a page that the build writes, as somebody new would see it', () => {
+    const store = storeWith('pagination-gap');
+    const suggest = vi.fn<Suggest>(() => elsewhere);
+    const html = renderToString(
+      <SuggesterContext value={{ ...suggesterWith({}), soFar: () => suggest }}>
+        <NextStep
+          store={store}
+          currentId="topic:trie"
+          inList={undefined}
+          finished="The last one."
+        />
+      </SuggesterContext>,
+    );
+    expect(html).toContain(`href="${elsewhere.href}"`);
+    const [asked] = required(suggest.mock.calls[0], 'a call');
+    expect(asked).not.toBe(store);
+    expect(asked.keys()).toEqual([]);
   });
 });
 

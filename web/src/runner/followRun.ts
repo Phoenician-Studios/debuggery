@@ -50,7 +50,7 @@ export function followRun(worker: Worker, limitSeconds: number) {
       () =>
         settle({
           kind: 'crashed',
-          message: "The code runner didn't load. Check your connection, then try again.",
+          message: 'The code runner didn’t load. Check your connection, then try again.',
         }),
       { signal },
     );

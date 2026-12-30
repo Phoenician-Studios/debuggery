@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
-import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { browserStore, type KeyValueStore } from '../storage/store.ts';
 import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import {
   briefWidths,

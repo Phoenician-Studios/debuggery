@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import type { IncidentRecording } from '../web/src/incidents/recording.ts';
+import type { IncidentRecording } from '../web/src/catalog/incidentRecording.ts';
 
 export function readIncident(incidentId: string): IncidentRecording {
   const file = new URL(`../web/src/incidents/recordings/${incidentId}.json`, import.meta.url);

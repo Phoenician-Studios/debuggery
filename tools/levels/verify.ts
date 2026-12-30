@@ -21,7 +21,7 @@ interface ProbeHit {
   value: string;
 }
 
-/** Where a Level's files live, plus a scratch folder that is deleted afterwards. */
+/** Where a Level's files live, plus a scratch folder that is deleted afterward. */
 interface LevelFolders {
   level: string;
   project: string;

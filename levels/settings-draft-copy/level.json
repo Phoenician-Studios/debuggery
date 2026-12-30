@@ -8,7 +8,7 @@
   "concepts": ["references"],
   "lessons": ["references"],
   "minutes": 5,
-  "bugReport": "On the account settings screen, if you uncheck email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and canceling also sticks.",
+  "bugReport": "On the account settings screen, if you uncheck email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and pressing Cancel leaves the thread muted too.",
   "show": ["src/settingsDraft.ts"],
   "fixes": [
     {

@@ -1,12 +1,12 @@
-> **Concurrency** is having several tasks in progress during the same period. Python has three usual ways to do it: **threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
+> **Concurrency** is the ability of a program to have several tasks in progress during the same period. Python has three common ways to do it: **threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
 
-Choosing the wrong one costs you the whole benefit. Threads don't make a calculation faster in the usual Python, and a single blocking call can stop an asyncio server for everyone.
+Choosing the wrong one costs you the whole benefit. Threads don't make a calculation faster in standard Python, and a single blocking call can stop an asyncio server for everyone.
 
 So start with what the task spends its time on. An **I/O-bound** task mostly waits for a network, a disk or a database. A **CPU-bound** task mostly calculates.
 
 ## The GIL
 
-The **global interpreter lock** (GIL) is a lock inside CPython, the usual Python. It lets only one thread run Python code at a time. It protects Python's own data, such as the counter that says how many names refer to an object.
+The **global interpreter lock** (GIL) is a lock inside CPython, the standard implementation of Python. It lets only one thread run Python code at a time. It protects Python's own data, such as an object's reference count, which says how many references to it exist.
 
 - **Threads don't make a calculation faster.** Two threads that calculate take turns, even on a machine with eight cores.
 - **Threads do help with waiting.** A thread releases the GIL while it waits for a network or a disk, so the others can go on. Some libraries written in C, such as NumPy, also release it during long calculations.
@@ -58,11 +58,11 @@ count_visit: 5 visits became 6
 count_visit_safely: 5 visits became 7
 ```
 
-This is a **race condition**: the result depends on which thread gets there first. A `Lock` lets only one thread at a time into the `with` block, so nobody can read the number while someone else is changing it. To pass work from one thread to another, use a `queue.Queue`, which does its own locking.
+This is a **race condition**: the result depends on the order in which the threads' steps happen to run, which the code doesn't control. A `Lock` lets only one thread at a time into the `with` block, so nobody can read the number while someone else is changing it. To pass work from one thread to another, use a `queue.Queue`, which does its own locking.
 
 ## Processes for calculations
 
-Every process has its own interpreter with its own GIL, so several can calculate at the same time. `concurrent.futures` gives you a pool of threads or a pool of processes, and you use both in the same way. Here each pool gets two sums to calculate, and each task also reports which process it ran in:
+Every process has its own interpreter with its own GIL, so several can calculate at the same instant on different cores, which is called **parallelism**. `concurrent.futures` gives you a pool of threads or a pool of processes, and you use both in the same way. Here each pool gets two sums to calculate, and each task also reports which process it ran in:
 
 ```python
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -91,7 +91,7 @@ ProcessPoolExecutor
   In this process: False
 ```
 
-Processes cost more than threads. Each one takes time to start and needs memory of its own. They don't share variables, so Python copies the arguments and the results from one to the other with `pickle`. For a small calculation, the copying takes longer than the work itself.
+Processes cost more than threads. Each one takes time to start and needs memory of its own. They don't share variables, so Python copies the arguments and the results from one to the other with `pickle`. For a small calculation, the copying can take longer than the work itself.
 
 Don't leave out `if __name__ == "__main__":`. A new process may import your file to find the function, and without that line it would try to start processes as well.
 

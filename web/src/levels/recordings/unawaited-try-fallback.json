@@ -18,7 +18,7 @@
     "async"
   ],
   "minutes": 6,
-  "bugReport": "The profile service went down for 20 minutes this afternoon and took the account page with it. Every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is supposed to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and there's a test for it, but the test mocks the service throwing.",
+  "bugReport": "The profile service went down for 20 minutes this afternoon and took the account page with it. Every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is supposed to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and the test for it passes.",
   "files": [
     {
       "path": "src/profile.js",
@@ -92,10 +92,10 @@
     }
   ],
   "explanation": "fetchProfile doesn't throw. It returns a promise immediately, and that promise rejects a few milliseconds later. return fetchProfile(userId) passes the promise to the caller and leaves the try block, so when the rejection arrives the catch is no longer in play and the error goes to whoever called loadProfile. The recorded values show the request going out and the catch never running. The old test passed because its mock threw synchronously, which the try does catch. Putting the promise in a variable or wrapping it in Promise.resolve doesn't wait for it either.",
-  "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue, or an async function that throws) so the test follows the real path.",
+  "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue in Jest and Vitest, or an async function that throws) so the test follows the real path.",
   "pattern": {
     "name": "Missing await",
-    "definition": "A promise is used without waiting for it, so a try block ends before the promise can reject inside it."
+    "definition": "A promise is passed on without being awaited, so the code around it, such as a try block, has already finished when the promise settles."
   },
   "project": {
     "files": {

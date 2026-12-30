@@ -1,0 +1,18 @@
+{
+  "id": "ai-generated-code",
+  "track": "debugging",
+  "order": 9,
+  "stage": "review-a-change",
+  "buildsOn": ["code-review"],
+  "title": "What to check in AI-generated code",
+  "summary": "Which mistakes to look for first when a language model wrote the change.",
+  "terms": [
+    "AI-generated code",
+    "coding assistant",
+    "package hallucination",
+    "slopsquatting",
+    "vibe coding"
+  ],
+  "minutes": 8,
+  "concepts": ["code-review", "testing"]
+}

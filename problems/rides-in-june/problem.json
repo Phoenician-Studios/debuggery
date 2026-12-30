@@ -18,7 +18,7 @@
     "counts the rides of each station in June": "Only the rides that started in June count. Which two moments does June lie between?",
     "counts 0 for a station without any rides": "Is the station missing, or does it have a 1? In the first case, look at the join. In the second, look at what you count.",
     "counts 0 for a station that only has rides in other months": "This station has rides, and none of them is in June. At which point does your query lose it?",
-    "counts a ride on the evening of 30 June, and none that starts at midnight or later": "Compared with a moment, `'2026-06-30'` means midnight, when that day has only started. How can you say “before July”?",
+    "counts a ride on the evening of June 30, and none that starts at midnight or later": "Compared with a moment, `'2026-06-30'` means midnight, when that day has only started. How can you say \"before July\"?",
     "leaves out June of another year": "Does your condition look at the year?",
     "keeps two stations with the same name apart": "What do you group by? Two stations can share a name. What can't they share?",
     "puts stations with the same number of rides in alphabetical order": "Without a second column in `order by`, rows with the same number come in any order."
@@ -38,7 +38,7 @@
     },
     {
       "id": "forgets-the-last-day",
-      "why": "`between '2026-06-01' and '2026-06-30'` ends at midnight, before the rides of 30 June"
+      "why": "`between '2026-06-01' and '2026-06-30'` ends at midnight, before the rides of June 30"
     },
     {
       "id": "counts-every-june",

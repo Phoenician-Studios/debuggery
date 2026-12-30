@@ -60,7 +60,7 @@ The cost is a delay. Until the workshop has processed its copy, the two services
 
 ## The distributed monolith
 
-Services that can only be released together are often called a **distributed monolith**. They have the network calls and the separate databases, and still no independence. These are the usual signs:
+Services that can only be released together are often called a **distributed monolith**. They have the network calls and the separate databases, and still no independence. These are common signs:
 
 | What you see                                                            | Why it happens                                                    |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -69,19 +69,19 @@ Services that can only be released together are often called a **distributed mon
 | One request goes through a long chain of services                       | Every service in the chain has to be up                           |
 | There's a service for the pages, one for the rules and one for the data | They were divided by technology, so every feature needs all three |
 
-The usual cause is a boundary in the wrong place. Services that keep changing together can be merged again. That takes work, because their databases have to be merged too, but no independence is lost, since they never had any.
+A common cause is a boundary in the wrong place. Services that keep changing together can be merged again. That takes work, because their databases have to be merged too, but no independence is lost, since they never had any.
 
 ## Where to divide
 
-Divide by what the business does. Rentals, billing and the workshop each have their own rules, their own words and usually their own people, and most requests for a change only concern one of them. Before you decide, look at what has changed together so far, as [Coupling and cohesion](/lessons/coupling) shows with the version history.
+Divide by what the business does. Rentals, billing and the workshop each have their own rules, their own words and often their own people, and a request for a change often concerns only one of them. Before you decide, look at what has changed together so far, as [Coupling and cohesion](/lessons/coupling) shows with the version history.
 
-A service should be small enough for one team to look after, and large enough that most changes stay inside it. If you have to choose, start with fewer and larger services. Dividing a large one later is usually easier than joining three that turned out to belong together.
+A service should be small enough for one team to look after, and large enough that most changes stay inside it. If you have to choose, start with fewer and larger services. Dividing a large one later is often easier than joining three that turned out to belong together.
 
 Each service is the only one that reads and writes its database. That makes some things harder. A page with all the schools that have an unpaid invoice and a rented instrument used to be one join. Now it takes a call to two services, or a copy of the data that's sometimes a few seconds old.
 
 ## Trade-offs
 
-- **Whether you have the problem.** Microservices mostly solve a problem that large organizations have, which is that many teams wait for each other. A single team with eight services pays nearly all the costs and gets little of the independence.
+- **Whether you have the problem.** Microservices mostly solve a problem that large organizations have, which is that many teams wait for each other. A single team with eight services pays the costs and gets little of the independence.
 - **What modules would already give you.** A [modular monolith](/lessons/monoliths) has the same boundaries without the network. If that's enough, it's the cheaper choice.
 - **What has to be there first.** You need automated deployments for every service, logs from all of them in one place, and an id that follows a request from service to service. Without those, finding a bug takes longer than the independent releases save.
 - **Whether you have to divide everything.** You can move out only the part that's different, such as one that needs far more computing power, and leave the rest as it is.

@@ -1,7 +1,7 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import type { ClearableStore } from '../storage/store.ts';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { labsHref } from '../addresses/hrefs.ts';
-import { orderConfirmations, shortLinks, ticketSale } from './catalog.ts';
+import { orderConfirmations, shortLinks, ticketSale } from '../catalog/blueprints.ts';
 import { LabPage } from './lab/LabPage.tsx';
 import { orderConfirmationsLab } from './order-confirmations/orderConfirmationsLab.ts';
 import { shortLinksLab } from './short-links/shortLinksLab.ts';

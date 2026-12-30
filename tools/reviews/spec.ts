@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { pointTextShape, reviewTextShape } from '../../web/src/reviews/recording.ts';
+import { pointTextShape, reviewTextShape } from '../../web/src/catalog/reviewRecording.ts';
 
 const allUnique = (values: readonly string[]) => new Set(values).size === values.length;
 

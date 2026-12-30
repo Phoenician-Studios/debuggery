@@ -2,7 +2,7 @@
 
 The page itself often looks right, so a loop like this can get through a review. You see it in the network tab, where the same request appears again and again. With many visitors, the server gets thousands of requests that nobody needs.
 
-The usual cause is an object, an array or a function among the dependencies. It holds the same data in every render, but it's created again each time. React compares every dependency with its previous value using `Object.is`, and two objects are never the same one, whatever is in them.
+A common cause is an object, an array or a function among the dependencies. It holds the same data in every render, but it's created again each time. React compares every dependency with its previous value using `Object.is`, and two objects are never the same one, whatever is in them.
 
 A hotel shows the rooms that are free in a city. `fetchRooms` asks the server for them, which takes 100 ms:
 

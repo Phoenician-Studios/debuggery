@@ -96,7 +96,7 @@ jobs:
           overwrite: true
 
   # One part of the browser tests on each machine. For another part, add a number to the list.
-  browser-tests:
+  browser-part:
     needs: plan
     if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'browser') }}
     strategy:
@@ -125,10 +125,9 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  # Passes when every part did. Not one of the checks a merge needs yet: the ruleset on GitHub decides
-  # that, and this is the name to add there.
+  # Passes when every part did. A merge needs it.
   browser:
-    needs: [plan, browser-tests]
+    needs: [plan, browser-part]
     if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'browser') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -139,7 +138,7 @@ jobs:
           test "$PARTS" = success
           echo passed > passed.txt
         env:
-          PARTS: ${{ needs.browser-tests.result }}
+          PARTS: ${{ needs.browser-part.result }}
       - name: Remember that these files passed
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -148,6 +147,20 @@ jobs:
           path: passed.txt
           retention-days: 30
           overwrite: true
+
+  # The ruleset on GitHub also asks for this name, so this says again what `browser` said. A skipped
+  # check counts as passed there, so it runs even when the others were cancelled, and then fails. It
+  # can go once the ruleset asks for `browser` alone.
+  browser-tests:
+    needs: [plan, browser]
+    if: ${{ always() && !contains(needs.plan.outputs.passed, 'browser') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that the browser tests passed
+        run: test "$BROWSER" = success
+        env:
+          BROWSER: ${{ needs.browser.result }}
 
   lessons:
     needs: plan
@@ -183,6 +196,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # The examples about HTML and CSS need a browser that lays out a page.
       - run: pnpm test:browser:setup
+      - name: Test on PostgreSQL what runs the database lessons
+        run: pnpm lessons:test
       - name: Run every lesson's examples
         run: pnpm lessons:check
       - name: Run every data structure example in all three languages

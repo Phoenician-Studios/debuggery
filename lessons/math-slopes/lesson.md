@@ -1,4 +1,4 @@
-> **Gradient descent** is an algorithm that looks for the numbers that make an error as small as possible. It works out in which direction the error gets smaller, takes a small step that way, and repeats.
+> **Gradient descent** is an algorithm that looks for the numbers that make an error as small as possible. It calculates in which direction the error gets smaller, takes a small step that way, and repeats.
 
 It's how AI models learn. A model is a large formula with numbers in it, called its parameters, and training is the search for parameters that make its answers less wrong. The idea is the same for one parameter as for billions, so this lesson uses one. Once you've seen what each step does, you can follow what the settings of a training run change, and why a run fails.
 
@@ -113,7 +113,7 @@ With 0.1, the first step jumps across the valley and lands higher up on the othe
 
 ## From one number to billions
 
-A large model needs a slope for every one of its parameters. Changing them one at a time would take far too long, so training uses **backpropagation**, which calculates all the slopes in one pass backward through the model. Each step also looks at a small random part of the examples, called a batch. The slopes are less exact that way, but you can take many more steps in the same time.
+A large model needs a slope for every one of its parameters, and all of those slopes together are called the **gradient**. Changing them one at a time would take far too long, so training uses **backpropagation**, which calculates all the slopes in one pass backward through the model. Each step also looks at a small random part of the examples, called a batch. The slopes are less exact that way, but you can take many more steps in the same time.
 
 With that many parameters there isn't a single valley, and you can't be sure that you've found the deepest one. In practice, one that's good enough will do.
 

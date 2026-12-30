@@ -1,0 +1,32 @@
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { loadIds, saveIds } from '../storage/storedIds.ts';
+
+const readKey = 'debuggery.lessons.read';
+
+/** The ids of the lessons marked as read in this browser. */
+export function loadRead(store: KeyValueStore): readonly string[] {
+  return loadIds(store, readKey);
+}
+
+export function markRead(store: KeyValueStore, lessonId: string, isRead: boolean): void {
+  // Read again first, because another tab may have marked something since.
+  const read = new Set(loadRead(store));
+  if (isRead) read.add(lessonId);
+  else read.delete(lessonId);
+  saveIds(store, readKey, [...read]);
+}
+
+export interface ReadingProgress {
+  readCount: number;
+  /** The first lesson that isn't read, or undefined when they all are. */
+  next: LessonSpec | undefined;
+}
+
+export function readingProgress(
+  lessons: readonly LessonSpec[],
+  readIds: readonly string[],
+): ReadingProgress {
+  const unread = lessons.filter(({ id }) => !readIds.includes(id));
+  return { readCount: lessons.length - unread.length, next: unread[0] };
+}

@@ -30,11 +30,11 @@ lily 5
 
 `stock["iris"]` would raise a `KeyError`, because there is no such key. `get` returns `None` instead, or the default that you pass. Use the brackets when the key has to be there, because then a mistake fails on the line where it happens. With `get`, the `None` travels on and causes an error somewhere else.
 
-A dictionary remembers the order in which its keys were added.
+A dictionary keeps its keys in **insertion order**, which is the order in which they were added.
 
 ## Counting and grouping
 
-Two tasks come up so often that Python has a type for each. `Counter` counts how often each value appears, and `defaultdict(list)` collects values into groups. Here they count the votes for lunch, and sort trees by the length of their names:
+Two tasks come up so often that Python has a type for each. `Counter` counts how often each value appears, and `defaultdict(list)` collects values into groups. Here they count the votes for lunch, and group trees by the length of their names:
 
 ```python
 from collections import Counter, defaultdict
@@ -79,13 +79,13 @@ TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
 {1: 'bool'}
 ```
 
-The last line creates a dictionary with three keys, and one entry is left. `1`, `1.0` and `True` are equal and have the same hash, so for a dictionary they're the same key. That matters when keys come from different sources, such as a file with whole numbers and one with fractions.
+The last line creates a dictionary with three keys, and one entry is left. `1`, `1.0` and `True` are equal and have the same hash, so for a dictionary they're the same key. That matters when keys come from different sources, such as a file with integers and one with floats.
 
 Objects of your own classes are hashable, and each object is a key of its own. If you define `__eq__`, so that two objects with the same data are equal, Python takes the hash away until you define `__hash__` as well. `@dataclass(frozen=True)` writes both for you.
 
 ## Sets
 
-A set is a dictionary without values. It answers questions about two groups in one step, such as who was invited to a party and who came:
+A set works like a dictionary that has keys and no values. It answers questions about two groups in one step, such as who was invited to a party and who came:
 
 ```python
 invited = {"Ana", "Bo", "Cy"}

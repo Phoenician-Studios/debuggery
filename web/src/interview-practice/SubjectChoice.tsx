@@ -1,5 +1,5 @@
-import { subjectName, subjects } from './catalog.ts';
-import type { QuestionSubject } from './question.ts';
+import { subjectName, subjects } from '../catalog/questions.ts';
+import type { QuestionSubject } from '../catalog/practiceQuestion.ts';
 import '../fields/fields.css';
 
 interface SubjectChoiceProps {

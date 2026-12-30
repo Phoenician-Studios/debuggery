@@ -38,7 +38,7 @@ oak and birch and ash
 oak / birch / ash
 ```
 
-`line[4:9]` is a **slice**. Leave out one of the two positions to go all the way, as in `line[4:]`. A negative position counts from the end.
+`line[4:9]` is a **slice**. Leave out one of the two indexes to go all the way to that end, as in `line[4:]`. A negative index counts from the end.
 
 `join` is a method of the separator and not of the list, which looks backward at first. The reason is that it works with anything you can loop over, so it can't belong to `list` alone.
 
@@ -116,7 +116,7 @@ except ValueError as error:
 ValueError: invalid literal for int() with base 10: 'forty'
 ```
 
-`int` ignores spaces around a number, and raises a `ValueError` for text that isn't a whole number, including an empty string. If a person typed the text, expect that to happen, and catch the error where you can ask them again. `float` does the same for numbers with a fraction.
+`int` ignores spaces around a number, and raises a `ValueError` for text that isn't an integer, including an empty string. If a person typed the text, expect that to happen, and catch the error where you can ask them again. `float` does the same for numbers with a fraction.
 
 ## building
 
@@ -159,7 +159,7 @@ To split a string into what people see as characters, use `unicodedata.iter_grap
 
 - No method changes a string. `upper` and the others return a new one, so you have to store the result.
 - That makes a string safe to share, and it can be a key in a dictionary.
-- Adding to a string in a loop can copy all of the text so far on every round, which is O(n²) work.
+- Adding to a string in a loop can copy all of the text so far each time, which is O(n²) work.
 - Collecting the pieces in a list and calling `join` once is O(n).
 
 </details>

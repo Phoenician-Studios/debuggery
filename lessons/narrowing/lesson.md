@@ -1,4 +1,4 @@
-> **Narrowing** is how TypeScript works out a more specific type for a value from a check in your code, such as `typeof value === 'string'`.
+> **Narrowing** is the process by which TypeScript refines a value's type to a more specific one, from a check in your code, such as `typeof value === 'string'`.
 
 Many values can be one of several things. A name may be missing, a request may have failed, an event may be a click or a key press. TypeScript writes that as a **union**, such as `string | null`, and only lets you do what's safe for every member of it. To do more, you first check which one you have, and TypeScript follows your checks line by line.
 
@@ -26,7 +26,7 @@ A check that narrows a type is called a **type guard**. `typeof`, `Array.isArray
 
 ## Give each case a label
 
-Real data often comes in several shapes. Give each shape a field that says which one it is, and a check of that field narrows everything else. This is called a **discriminated union**. In a drawing program, for example, a circle has a radius, and a box has a width and a height:
+Real data often comes in several shapes. Give each shape a property that says which one it is, and a check of that property narrows everything else. This is called a **discriminated union**. In a drawing program, for example, a circle has a radius, and a box has a width and a height:
 
 ```ts
 type Shape = { kind: 'circle'; radius: number } | { kind: 'box'; width: number; height: number };
@@ -79,7 +79,7 @@ The comment `@ts-expect-error` is only there so that this example can run. In yo
 
 ## Data from outside
 
-Narrowing only works on types that are true to begin with. Data from a server or a file has whatever shape it has, and `as` doesn't check it. `as` is a **type assertion**, which tells the compiler to take your word for it. You need a check that runs instead, and you can write it as a type guard of your own. That's a function that returns `value is Settings` where you'd otherwise write `boolean`:
+Narrowing only works on types that are true to begin with. Data from a server or a file has whatever shape it has, and `as` doesn't check it. `as` is a **type assertion**, which tells the compiler to take your word for it. You need a check that runs instead, and you can write it as a type guard of your own. That's a function whose return type is `value is Settings`, called a **type predicate**, where you'd otherwise write `boolean`:
 
 ```ts
 interface Settings {
@@ -106,7 +106,7 @@ for (const text of ['{ "volume": 7 }', '{ "volume": "7" }']) {
 not the settings we expected
 ```
 
-In the second text, the volume is a string. With `as Settings`, the program would have calculated `'7' + 1` and got `'71'`. TypeScript trusts whatever such a function returns, so test it well. For larger data, use a library such as Zod, which creates the check and the type from one description.
+In the second one, the volume is a string. With `as Settings`, the program would have calculated `'7' + 1` and got `'71'`. TypeScript trusts whatever such a function returns, so test it well. For larger data, use a library such as Zod, which creates the check and the type from one description.
 
 ## Explain it
 
@@ -115,8 +115,8 @@ Answer out loud before you open the points: **what is a discriminated union, and
 <details>
 <summary>What a good answer covers</summary>
 
-- A union of object types that share a field, and the value of that field says which one it is.
-- Checking the field, often in a `switch`, narrows the value to one type, so only that type's properties are allowed.
+- A union of object types that share a property, and the value of that property says which one it is.
+- Checking the property, often in a `switch`, narrows the value to one type, so only that type's properties are allowed.
 - In the `default` case, assign the value to a variable of type `never`. It compiles only if no case is left.
 - Somebody who adds a new case later gets an error at every such place. That's exhaustiveness checking.
 - It holds for your own code. Data from outside still needs a check that runs.

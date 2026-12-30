@@ -52,7 +52,7 @@ void main() {
   float flare = ray(offset) + ray(offset.yx) + 0.35 * (ray(slanted * 1.8) + ray(slanted.yx * 1.8));
   vec3 light = mix(color, vec3(1.0), heart * 0.8) * (heart * 5.0 + halo * 2.0 + flare * spikes);
 
-  // A ring of light racing outwards, as a star is lit for the first time.
+  // A ring of light racing outward, as a star is lit for the first time.
   if (burst >= 0.0) {
     float spread = 1.0 - pow(1.0 - burst, 3.0);
     float fade = (1.0 - burst) * (1.0 - burst);

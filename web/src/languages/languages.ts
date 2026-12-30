@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import type { CodeLanguage } from '../editor/languages.ts';
+import type { CodeLanguage } from '../code/languages.ts';
 
 interface Language {
   name: string;

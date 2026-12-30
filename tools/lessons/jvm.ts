@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { exec, type ExecResult } from '../levels/runners/exec.ts';
+import { exec, type ExecOptions, type ExecResult } from '../levels/runners/exec.ts';
 
 export const supportDir = join(process.cwd(), 'tools/lessons/support');
 
@@ -8,8 +8,8 @@ export const supportDir = join(process.cwd(), 'tools/lessons/support');
 export const testRunner = join(supportDir, 'junit/RunTests.java');
 
 /** Names the encoding, because Java goes by the computer's, which may not have a ✓. */
-export const runJava = (args: string[], cwd: string) =>
-  exec('java', ['-Dstdout.encoding=UTF-8', ...args], { cwd });
+export const runJava = (args: string[], cwd: string, options: Omit<ExecOptions, 'cwd'> = {}) =>
+  exec('java', ['-Dstdout.encoding=UTF-8', ...args], { ...options, cwd });
 
 /** Java announces options it found in the environment, which isn't what the program printed. */
 export const printedBy = ({ output }: ExecResult) => output.replace(/^Picked up _?JAVA_.*\n/gm, '');

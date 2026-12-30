@@ -21,7 +21,7 @@ After 5 pm: null
 From 10 am to 4 pm: [1100, 1530]
 ```
 
-A tree never calls `equals`. For a tree, two values are the same when comparing them returns 0. With a comparator that only looks at the length, two words of the same length are the same word, and the second one isn't added. Compare something else as well when the lengths are equal:
+A tree never calls `equals`. For a tree, two values are the same when comparing them returns 0. With a comparator that only looks at the length, two words of the same length are the same word, and the second one isn't added. Compare something else as well when the lengths are equal. The documentation calls an ordering consistent with equals when it returns 0 only for values that `equals` calls equal:
 
 ```java
 void main() {

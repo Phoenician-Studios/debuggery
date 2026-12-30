@@ -8,7 +8,7 @@
   "minutes": 10,
   "problems": [],
   "builds": [
-    { "id": "take-from-the-front", "title": "Cut off the first item, or move a position" },
+    { "id": "take-from-the-front", "title": "Cut off the first item, or move an index" },
     { "id": "join-text", "title": "Join strings one by one, or all at once" }
   ],
   "costs": []

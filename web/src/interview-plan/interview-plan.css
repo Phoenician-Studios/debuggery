@@ -77,41 +77,6 @@
   margin: 0.25rem 1.1rem 0;
 }
 
-.plan-list {
-  margin: 0.25rem 0 0.75rem;
-  padding: 0 1.1rem;
-  list-style: none;
-}
-
-/* The title gets a row of its own on a phone. */
-.plan-list li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 1rem;
-  align-items: baseline;
-  padding-block: 0.6rem;
-}
-
-.plan-list li + li {
-  border-top: 1px solid var(--line);
-}
-
-.plan-list a {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  padding-block: 0.2rem;
-}
-
-.plan-list__action,
-.plan-list__note {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.plan-list [data-done='true'] .plan-list__note {
-  color: var(--good);
-}
-
 /* One row takes less room than a line for each, and their order doesn't matter. */
 .plan-questions {
   display: flex;
@@ -154,12 +119,7 @@
   font-size: 0.9rem;
 }
 
-@media (min-width: 40rem) {
-  .plan-list li {
-    grid-template-columns: 8rem 1fr auto;
-  }
-
-  .plan-list a {
-    grid-area: auto;
-  }
+.plan-day .page-list {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0 1.1rem;
 }

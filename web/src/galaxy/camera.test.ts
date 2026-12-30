@@ -64,7 +64,7 @@ describe('poseAlongFlight', () => {
     expect(end.distance).toBeCloseTo(to.distance);
   });
 
-  it('turns the short way round', () => {
+  it('turns the short way around', () => {
     const from = { ...pose, yaw: 0.2 };
     const yaws = [0.25, 0.5, 0.75, 1].map(
       (t) => poseAlongFlight(from, { ...to, yaw: Math.PI * 2 - 0.2 }, t).yaw,

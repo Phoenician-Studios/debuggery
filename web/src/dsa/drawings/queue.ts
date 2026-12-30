@@ -36,7 +36,7 @@ const sceneAt = ({ people, front, next, joined }: Moment): Scene => ({
 });
 
 export const queue: Walkthrough = {
-  title: 'A queue that goes round',
+  title: 'A queue that wraps around',
   steps: [
     {
       says: 'Three people wait in an array with four slots. Front is who goes first, and next is where a new person joins.',

@@ -24,7 +24,7 @@ selecting
 
 ## Part of a list
 
-To take out a part of a list, you say where it starts and where it stops. The item at the start is included, and the one at the end isn't. That's called a **half-open range**, and it's how you split a week into working days and a weekend:
+To take out a part of a list, you say where it starts and where it stops. The item at the start is included, and the one at the end isn't. That's called a **half-open range**, and it's how you split a week into weekdays and a weekend:
 
 ```in-language
 part
@@ -32,7 +32,7 @@ part
 
 A half-open range has two advantages. Its length is simply the end minus the start, and the next range begins where this one ended, so no day is missing and none is counted twice.
 
-Being one position too far or too short is an **off-by-one error**. It usually comes from `<=` where a loop needs `<`, or from adding 1 to an end that was already right. When you work with positions, check the first and the last item by hand.
+Being one index too far or too short is an **off-by-one error**. It often comes from `<=` where a loop needs `<`, or from adding 1 to an end that was already right. When you work with indexes, check the first and the last item by hand.
 
 ## Two variables, one list
 
@@ -72,7 +72,7 @@ fixed
 
 ## What it costs
 
-Reading an item by its position takes the same time however long the list is, and adding one at the end does too, on average. Inserting or removing at the front gets slower as the list grows, because every other item has to move. Searching for a value also gets slower, because the items are checked one by one.
+Reading an item by its index takes the same time however long the list is, and adding one at the end does too, on average. Inserting or removing at the front gets slower as the list grows, because every other item has to move. Searching for a value also gets slower, because the items are checked one by one.
 
 ```in-language
 costs

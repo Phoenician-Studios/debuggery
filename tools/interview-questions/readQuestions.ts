@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { marked } from 'marked';
-import { topicSpecSchema } from '../../web/src/dsa/topic.ts';
+import { topicSpecSchema } from '../../web/src/catalog/topicSpec.ts';
 import { lessonHref, topicHref } from '../../web/src/addresses/hrefs.ts';
-import type { PracticeQuestion } from '../../web/src/interview-practice/question.ts';
-import { explainIt } from '../../web/src/lessons/explainIt.ts';
+import type { PracticeQuestion } from '../../web/src/catalog/practiceQuestion.ts';
+import { explainIt } from '../../web/src/explain-it/explainIt.ts';
 import { readLesson } from '../lessons/readLesson.ts';
 
 type QuestionPage = Omit<PracticeQuestion, 'question' | 'points'>;

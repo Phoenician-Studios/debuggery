@@ -1,8 +1,8 @@
-> **Back-of-the-envelope estimation** means calculating roughly how much traffic and data a system has to handle, with a few assumptions and simple arithmetic, before you choose a design.
+> **Back-of-the-envelope estimation** is a rough calculation of how much traffic and data a system has to handle, made with a few assumptions and simple arithmetic before you choose a design.
 
 A photo club wants an app in which its members share pictures. The team spends half of the first design meeting on how to split the database over eight servers. Nobody has asked how many pictures there will be.
 
-A few minutes of rough arithmetic settle most of these arguments, because they show which part of the system is large and which isn't. The result doesn't have to be exact. It has to be close enough to tell you whether you need one server or a hundred.
+A few minutes of rough arithmetic settle many of these arguments, because they show which part of the system is large and which isn't. The result doesn't have to be exact. It has to be close enough to tell you whether you need one server or a hundred.
 
 ## Requests per second
 
@@ -102,10 +102,25 @@ A read from an SSD takes about a thousand times as long as one from memory. A pa
 
 ## Trade-offs
 
-- **How exact to be.** Being right within a factor of ten is usually enough. You'd build the same system for 116 requests a second as for 300, but not for 10,000. Don't spend an afternoon on the second digit.
+- **How exact to be.** Being right within a factor of ten is often enough. You'd build the same system for 116 requests a second as for 300, but not for 10,000. Don't spend an afternoon on the second digit.
 - **Which assumptions to share.** All of them. "I'm assuming ten views for each member" lets somebody who knows better correct you. A number without a source gets repeated until everyone believes it.
 - **The average or the peak.** The system has to survive the peak, so ask when the busiest hour is. It may have five times the average traffic, and for a shop on the day of a sale much more.
 - **How much growth to plan for.** Leave room for ten times as much. Building for a thousand times as much costs you now, and by then you'll know things that change the design anyway.
 - **When to stop estimating.** An estimate helps you begin. Once the system runs, measure the real numbers and see which assumption was wrong.
 
 **Try it:** the club also wants videos of 20 seconds, at 40 MB each, and one in ten uploads will be one. Which of the three results changes the design?
+
+## Explain it
+
+Answer out loud before you open the points: **roughly how much traffic and storage does an app for sharing pictures need?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Say your assumptions out loud: how many people use it in a day, how many pictures each of them looks at and adds, and how large a picture is.
+- For the traffic, divide the views in a day by 100,000 seconds. Then multiply by the peak, such as five times the average.
+- For the storage, multiply the new pictures in a day by their size and by 365. Calculate the text separately, because it's thousands of times smaller.
+- Check the bandwidth as well, which is the views per second times the size of a picture. It can reach its limit long before the number of requests does.
+- End with what the numbers mean for the design, such as object storage, smaller versions and a CDN. Being right within a factor of ten is often enough.
+
+</details>

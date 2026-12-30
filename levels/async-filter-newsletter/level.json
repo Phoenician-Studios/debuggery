@@ -37,10 +37,10 @@
       "correct": false
     }
   ],
-  "explanation": "An async function returns a promise as soon as you call it, before anything inside it has finished. filter keeps an item whenever the callback returns something truthy, and a promise is an object, so it always counts as truthy. filter keeps every customer without waiting for an answer. The answers come back later, when nothing is listening. In the recorded values, filter has kept all three customers before the mailing service replies about any of them. Awaiting the result of filter does nothing, since filter already returned a plain array. Wrapping that array in Promise.all doesn't help either: Promise.all waits on promises, and the array holds customers.",
+  "explanation": "An async function returns a promise at its first await, before the work that it waits for has finished. filter keeps an item whenever the callback returns something truthy, and a promise is an object, so it always counts as truthy. filter keeps every customer without waiting for an answer. The answers come back later, when nothing is listening. In the recorded values, filter has kept all three customers before the mailing service has responded about any of them. Awaiting the result of filter does nothing, since filter already returned a plain array. Wrapping that array in Promise.all doesn't help either: Promise.all waits on promises, and the array holds customers.",
   "pattern": {
     "name": "Misused promise",
-    "definition": "Passing an async function where the caller doesn't wait for a promise, so it uses the promise itself or ignores it. The name comes from a typescript-eslint rule."
+    "definition": "A promise handed to code that doesn't wait for one, so that code uses the promise itself or ignores it. The name comes from the typescript-eslint rule no-misused-promises."
   },
   "bestPractice": "Don't give filter, find, some, every or sort an async callback. Do the async work first, usually with Promise.all over a map, then filter on the answers. typescript-eslint's no-misused-promises rule catches this."
 }

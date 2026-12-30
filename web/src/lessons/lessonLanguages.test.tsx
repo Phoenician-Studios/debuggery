@@ -5,10 +5,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { App } from '../App.tsx';
 import { languageKey } from '../languages/savedLanguage.ts';
+import { loadRead, markRead } from '../lesson-links/readLessons.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { LessonPart } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
-import { loadRead, markRead } from './readLessons.ts';
 
 // The real ones, unless a test wants one to be late or missing.
 vi.mock('./loadLessonParts.ts', { spy: true });

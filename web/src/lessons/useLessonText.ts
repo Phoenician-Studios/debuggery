@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { replaceAddress } from '../addresses/currentAddress.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
-import { useKeepPlace } from '../dsa/useKeepPlace.ts';
-import { loadPageFile } from '../loadPageFile.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import { useKeepPlace } from '../contents/useKeepPlace.ts';
 import { NotLoaded } from '../notLoaded.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import type { LessonPart } from './lesson.ts';
-import type { LessonSpec } from './lessonSpec.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 
 /** A lesson with its text, so the two can't come from different languages. */

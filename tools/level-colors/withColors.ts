@@ -1,5 +1,5 @@
-import { colorCode } from '../../web/src/editor/colorCode.ts';
-import type { CodeLanguage } from '../../web/src/editor/languages.ts';
+import { colorCode } from '../../web/src/code/colorCode.ts';
+import type { CodeLanguage } from '../../web/src/code/languages.ts';
 import type { Recording } from '../../web/src/levels/recording.ts';
 
 const grammars = {

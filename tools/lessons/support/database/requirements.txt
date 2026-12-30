@@ -1,0 +1,7 @@
+# What Python examples on PostgreSQL need, with everything that those packages need in turn. pip gets
+# exactly these and no others.
+psycopg==3.3.11
+psycopg-binary==3.3.11
+psycopg-pool==3.3.4
+sqlalchemy==2.1.10
+typing-extensions==4.16.0

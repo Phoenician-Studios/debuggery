@@ -1,6 +1,6 @@
-> A column's **data type** decides which values it can hold and what the database can do with them, such as adding up numbers or comparing dates. You choose one for each column when you define a table with **`CREATE TABLE`**.
+> A column's **data type** is the set of values that it can hold, together with what the database can do with them, such as adding up numbers or comparing dates. You choose one for each column when you define a table with **`CREATE TABLE`**.
 
-A table usually outlives the code that was written for it. You can rewrite a function in an afternoon, but when you change the type of a column, PostgreSQL normally writes the whole table again, and nobody can read or change it in the meantime. With millions of rows, that takes a while, so the types deserve some thought at the start.
+A table often outlives the code that was written for it. You can rewrite a function in an afternoon, but when you change the type of a column, PostgreSQL normally writes the whole table again, and nobody can read or change it in the meantime. With millions of rows, that takes a while, so the types deserve some thought at the start.
 
 It's tempting to make every column text, because text accepts everything. An aquarium did that with the tickets that it sells online. Now it asks for its highest price, and lists the tickets by the day of the visit:
 
@@ -62,7 +62,7 @@ The wrong values are now refused as they arrive, while somebody can still correc
 
 ## Which type to use
 
-- **`int`** is for whole numbers up to about 2.1 billion. `bigint` goes much further.
+- **`int`** is for integers up to about 2.1 billion. `bigint` goes much further.
 - **`numeric(8, 2)`** is for money. It holds up to 8 digits, 2 of them after the point.
 - **`text`** holds text of any length. `varchar(20)` refuses text that's longer than 20 characters.
 - **`boolean`** is either `true` or `false`.
@@ -73,7 +73,7 @@ You'll see `varchar(255)` in many tables. In PostgreSQL it's no faster than `tex
 
 ## Money has to be exact
 
-`real` and `double precision` are floating-point types, like `number` in JavaScript, and they store [approximations of most decimals](/lessons/math-decimals). `numeric` is exact. (`::` converts a value to a type.)
+`real` and `double precision` are floating-point types, like `number` in JavaScript, and they store [approximations of most decimals](/lessons/math-decimals). `numeric` is exact. (`::` is a **cast**, which converts a value to a type.)
 
 ```sql
 select 0.1::double precision + 0.2::double precision as approximate, 0.1 + 0.2 as exact;
@@ -91,7 +91,7 @@ select 19.999::numeric(8, 2) as rounded;
 
 A comparison with `=` can fail because of such a difference, and in a sum over many orders the differences add up. That's why money goes into `numeric`, or into an integer that counts cents.
 
-The second query shows that `numeric(8, 2)` rounds a value with more decimals, also when you insert it, and doesn't report an error. If the rules for rounding matter, as they do for taxes, round in your own code before you save.
+The second query shows that `numeric(8, 2)` rounds a value that has more decimals, and reports no error. The same happens when you insert one. If the rules for rounding matter, as they do for taxes, round in your own code before you save.
 
 ## Moments and time zones
 

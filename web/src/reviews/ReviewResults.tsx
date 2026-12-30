@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
+import type { ReviewRecording } from '../catalog/reviewRecording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Assessment } from './assessment.ts';
 import { kindNames } from './commentKinds.ts';
 import type { Decision } from './draft.ts';
 import { lineElementId, placeName } from './places.ts';
-import type { ReviewRecording } from './recording.ts';
 import { describeDecision, describeFound } from './results.ts';
 
 interface ReviewResultsProps {

@@ -1,7 +1,7 @@
 import termsOfProblems from 'virtual:problem-terms';
+import { problems } from '../catalog/problems.ts';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { conceptName } from '../concepts/concepts.ts';
-import { problems } from '../problems/catalog.ts';
-import type { ProblemSummary } from '../problems/problem.ts';
 import { distanceTo, wordsIn } from '../search/matchWords.ts';
 
 const hiddenTexts = new Map(

@@ -69,3 +69,22 @@ test('a bug has its title and the way to others while its code downloads', async
   await expect(page.getByText('Which line has the bug?')).toBeVisible();
   expect(await top(page)).toEqual(early);
 });
+
+test('a page whose styles come too late for the fade works, without an error', async ({ page }) => {
+  await page.goto('/paths/on-call');
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/assets/*.css', async (route) => {
+    await released;
+    await route.continue();
+  });
+  // Chrome waits a few seconds before it gives up, and says so with this event.
+  await page.addInitScript(() =>
+    addEventListener('unhandledrejection', () => document.documentElement.classList.add('gave-up')),
+  );
+  await page.getByRole('link', { name: /^Start with Reproducing a bug/ }).click();
+  await expect(page.locator('html.gave-up')).toBeAttached();
+  release();
+  await page.getByRole('button', { name: 'Mark as read' }).click();
+  await expect(page.getByText('You’ve read this one.')).toBeVisible();
+});

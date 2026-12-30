@@ -9,7 +9,7 @@ class Graph:
         self._neighbors[a].append(b)
         self._neighbors[b].append(a)
 
-    def is_connected(self, a: str, b: str) -> bool:
+    def has_edge(self, a: str, b: str) -> bool:
         return b in self._neighbors[a]
 
     def neighbors(self, node: str) -> Sequence[str]:
@@ -26,7 +26,7 @@ roads.connect("Ashford", "Clay")
 roads.connect("Clay", "Dunmore")
 
 print("Next to Ashford:", *roads.neighbors("Ashford"))
-print(f"Brook to Clay: {str(roads.is_connected('Brook', 'Clay')).lower()}")
-print(f"Clay to Ashford: {str(roads.is_connected('Clay', 'Ashford')).lower()}")
+print(f"Road between Brook and Clay: {str(roads.has_edge('Brook', 'Clay')).lower()}")
+print(f"Road between Clay and Ashford: {str(roads.has_edge('Clay', 'Ashford')).lower()}")
 print(f"Next to Elm: {' '.join(roads.neighbors('Elm')) or 'nothing'}")
 print(f"Entries stored: {roads.entries}")

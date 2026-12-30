@@ -1,8 +1,8 @@
-> An operation is **idempotent** when doing it several times has the same effect as doing it once. That makes it safe to send a request again when you can't tell whether the first one worked.
+> An operation is **idempotent** if doing it several times has the same effect as doing it once. That makes it safe to send a request again when you can't tell whether the first one worked.
 
 You press Book on the page of a campground just as your train enters a tunnel, and the page says that something went wrong. Did you get the spot? Neither you nor the code can tell. The request may have been lost on the way there. It may also have worked, and only the response was lost. The caller sees a timeout in both cases.
 
-This happens to every request that changes something, and both obvious reactions are wrong. If you never retry, some guests have no booking. If you do, some have two.
+This can happen to any request that changes something, and both obvious reactions are wrong. If you never retry, some guests have no booking. If you do, some have two.
 
 ## What a retry does
 
@@ -62,11 +62,11 @@ Another booking: Spot 2 is yours, Mina
 Number of bookings: 2
 ```
 
-The retry gets the first response again and books nothing. The third call has a new key, so it's a new booking. The key tells the server whether the guest wanted two spots, which it could never work out from the name.
+The retry gets the first response again and books nothing. The third call has a new key, so it's a new booking. The key tells the server whether the guest wanted two spots, which it could never tell from the name.
 
 ## Two requests at the same time
 
-This `book` first looks for the key and saves it afterwards. If the guest double-clicks, two requests can both look before either of them has saved. The example shows that order, and then one that checks and saves in a single step:
+This `book` first looks for the key and saves it afterward. If the guest double-clicks, two requests can both look before either of them has saved. The example shows that order, and then one that checks and saves in a single step:
 
 ```ts
 const tripToTheDatabase = () => new Promise((resolve) => setTimeout(resolve, 5));
@@ -113,7 +113,7 @@ Saving the key first raises another question: what if the server crashes after i
 - **How long you keep the keys.** Longer than anybody might retry. Stripe, a payment provider, keeps them for at least 24 hours. A job that somebody may repeat next week needs its keys next week.
 - **The same key with a different request.** If a key comes back with another date or another guest, the client has a bug. Refuse the request, because the saved response answers a different question.
 - **A retry while the first attempt is still running.** Let it wait, or tell the client to ask again in a moment. Don't say that the booking worked, because you don't know that yet.
-- **Work outside your database.** A transaction can't cover the payment service of another company. Send your key along with the payment, because most providers accept one for exactly this reason.
+- **Work outside your database.** A transaction can't cover the payment service of another company. Send your key along with the payment, because many providers accept one for exactly this reason.
 
 **Try it:** in the second example, make `book` throw an error after the guest is added and before the response is saved. What does a retry do, and what would a transaction change?
 

@@ -2,19 +2,22 @@
 import { cleanup, configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
-import { lessonHref } from '../addresses/hrefs.ts';
+import { levels } from '../catalog/levels.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
+import { loadMarks, saveMarks } from '../explain-it/selfMarks.ts';
+import { lessonHref, pathHref } from '../addresses/hrefs.ts';
+import { saveCurrentPath } from '../paths/currentPath.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
-import { findLesson, lessonsIn } from './catalog.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
+import { findLesson, lessonsIn } from '../catalog/lessons.ts';
 import LessonSection from './LessonSection.tsx';
-import { loadRead } from './readLessons.ts';
-import { trackIds } from './trackIds.ts';
-import { findTrack } from './tracks.ts';
+import { loadRead } from '../lesson-links/readLessons.ts';
+import { trackIds } from '../subjects/trackIds.ts';
+import { findTrack } from '../subjects/tracks.ts';
 
 // These render the real editor, which a busy machine takes a while to load.
 configure({ asyncUtilTimeout: 5_000 });
@@ -66,12 +69,29 @@ describe('Lessons', () => {
   ] as const)('leads on from the last lesson about %s', async (track, name) => {
     const last = required(lessonsIn(track).at(-1), 'a lesson');
     const store = inMemoryStore();
-    render(<LessonSection lessonId={last.id} store={store} />);
+    render(<LessonSection lessonId={last.id} store={store} />, { wrapper: SuggesterForTest });
     expect(await screen.findByText(/^That was the last lesson in /)).toBeInTheDocument();
     const next = await screen.findByRole('link', { name });
     expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
     await userEvent.click(next);
     expect(loadRead(store)).toEqual([last.id]);
+  });
+
+  it('goes on with the Path somebody is on, with a link to all of it', async () => {
+    const store = inMemoryStore();
+    saveCurrentPath(store, 'on-call');
+    const { container } = render(<LessonSection lessonId="debug-reproduce" store={store} />, {
+      wrapper: SuggesterForTest,
+    });
+    const next = await screen.findByRole('link', { name: /^Next on your path: Logging and/ });
+    expect(next).toHaveAttribute('href', lessonHref('debug-look-inside'));
+    expect(screen.getByRole('link', { name: 'See the whole path: On call' })).toHaveAttribute(
+      'href',
+      pathHref('on-call'),
+    );
+    await expectNoAxeViolations(container);
+    await userEvent.click(next);
+    expect(loadRead(store)).toEqual(['debug-reproduce']);
   });
 
   it('shows what an example prints, and what it prints after a run', async () => {

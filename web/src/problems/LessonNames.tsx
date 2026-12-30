@@ -1,7 +1,7 @@
 import { lessonHref } from '../addresses/hrefs.ts';
+import { inReadersLanguage } from '../catalog/inLanguage.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import { inReadersLanguage } from '../lessons/inLanguage.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
 
 interface LessonNamesProps {
   lessons: readonly LessonSpec[];

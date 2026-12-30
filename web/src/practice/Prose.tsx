@@ -1,7 +1,7 @@
 import { Marked } from 'marked';
 import { useMemo } from 'react';
+import { colorCode } from '../code/colorCode.ts';
 import type { ColoredLine } from '../code/coloredLine.ts';
-import { colorCode } from '../editor/colorCode.ts';
 import { ProseHtml } from './ProseHtml.tsx';
 
 const markdownWithColor = new Marked({

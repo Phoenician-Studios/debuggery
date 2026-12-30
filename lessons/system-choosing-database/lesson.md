@@ -1,6 +1,6 @@
-> A **database** stores an organized collection of data and answers questions about it. How it organizes the data is called its **data model**. **Relational** databases use tables of rows. The others, often called **NoSQL**, use key-value pairs, documents, wide rows or graphs.
+> A **database** is an organized collection of data, together with the software that stores it and answers queries about it. The way it organizes the data is called its **data model**. **Relational** databases use tables of rows. The others, often called **NoSQL**, use key-value pairs, documents, wide rows or graphs.
 
-A vet's clinic wants an app, and the first meeting is about the database. Somebody says that relational databases don't scale. Somebody else liked the one at their last job. Nobody has said yet what the app will ask the database, and that's what decides which one fits. Moving to another data model later is one of the slowest projects there is, so the question deserves better reasons than these.
+A vet's clinic wants an app, and the first meeting is about the database. Somebody says that relational databases don't scale. Somebody else liked the one at their last job. Nobody has said yet what the app will ask the database, and that's what decides which one fits. Moving to another data model later is a slow and risky project, so the question deserves better reasons than these.
 
 ## Start with the queries
 
@@ -56,7 +56,7 @@ Document databases have indexes too, and one on the visits would solve this case
 
 ## The main kinds
 
-- **Relational**, such as PostgreSQL and MySQL. They have joins between tables, rules that the database enforces, and transactions over any rows. They suit data with many connections, and questions that change. Growing beyond one server for writes takes work.
+- **Relational**, such as PostgreSQL and MySQL. They have joins between tables, rules that the database enforces, and transactions over any rows. They suit data with many relationships, and questions that change. Growing beyond one server for writes takes work.
 - **Key-value**, such as Redis and DynamoDB. You give them a key and get its value. They're very fast and easy to spread over many servers, which suits sessions, shopping carts and caches. You can only find what you have the key for.
 - **Document**, such as MongoDB. Each record is a document with fields and lists. They suit things that you read and save as a whole and that don't all have the same fields, such as a catalog with lamps and rugs. Questions about parts of many documents cost more.
 - **Wide-column**, such as Cassandra. Rows are grouped by a key, and stored in order within each group. They suit a very large number of writes that you read back in ranges, such as a year of measurements from each of a million sensors. You create a table for each question, and there are no joins.
@@ -64,11 +64,11 @@ Document databases have indexes too, and one on the visits would solve this case
 
 The borders aren't sharp. PostgreSQL can store documents in a column, and DynamoDB can keep items in order. Some relational databases, such as Spanner and CockroachDB, spread their writes over many servers. Their writes are slower in return, because the servers have to agree first.
 
-## Usually relational
+## Start with relational
 
 For the clinic, choose a relational database. It answers all three questions. It can also enforce that no slot is booked twice, with a [unique constraint](/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that constraint. PostgreSQL has an **exclusion constraint** for this case, which refuses time ranges that overlap.
 
-Most applications are like this one. A single server handles thousands of simple queries a second, and [indexes](/lessons/db-indexes), replicas and a cache take it further. A number or a promise from the first two steps of your design can change the choice:
+Many applications are like this one. A single server handles thousands of simple queries a second, and [indexes](/lessons/db-indexes), replicas and a cache take it further. A number or a promise from the first two steps of your design can change the choice:
 
 - There are more writes than one server can take, and each belongs to one of many keys, such as the id of a sensor.
 - One lookup by key has to be fast at any size, and there are hardly any other questions.
@@ -78,7 +78,7 @@ You can also use two databases. The bookings stay in the relational one, and the
 
 ## Copies of the same fact
 
-A relational database usually stores each fact once, which is called **normalized** data. To answer a question with a single read, the others often store copies of a fact wherever it's needed, which is called **denormalized** data. This counts what has to change when one of the four vets gets a new name:
+A well-designed relational database stores each fact once, which is called **normalized** data. To answer a question with a single read, the others often store copies of a fact wherever it's needed, which is called **denormalized** data. This counts what has to change when one of the four vets gets a new name:
 
 ```ts
 const visits = Array.from({ length: 6000 }, (_, i) => ({ pet: i % 2000, vet: i % 4 }));
@@ -100,7 +100,7 @@ If the program stops halfway, some pets show the old name and some the new one. 
 
 ## What NoSQL doesn't mean
 
-- **It doesn't mean that there are no transactions.** DynamoDB and MongoDB both have ACID transactions over several items or documents. They cost more than single writes, so people usually keep what changes together in one item.
+- **It doesn't mean that there are no transactions.** DynamoDB and MongoDB both have ACID transactions over several items or documents. They cost more than single writes, so it's common to keep what changes together in one item.
 - **It doesn't mean that there's no schema.** If the database doesn't check the fields, your code still depends on them, and it will read documents that are three years old. MongoDB can check them for you if you ask it to.
 - **It doesn't mean that it scales by itself.** The data is split by a key that you choose. If everybody wants the same key, one server does all the work, as [Sharding](/lessons/system-splitting-data) shows.
 
@@ -121,7 +121,7 @@ Answer out loud before you open the points: **would you use SQL or NoSQL for thi
 <summary>What a good answer covers</summary>
 
 - Start with the queries: what's looked up by what, how often, and what has to change together.
-- A relational database is the usual first choice, because it answers new questions and enforces rules.
+- A relational database is a sound first choice, because it answers new questions and enforces rules.
 - Key-value for lookups by one key, document for things read as a whole, wide-column for very many writes read back in ranges.
 - What would change the choice: more writes than one server takes, or one simple lookup at a very large scale.
 - NoSQL databases can have transactions and schemas. What they cost you is the questions you didn't plan for.

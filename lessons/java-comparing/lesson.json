@@ -6,7 +6,7 @@
   "buildsOn": ["java-records-and-sealed-types"],
   "title": "Comparators and sorting",
   "summary": "Comparable and Comparator, and the shortcuts that go wrong.",
-  "terms": ["Comparator", "Comparable", "natural order", "stable sort", "integer overflow"],
+  "terms": ["Comparator", "Comparable", "natural ordering", "stable sort", "integer overflow"],
   "minutes": 8,
   "concepts": ["sorting"]
 }

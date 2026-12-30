@@ -1,0 +1,22 @@
+{
+  "id": "tool-use",
+  "track": "ai-engineering",
+  "order": 2,
+  "stage": "giving-it-tools",
+  "buildsOn": ["language-models"],
+  "title": "Tool use",
+  "summary": "How a model asks your code to call a function, and why your code decides whether it runs.",
+  "terms": [
+    "function calling",
+    "tool calling",
+    "tools",
+    "agent",
+    "agent loop",
+    "JSON Schema",
+    "prompt injection",
+    "excessive agency",
+    "least privilege"
+  ],
+  "minutes": 10,
+  "concepts": ["tool-use", "language-models", "security", "validation"]
+}

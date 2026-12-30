@@ -31,7 +31,7 @@
     {
       "operation": "Extra memory",
       "costs": ["O(1)", "O(1)"],
-      "why": "The search only stores two positions."
+      "why": "The search only stores two indexes."
     },
     {
       "operation": "Sort the list first, if you have to",

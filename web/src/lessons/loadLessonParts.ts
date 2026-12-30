@@ -1,5 +1,5 @@
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import type { LessonPart } from './lesson.ts';
-import type { LessonSpec } from './lessonSpec.ts';
 
 // tools/lessons/vitePlugin.ts answers these with the parsed lesson.
 const partsOf = import.meta.glob<LessonPart[]>('../../../lessons/*/lesson.md', {

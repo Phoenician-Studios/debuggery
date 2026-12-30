@@ -3,8 +3,8 @@ import { deleteOutcome, signOutEverywhereOutcome } from '../account/accountOutco
 import { DeleteAccountDialog } from '../account/DeleteAccountDialog.tsx';
 import { FocusedStatus } from '../account/FocusedStatus.tsx';
 import { nameOf } from '../account/session.ts';
+import type { Account } from '../account/useAccount.ts';
 import { useAccountRequest } from '../account/useAccountRequest.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
 
 interface AccountActionsProps {
   account: Pick<Account, 'session' | 'signOutEverywhere' | 'deleteAccount'>;

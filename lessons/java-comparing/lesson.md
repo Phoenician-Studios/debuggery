@@ -4,10 +4,10 @@ Every list that a person sees needs an order, and usually a rule for ties as wel
 
 There are two ways to give objects an order:
 
-- **`Comparable`** is an interface that the class itself implements, with a method called `compareTo`. It defines the **natural order**, and a class has only one: numbers from low to high, text by its characters, dates from early to late.
+- **`Comparable`** is an interface that the class itself implements, with a method called `compareTo`. It defines the **natural ordering**, and a class has only one: numbers from low to high, text by its characters, dates from early to late.
 - **`Comparator`** is a separate object. You can have as many as you like, and you can write one for a class that isn't yours.
 
-Both follow the same rule for the sign of the result. `sort` and `TreeMap` use the natural order unless you give them a comparator.
+Both follow the same rule for the sign of the result. `sort` and `TreeMap` use the natural ordering unless you give them a comparator.
 
 You rarely have to write `compare` by hand. `Comparator` has methods that build one from two pieces of information: what to compare by, and what to do about ties. This program ranks three runners by their time and, if two have the same time, by name:
 
@@ -35,11 +35,11 @@ Runner[name=Noor, age=34, seconds=61.2]
 Ada
 ```
 
-`comparingInt` and `comparingDouble` do the same as plain `comparing`, and avoid turning each number into an object.
+`comparingInt` and `comparingDouble` do the same as plain `comparing`, and avoid boxing each number.
 
-For the opposite direction, add `.reversed()` at the end. It turns the whole comparator around, the rule for ties included. If only one field in a longer chain should go down, write `thenComparing(Runner::age, Comparator.reverseOrder())`.
+For the opposite direction, add `.reversed()` at the end. It turns the whole comparator around, the rule for ties included. If only one field in a longer chain should be in descending order, write `thenComparing(Runner::age, Comparator.reverseOrder())`.
 
-Sorting a list in Java is **stable**, which means that elements that compare as equal keep the order they had. You can therefore sort by name first and by time afterwards, and the runners with equal times are still in order of name.
+Sorting a list in Java is **stable**, which means that items that compare as equal keep the order they had. You can therefore sort by name first and by time afterward, and the runners with equal times are still in order of name.
 
 ## Don't subtract
 
@@ -85,7 +85,7 @@ true
 
 ## Agree with equals
 
-A `TreeSet` and a `TreeMap` never call `equals`. If the comparator returns 0, the two values are the same to them, and only one is kept. Here, two people have the same age, and one of the comparators looks at nothing else:
+A `TreeSet` compares its items with the comparator alone, and a `TreeMap` does the same with its keys. Neither calls `equals` on them. If the comparator returns 0, the two values are the same to them, and only one is kept. Here, two people have the same age, and one of the comparators looks at nothing else:
 
 ```java
 record Person(String name, int age) {}
@@ -109,7 +109,7 @@ void main() {
 [Person[name=Iris, age=30], Person[name=Sam, age=30]]
 ```
 
-The first set lost Sam. A comparator that returns 0 only for equal values is called **consistent with equals**. When you sort a list, it doesn't matter whether yours is, because sorting never removes anything. For a sorted set or map it does, so add enough fields to tell any two values apart.
+The first set lost Sam. A comparator that returns 0 exactly when `equals` returns true is called **consistent with equals**. When you sort a list, it doesn't matter whether yours is, because sorting never removes anything. For a sorted set or map it does, so add enough fields to tell any two values apart.
 
 ## Explain it
 
@@ -118,7 +118,7 @@ Answer out loud before you open the points: **what's the difference between `Com
 <details>
 <summary>What a good answer covers</summary>
 
-- `Comparable` is implemented by the class itself, with `compareTo`. It defines the natural order, and there's only one.
+- `Comparable` is implemented by the class itself, with `compareTo`. It defines the natural ordering, and there's only one.
 - `Comparator` is a separate object with `compare`. You can have many, and for classes you didn't write.
 - Both return a negative number, zero or a positive number.
 - Build one with `Comparator.comparing(...)` and `thenComparing(...)`. Don't subtract, because it can overflow.

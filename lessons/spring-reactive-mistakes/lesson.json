@@ -5,7 +5,8 @@
   "stage": "webflux",
   "buildsOn": ["spring-mono-and-flux", "spring-webflux"],
   "title": "Common mistakes with Mono and Flux",
-  "summary": "Work that never runs, errors, empty results and lost logins.",
+  "summary": "Work that never runs, empty results, errors, and a signed-in user that goes missing.",
+  "terms": ["subscribe", "switchIfEmpty", "onErrorResume", "doOnError", "retryWhen"],
   "minutes": 9,
   "concepts": ["reactive", "exceptions", "resilience"]
 }

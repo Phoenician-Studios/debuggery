@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite';
-import { reviewRecordingSchema } from '../../web/src/reviews/recording.ts';
+import { reviewRecordingSchema } from '../../web/src/catalog/reviewRecording.ts';
 import { colorDiff } from './colorDiff.ts';
 
 const recordingFile = /\/web\/src\/reviews\/recordings\/[a-z0-9-]+\.json$/;

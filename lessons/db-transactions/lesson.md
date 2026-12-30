@@ -54,7 +54,7 @@ The program sent `commit`, and PostgreSQL returned `ROLLBACK`. After an error, i
 
 Your code shouldn't rely on that. In MySQL, most errors undo only the statement that failed, and a `commit` after one saves the rest. So when a statement fails, send `rollback` yourself, which undoes everything since `begin`.
 
-You can use `rollback` without an error, too. If you change data by hand and the number of rows isn't the one that you expected, it takes the change back.
+You can use `rollback` without an error, too. If you change data by hand and the number of rows isn't the one that you expected, it undoes the change.
 
 ## What others see in the meantime
 
@@ -104,17 +104,17 @@ Together, the guarantees of a transaction are known as **ACID**:
 
 - **Atomicity:** all of the changes are saved, or none of them.
 - **Consistency:** the data is valid before and after. The database makes sure of the rules that you've given it as [constraints](/lessons/db-constraints), such as the `check` above. For all other rules, your code is responsible.
-- **Isolation:** transactions that run at the same time are kept apart, and the isolation level decides how strictly. In PostgreSQL, they never see each other's unfinished changes. MySQL and SQL Server have a level, `read uncommitted`, at which they do.
+- **Isolation:** transactions that run at the same time are kept apart, and the isolation level decides how strictly. In PostgreSQL, they never see each other's uncommitted changes. MySQL and SQL Server have a level, `read uncommitted`, at which they do.
 - **Durability:** once a commit has succeeded, its changes survive a crash. By default, PostgreSQL confirms a commit only when the changes are in a log on disk, the **write-ahead log**.
 
 ## Where to begin and end
 
-Without `begin`, every statement is a transaction of its own. An `update` that stops halfway through a million rows leaves none of them changed, so a single statement doesn't need one.
+Without `begin`, every statement is a transaction of its own, which is called **autocommit**. An `update` that stops halfway through a million rows leaves none of them changed, so a single statement doesn't need one.
 
 Put the statements that have to succeed together into a transaction, and as little else as possible. The rows that it changes stay locked until it ends, and everybody else who wants to change them has to wait.
 
 - **Don't call another service inside one.** Whoever wants to change the same rows waits for as long as the call takes. A rollback can't undo it either: it only covers this database, and an email that has been sent stays sent. The lesson on [dual writes](/lessons/system-two-systems) shows what to do instead.
-- **Use one connection for all of it.** With Node's `pg`, take a client from the pool and use it from `begin` to `commit`. `pool.query` may send each statement on a different connection, and then they aren't in the same transaction.
+- **Use one connection for all of it.** With `pg` for Node.js, take a client from the pool and use it from `begin` to `commit`. `pool.query` may send each statement on a different connection, and then they aren't in the same transaction.
 - **Know when your library commits.** Java's JDBC commits after each statement unless you turn that off, and in Spring you'd use [`@Transactional`](/lessons/spring-transactions). Python's `psycopg` starts a transaction at the first statement, so a script that never commits can end without saving anything.
 
 ## Explain it
@@ -127,7 +127,7 @@ Answer out loud before you open the points: **what is a transaction, and what do
 - A group of statements whose changes are all saved, or none of them, such as the two halves of a transfer.
 - **Atomicity** is that guarantee. `commit` saves the changes, and `rollback` undoes them.
 - **Consistency:** the data follows its rules before and after. The database enforces the constraints, and your code the rest.
-- **Isolation:** transactions that run at the same time are kept apart, and the isolation level decides how strictly. In PostgreSQL, nobody sees unfinished changes.
+- **Isolation:** transactions that run at the same time are kept apart, and the isolation level decides how strictly. In PostgreSQL, nobody sees uncommitted changes.
 - **Durability:** a committed change survives a crash.
 - Keep it short, because it holds locks, and it can't undo anything outside the database.
 

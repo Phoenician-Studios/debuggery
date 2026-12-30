@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { blueprints } from './catalog.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { blueprints } from '../catalog/blueprints.ts';
 import { saveSession } from './lab/savedSession.ts';
 import { newSession, play } from './lab/session.ts';
 import { startedBlueprintIds } from './startedBlueprints.ts';

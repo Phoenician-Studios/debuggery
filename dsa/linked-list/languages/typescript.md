@@ -23,4 +23,4 @@ console.log('Unused the longest:', oldest);
 Unused the longest: photos
 ```
 
-When you write your own nodes, make the end of the list part of the type: `next: ListNode<T> | null`. TypeScript then doesn't let you read `node.next.value` before you've checked that there is a next node. Call the type something other than `Node`, because browsers already use that name for the elements on a page.
+When you write your own nodes, make the end of the list part of the type: `next: ListNode<T> | null`. TypeScript then doesn't let you read `node.next.value` before you've checked that there is a next node. Call the type something other than `Node`, because browsers already have a `Node` type, for the nodes of a page's document.

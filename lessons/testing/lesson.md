@@ -40,7 +40,7 @@ test('someone of exactly 65 pays 8', () => expectEqual(ticketPrice(65), 8));
 ✗ someone of exactly 65 pays 8: expected 8 but got 11
 ```
 
-The first three tests picked an age from the middle of each group, where mistakes are rare. The bug was at the edge, where the function says `>` and the price list calls for `>=`.
+The first three tests picked an age from the middle of each group, where mistakes are rare. The bug was at the edge, where the function says `>` and the price list calls for `>=`. A case like that, at the limit of what the code handles, is called an **edge case**.
 
 ## Which cases?
 
@@ -48,7 +48,7 @@ You can't test every age, so choose the ones that are most likely to go wrong:
 
 1. **An ordinary one**, so you know that it works at all.
 2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65. Testers call this **boundary value analysis**.
-3. **Nothing**, such as an empty list, an empty text or zero.
+3. **Nothing**, such as an empty list, an empty string or zero.
 4. **What people really send**: the same thing twice, spaces around a name, a list in the wrong order.
 5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. From then on, the test fails if the bug ever comes back, which is why it's called a [regression test](/lessons/debug-regression-test).
 

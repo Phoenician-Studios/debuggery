@@ -54,7 +54,7 @@ export function addToHeap(start: readonly number[], added: number): Step[] {
       return steps;
     }
     show(
-      `Compare it with the one above. ${above} is larger than ${added}, so they’re the wrong way round.`,
+      `Compare it with the one above. ${above} is larger than ${added}, so they’re the wrong way around.`,
       {
         [added]: 'changed',
         [above]: 'current',

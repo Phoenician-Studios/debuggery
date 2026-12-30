@@ -49,7 +49,7 @@ const steps: readonly Step[] = [
     },
   },
   {
-    says: 'Both cities have moved, so the old block isn’t needed any more.',
+    says: 'Both cities have moved, so the old block isn’t needed anymore.',
     scene: { boxes: [...newBlock, city('Rome', 0, newRow), city('Oslo', 1, newRow)] },
   },
   {

@@ -59,7 +59,8 @@ export default defineConfig({
   test: {
     root: '.',
     include: ['web/**/*.test.{ts,tsx}', 'tools/**/*.test.ts', 'shared/**/*.test.ts'],
-    exclude: ['**/node_modules/**', '**/__fixtures__/**'],
+    // The ones on PostgreSQL need a server, so `pnpm lessons:test` runs them.
+    exclude: ['**/node_modules/**', '**/__fixtures__/**', '**/*.postgresql.test.ts'],
     environment: 'node',
     setupFiles: ['web/src/test/setup.ts'],
     // It doesn't notice when a file that our plugins read changes, such as a Problem's approach.md.

@@ -74,7 +74,7 @@ Open the page
 
 The visitors still get the opening hours, and the developers get a report. `getDerivedStateFromError` switches to the fallback, and `componentDidCatch` is the place to send the error to your error tracking.
 
-This is the one thing in React that still needs a class. Most projects use the package `react-error-boundary`, which also lets people try again. Put one boundary around the whole application, so that nobody ever sees a white screen, and one around each part that the page can do without.
+This is the one thing in React that still needs a class. Many projects use the package `react-error-boundary`, which also lets people try again. Put one boundary around the whole application, so that nobody ever sees a white screen, and one around each part that the page can do without.
 
 A boundary catches errors from rendering and from effects. It doesn't see an error in a click handler, in a timer or in a promise that nobody waits for. Catch those yourself, and show the problem through state.
 

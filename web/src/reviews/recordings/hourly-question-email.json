@@ -1,0 +1,540 @@
+{
+  "id": "hourly-question-email",
+  "title": "Email the office about new questions",
+  "stack": "TypeScript, SQLite",
+  "difficulty": "medium",
+  "concepts": [
+    "queries",
+    "dates"
+  ],
+  "minutes": 12,
+  "summary": "The office of a music school hears about new questions without having to look for them.",
+  "author": "Ines",
+  "project": "The app of a music school. Parents and students ask questions in it, and the office reads and answers them on a page of its own. A language model wrote this change for a real project. We made it shorter and gave it another story.",
+  "description": {
+    "intro": "Questions waited until somebody in the office thought of looking. Now we look for new ones once an hour, and send the office an email if there are any. I gave the ticket to our coding assistant, went through what it wrote and ran the tests.",
+    "points": [
+      "New means that no earlier email has counted the question, and that the office hasn't answered it yet.",
+      "The email says how many there are, with a link to the page. It never contains what people wrote.",
+      "If the email can't be sent, the next hour tries again.",
+      "Without an address no email is sent, so our test system stays quiet."
+    ]
+  },
+  "takeaway": "When code remembers how far it has read, ask whether something can still turn up behind that point. A time says when something was sent, and not when it arrived. Every test in this change delivers its questions in order, so none of them could notice. When things can arrive in another order, try one.",
+  "lessons": [
+    "code-review",
+    "testing-fakes"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "migrations/002-office-notice.sql",
+      "lines": [
+        "+-- One row, with when the newest question was sent that an email has told the office about.",
+        "+CREATE TABLE office_notice (",
+        "+  id INTEGER PRIMARY KEY CHECK (id = 1),",
+        "+  announced_up_to TEXT NOT NULL",
+        "+) STRICT;"
+      ]
+    },
+    {
+      "path": "src/officeNotice.ts",
+      "lines": [
+        "+import type { QuestionStore } from './questionStore.ts';",
+        "+",
+        "+export interface Email {",
+        "+  to: string;",
+        "+  subject: string;",
+        "+  text: string;",
+        "+}",
+        "+",
+        "+export interface Mailer {",
+        "+  /** Rejects with an error that has a `code` when the email service refuses. */",
+        "+  send(email: Email): Promise<void>;",
+        "+}",
+        "+",
+        "+export interface NoticeResult {",
+        "+  newQuestions: number;",
+        "+  isSent: boolean;",
+        "+}",
+        "+",
+        "+interface Office {",
+        "+  questions: QuestionStore;",
+        "+  mailer: Mailer;",
+        "+  officeAddress?: string;",
+        "+}",
+        "+",
+        "+/** Tells the office by email that questions have arrived, but never what's in them. */",
+        "+export async function sendOfficeNotice(office: Office): Promise<NoticeResult> {",
+        "+  const { questions, mailer, officeAddress } = office;",
+        "+  const found = questions.findNew();",
+        "+  const newQuestions = found?.count ?? 0;",
+        "+  if (!found || !officeAddress) return { newQuestions, isSent: false };",
+        "+",
+        "+  await deliver(mailer, {",
+        "+    to: officeAddress,",
+        "+    subject: `${newQuestions} new ${newQuestions === 1 ? 'question' : 'questions'}`,",
+        "+    text: noticeText,",
+        "+  });",
+        "+  // Afterwards, so that an email that fails is tried again with the next one.",
+        "+  questions.markAnnounced(found);",
+        "+  return { newQuestions, isSent: true };",
+        "+}",
+        "+",
+        "+const noticeText = `People have asked something in the app. You can read their questions here:",
+        "+https://music.example/office/questions",
+        "+",
+        "+You get at most one of these emails an hour, and none when nothing new arrives.",
+        "+`;",
+        "+",
+        "+async function deliver(mailer: Mailer, email: Email): Promise<void> {",
+        "+  const problem = await mailer.send(email).then(() => null, codeOf);",
+        "+  // The email service's own message can hold the address, so only its code goes any further.",
+        "+  if (problem !== null) throw new Error(`The email wasn't sent: ${problem}`);",
+        "+}",
+        "+",
+        "+function codeOf(error: unknown): string {",
+        "+  if (!(error instanceof Error)) return 'unknown';",
+        "+  return 'code' in error ? String(error.code) : error.name;",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/questionStore.ts",
+      "lines": [
+        " import type { DatabaseSync } from 'node:sqlite';",
+        " ",
+        " export interface Question {",
+        "   id: string;",
+        "   text: string;",
+        "   sentAt: string;",
+        " }",
+        " ",
+        "+export interface NewQuestions {",
+        "+  count: number;",
+        "+  /** When the last of them was sent. */",
+        "+  newestSentAt: string;",
+        "+}",
+        "+",
+        " export class QuestionStore {",
+        "   private readonly db: DatabaseSync;",
+        " ",
+        "   constructor(db: DatabaseSync) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   save({ id, text, sentAt }: Question): void {",
+        "     this.db",
+        "       .prepare('INSERT INTO questions (id, text, sent_at) VALUES (?, ?, ?)')",
+        "       .run(id, text, sentAt);",
+        "   }",
+        " ",
+        "   /** What the office still has to answer, the newest first. */",
+        "   listOpen(): Question[] {",
+        "     const rows = this.db",
+        "       .prepare(",
+        "         `SELECT id, text, sent_at AS sentAt FROM questions",
+        "          WHERE is_answered = 0 ORDER BY sent_at DESC`,",
+        "       )",
+        "       .all();",
+        "     return rows as unknown as Question[];",
+        "   }",
+        " ",
+        "   markAnswered(id: string): void {",
+        "     this.db.prepare('UPDATE questions SET is_answered = 1 WHERE id = ?').run(id);",
+        "   }",
+        "+",
+        "+  /** The questions that no email has counted, or null when there are none. */",
+        "+  findNew(): NewQuestions | null {",
+        "+    const row = this.db",
+        "+      .prepare(",
+        "+        `SELECT COUNT(*) AS count, MAX(sent_at) AS newestSentAt FROM questions",
+        "+         WHERE is_answered = 0",
+        "+           AND sent_at > COALESCE((SELECT announced_up_to FROM office_notice), '')`,",
+        "+      )",
+        "+      .get() as { count: number; newestSentAt: string | null };",
+        "+    return row.newestSentAt ? { count: row.count, newestSentAt: row.newestSentAt } : null;",
+        "+  }",
+        "+",
+        "+  /** Remembers that an email has counted these. */",
+        "+  markAnnounced({ newestSentAt }: NewQuestions): void {",
+        "+    this.db",
+        "+      .prepare(",
+        "+        `INSERT INTO office_notice (id, announced_up_to) VALUES (1, ?)",
+        "+         ON CONFLICT (id) DO UPDATE SET announced_up_to = excluded.announced_up_to`,",
+        "+      )",
+        "+      .run(newestSentAt);",
+        "+  }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/site.ts",
+      "lines": [
+        " import { randomUUID } from 'node:crypto';",
+        "+import { sendOfficeNotice, type Mailer, type NoticeResult } from './officeNotice.ts';",
+        " import type { QuestionStore } from './questionStore.ts';",
+        " ",
+        " export interface Site {",
+        "   questions: QuestionStore;",
+        "+  mailer: Mailer;",
+        "+  /** Where the hourly email goes. Without one, none is sent. */",
+        "+  officeAddress?: string;",
+        " }",
+        " ",
+        " /** What the app sends. */",
+        " export interface SentQuestion {",
+        "   text: string;",
+        "   /** When it was sent, by the phone's clock. Always in UTC, like 2027-02-01T10:05:00.000Z. */",
+        "   sentAt: string;",
+        " }",
+        " ",
+        " /** Runs when a question arrives. A phone without a connection delivers it later. */",
+        " export function receiveQuestion(site: Site, { text, sentAt }: SentQuestion): void {",
+        "   site.questions.save({ id: randomUUID(), text, sentAt });",
+        " }",
+        "+",
+        "+/** Runs once an hour. The result goes into the log. */",
+        "+export async function runHourly(site: Site): Promise<NoticeResult> {",
+        "+  return sendOfficeNotice(site);",
+        "+}"
+      ]
+    },
+    {
+      "path": "test/officeNotice.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import type { Email } from '../src/officeNotice.ts';",
+        "+import { receiveQuestion, runHourly, type Site } from '../src/site.ts';",
+        "+import { openStore } from '../support/openStore.ts';",
+        "+",
+        "+const officeAddress = 'office@music.example';",
+        "+",
+        "+/** A site with an empty mailbox that keeps what it's given. */",
+        "+function openSite() {",
+        "+  const emails: Email[] = [];",
+        "+  const site: Site = {",
+        "+    questions: openStore(),",
+        "+    mailer: { send: async (email) => void emails.push(email) },",
+        "+    officeAddress,",
+        "+  };",
+        "+  return { site, emails, subjects: () => emails.map(({ subject }) => subject) };",
+        "+}",
+        "+",
+        "+const ask = (site: Site, text: string, time: string) =>",
+        "+  receiveQuestion(site, { text, sentAt: `2027-02-01T${time}.000Z` });",
+        "+",
+        "+test('says how many questions arrived and where to read them, and nothing they say', async () => {",
+        "+  const { site, emails } = openSite();",
+        "+  ask(site, 'Do you teach the cello?', '10:05:00');",
+        "+  ask(site, 'Can my son move to Tuesdays?', '10:20:00');",
+        "+  await runHourly(site);",
+        "+",
+        "+  assert.equal(emails.length, 1);",
+        "+  assert.equal(emails[0]?.to, officeAddress);",
+        "+  assert.equal(emails[0]?.subject, '2 new questions');",
+        "+  assert.match(emails[0]?.text ?? '', /https:\\/\\/music\\.example\\/office\\/questions/);",
+        "+  assert.doesNotMatch(JSON.stringify(emails), /cello|Tuesdays/);",
+        "+});",
+        "+",
+        "+test('stays quiet until something arrives, and never counts a question twice', async () => {",
+        "+  const { site, subjects } = openSite();",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), []);",
+        "+",
+        "+  ask(site, 'First', '10:05:00');",
+        "+  await runHourly(site);",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), ['1 new question']);",
+        "+",
+        "+  ask(site, 'Second', '12:05:00');",
+        "+  ask(site, 'Third', '12:06:00');",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), ['1 new question', '2 new questions']);",
+        "+});",
+        "+",
+        "+test('leaves out what the office has answered already', async () => {",
+        "+  const { site, subjects } = openSite();",
+        "+  ask(site, 'Answered', '10:05:00');",
+        "+  for (const { id } of site.questions.listOpen()) site.questions.markAnswered(id);",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), []);",
+        "+});",
+        "+",
+        "+test('fails without naming the address, and tries again an hour later', async () => {",
+        "+  const { site, subjects } = openSite();",
+        "+  ask(site, 'First', '10:05:00');",
+        "+  const refusal = Object.assign(new Error(`${officeAddress} isn't confirmed`), {",
+        "+    code: 'RECIPIENT_NOT_ALLOWED',",
+        "+  });",
+        "+  const refusing = { ...site, mailer: { send: () => Promise.reject(refusal) } };",
+        "+  await assert.rejects(runHourly(refusing), {",
+        "+    message: \"The email wasn't sent: RECIPIENT_NOT_ALLOWED\",",
+        "+  });",
+        "+",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), ['1 new question']);",
+        "+});",
+        "+",
+        "+test('sends nothing while no address is set, and forgets nothing either', async () => {",
+        "+  const { site, subjects } = openSite();",
+        "+  ask(site, 'First', '10:05:00');",
+        "+  const { questions, mailer } = site;",
+        "+  assert.deepEqual(await runHourly({ questions, mailer }), {",
+        "+    newQuestions: 1,",
+        "+    isSent: false,",
+        "+  });",
+        "+  assert.deepEqual(subjects(), []);",
+        "+",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), ['1 new question']);",
+        "+});"
+      ]
+    },
+    {
+      "path": "test/site.test.ts",
+      "lines": [
+        " import assert from 'node:assert/strict';",
+        " import { test } from 'node:test';",
+        " import { receiveQuestion } from '../src/site.ts';",
+        " import { openStore } from '../support/openStore.ts';",
+        " ",
+        " test('keeps a question for the office until it has an answer', () => {",
+        "   const questions = openStore();",
+        "   const sentAt = '2027-02-01T10:05:00.000Z';",
+        "-  receiveQuestion({ questions }, { text: 'Do you teach the cello?', sentAt });",
+        "+  const site = { questions, mailer: { send: async () => {} } };",
+        "+  receiveQuestion(site, { text: 'Do you teach the cello?', sentAt });",
+        " ",
+        "   const open = questions.listOpen();",
+        "   assert.deepEqual(",
+        "     open.map(({ text }) => text),",
+        "     ['Do you teach the cello?'],",
+        "   );",
+        "   for (const { id } of open) questions.markAnswered(id);",
+        "   assert.deepEqual(questions.listOpen(), []);",
+        " });"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "arrives-behind-the-cursor",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "A question that arrives late is never announced",
+      "comment": "sent_at is when somebody sent the question on their phone, and without a connection it can arrive hours later. Say one was sent at 10:05 on a train, and another at 10:20 with a connection. The next email counts the second one and moves announced_up_to to 10:20. When the first one arrives, sent_at > announced_up_to doesn't find it, so no email ever mentions it. Could each question remember whether an email has counted it, so that we mark them by id?",
+      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because questions don't arrive in the order they were sent.\n\nA phone with a fast clock does more damage. Its question moves the mark into the future, and until that time has passed, the office doesn't hear about any other question.\n\nThe model made this mistake itself, and an automated reviewer noticed it before the change was merged. In the real project the server set the time just before it saved the row, so only messages that overlapped within milliseconds could get lost. That would have happened rarely and been hard to explain. Our story makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
+      "lines": [
+        {
+          "file": "src/questionStore.ts",
+          "line": 49
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 47
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 44
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 56
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 59
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 62
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 11
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 12
+        },
+        {
+          "file": "migrations/002-office-notice.sql",
+          "line": 4
+        },
+        {
+          "file": "migrations/002-office-notice.sql",
+          "line": 1
+        },
+        {
+          "file": "src/site.ts",
+          "line": 21
+        },
+        {
+          "file": "src/site.ts",
+          "line": 16
+        },
+        {
+          "file": "src/site.ts",
+          "line": 19
+        }
+      ],
+      "failingTest": "every question is counted, in whatever order they arrive"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "marked-after-sending",
+      "lines": [
+        {
+          "file": "src/officeNotice.ts",
+          "line": 38
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "line": 37
+        }
+      ],
+      "reply": "If the site stops between these two steps, the office gets a second email about the same questions. The other order would lose them if the email failed. One of the two can always happen, and here an extra email is the smaller problem."
+    },
+    {
+      "id": "message-left-out",
+      "lines": [
+        {
+          "file": "src/officeNotice.ts",
+          "line": 51
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "line": 49
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "line": 56
+        }
+      ],
+      "reply": "Throwing away an error message usually makes a failure harder to understand. Here it's deliberate: the message can hold the office's address, which would then be in the logs. The code is still there, and it says why the email was refused."
+    },
+    {
+      "id": "max-of-nothing",
+      "lines": [
+        {
+          "file": "src/questionStore.ts",
+          "line": 52
+        },
+        {
+          "file": "src/questionStore.ts",
+          "line": 51
+        }
+      ],
+      "reply": "A query with COUNT or MAX and no GROUP BY always returns one row, even when nothing matches. COUNT is then 0 and MAX is NULL, so checking for NULL is the right way to tell that there's nothing new."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "migrations/002-office-notice.sql",
+      "lines": [
+        "@@ -1,5 +1,2 @@",
+        "--- One row, with when the newest question was sent that an email has told the office about.",
+        "-CREATE TABLE office_notice (",
+        "-  id INTEGER PRIMARY KEY CHECK (id = 1),",
+        "-  announced_up_to TEXT NOT NULL",
+        "-) STRICT;",
+        "+-- Whether an email has told the office about a question.",
+        "+ALTER TABLE questions ADD COLUMN is_announced INTEGER NOT NULL DEFAULT 0;"
+      ]
+    },
+    {
+      "path": "src/officeNotice.ts",
+      "lines": [
+        "@@ -26,8 +26,8 @@ interface Office {",
+        " export async function sendOfficeNotice(office: Office): Promise<NoticeResult> {",
+        "   const { questions, mailer, officeAddress } = office;",
+        "   const found = questions.findNew();",
+        "-  const newQuestions = found?.count ?? 0;",
+        "-  if (!found || !officeAddress) return { newQuestions, isSent: false };",
+        "+  const newQuestions = found.length;",
+        "+  if (newQuestions === 0 || !officeAddress) return { newQuestions, isSent: false };",
+        " ",
+        "   await deliver(mailer, {",
+        "     to: officeAddress,"
+      ]
+    },
+    {
+      "path": "src/questionStore.ts",
+      "lines": [
+        "@@ -6,12 +6,6 @@ export interface Question {",
+        "   sentAt: string;",
+        " }",
+        " ",
+        "-export interface NewQuestions {",
+        "-  count: number;",
+        "-  /** When the last of them was sent. */",
+        "-  newestSentAt: string;",
+        "-}",
+        "-",
+        " export class QuestionStore {",
+        "   private readonly db: DatabaseSync;",
+        " ",
+        "@@ -40,25 +34,21 @@ export class QuestionStore {",
+        "     this.db.prepare('UPDATE questions SET is_answered = 1 WHERE id = ?').run(id);",
+        "   }",
+        " ",
+        "-  /** The questions that no email has counted, or null when there are none. */",
+        "-  findNew(): NewQuestions | null {",
+        "-    const row = this.db",
+        "-      .prepare(",
+        "-        `SELECT COUNT(*) AS count, MAX(sent_at) AS newestSentAt FROM questions",
+        "-         WHERE is_answered = 0",
+        "-           AND sent_at > COALESCE((SELECT announced_up_to FROM office_notice), '')`,",
+        "-      )",
+        "-      .get() as { count: number; newestSentAt: string | null };",
+        "-    return row.newestSentAt ? { count: row.count, newestSentAt: row.newestSentAt } : null;",
+        "+  /** The ids of the questions that no email has counted. */",
+        "+  findNew(): string[] {",
+        "+    const rows = this.db",
+        "+      .prepare('SELECT id FROM questions WHERE is_announced = 0 AND is_answered = 0')",
+        "+      .all();",
+        "+    return (rows as { id: string }[]).map(({ id }) => id);",
+        "   }",
+        " ",
+        "-  /** Remembers that an email has counted these. */",
+        "-  markAnnounced({ newestSentAt }: NewQuestions): void {",
+        "+  /**",
+        "+   * Remembers that an email has counted these. It goes by id and not by time, because a question",
+        "+   * that was sent before the others can still arrive after them.",
+        "+   */",
+        "+  markAnnounced(ids: readonly string[]): void {",
+        "     this.db",
+        "-      .prepare(",
+        "-        `INSERT INTO office_notice (id, announced_up_to) VALUES (1, ?)",
+        "-         ON CONFLICT (id) DO UPDATE SET announced_up_to = excluded.announced_up_to`,",
+        "-      )",
+        "-      .run(newestSentAt);",
+        "+      .prepare('UPDATE questions SET is_announced = 1 WHERE id IN (SELECT value FROM json_each(?))')",
+        "+      .run(JSON.stringify(ids));",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "test/officeNotice.test.ts",
+      "lines": [
+        "@@ -85,3 +85,12 @@ test('sends nothing while no address is set, and forgets nothing either', async",
+        "   await runHourly(site);",
+        "   assert.deepEqual(subjects(), ['1 new question']);",
+        " });",
+        "+",
+        "+test('counts a question that was sent before the others and arrived after them', async () => {",
+        "+  const { site, subjects } = openSite();",
+        "+  ask(site, 'Second', '10:20:00');",
+        "+  await runHourly(site);",
+        "+  ask(site, 'First', '10:05:00');",
+        "+  await runHourly(site);",
+        "+  assert.deepEqual(subjects(), ['1 new question', '1 new question']);",
+        "+});"
+      ]
+    }
+  ]
+}

@@ -16,7 +16,7 @@
     "points": [
       "A renewal adds two weeks to the due date. A loan can be renewed twice.",
       "An overdue tool has to come back first. A tool that's due today isn't overdue yet.",
-      "If other people are waiting for the tool, the answer is no, and the page says how many.",
+      "If other people are waiting for the tool, the renewal is refused, and the page says how many.",
       "Somebody else's loan gets the same response as one that doesn't exist, so nobody can find out which loan numbers are real.",
       "The page sends the due date it's showing. If that has changed since, nothing happens, so two quick clicks count once.",
       "The route and the button come in the next pull request."
@@ -142,7 +142,7 @@
         "+  today: string;",
         "+}",
         "+",
-        "+/** Answers POST /loans/:id/renew. */",
+        "+/** Responds to POST /loans/:id/renew. */",
         "+export function renewLoan(request: RenewRequest, { store, today }: Library) {",
         "+  return store.inTransaction(() => {",
         "+    const loan = store.find(request.loanId);",
@@ -205,12 +205,12 @@
         "+  assert.equal(store.find('loan-1')?.renewals, 1);",
         "+});",
         "+",
-        "+test('says no to a third renewal', () => {",
+        "+test('refuses a third renewal', () => {",
         "+  const { store } = lend({ renewals: 2 });",
         "+  assert.deepEqual(renewLoan(fromMina, { store, today }).body, { reason: 'no-renewals-left' });",
         "+});",
         "+",
-        "+test('says no when the tool is overdue or already back', () => {",
+        "+test('refuses a tool that is overdue or already back', () => {",
         "+  const overdue = lend({ dueOn: '2026-03-09' });",
         "+  const late = { ...fromMina, shownDueOn: '2026-03-09' };",
         "+  assert.deepEqual(renewLoan(late, { store: overdue.store, today }).body, { reason: 'overdue' });",
@@ -288,7 +288,7 @@
           "line": 55
         }
       ],
-      "failingTest": "the answer about a waiting list has no names and no phone numbers"
+      "failingTest": "the response about a waiting list has no names and no phone numbers"
     },
     {
       "id": "waiting-rule-untested",
@@ -350,7 +350,7 @@
           "line": 18
         }
       ],
-      "reply": "A value inside a query's text is a good reason to stop, because that's how SQL injection happens. Here it's a constant from a few lines up, and nothing a member types gets into it. The loan number goes in through the question mark, as it should."
+      "reply": "A value inside a query's text is a good reason to stop, because that's how SQL injection happens. Here it's a constant from a few lines up, and nothing a member types gets into it. The loan number goes in as a parameter, through the question mark, as it should."
     },
     {
       "id": "not-found-for-others",
@@ -364,7 +364,7 @@
           "line": 25
         }
       ],
-      "reply": "403 Forbidden would be the exact status, but it would also confirm that the loan exists. The description says that's on purpose, and the HTTP standard allows 404 for this case."
+      "reply": "403 Forbidden would be the exact status, but it would also confirm that the loan exists. The description chooses 404 on purpose, and the HTTP standard allows it for this case."
     },
     {
       "id": "date-from-the-page",
@@ -378,7 +378,7 @@
           "line": 11
         }
       ],
-      "reply": "It's right to be careful with a date that comes from the page. This one is only compared with the date in the database and never saved, so a made-up one gets a no. Checking that nothing has changed since the page loaded is called optimistic concurrency control."
+      "reply": "It's right to be careful with a date that comes from the page. This one is only compared with the date in the database and never saved, so a made-up one is refused. Checking that nothing has changed since the page loaded is called optimistic concurrency control, also known as optimistic locking."
     }
   ],
   "improvements": [
@@ -451,7 +451,7 @@
         "+  assert.deepEqual(renewLoan(early, { store, today }).body, { dueOn: '2026-03-29' });",
         "+});",
         "+",
-        "+test('says no when somebody is waiting for the tool, and only how many', () => {",
+        "+test('refuses when somebody is waiting for the tool, and only says how many', () => {",
         "+  const { db, store } = lend();",
         "+  db.prepare('INSERT INTO waiting_list (tool_id, name, phone, joined_on) VALUES (?, ?, ?, ?)').run(",
         "+    'drill',",

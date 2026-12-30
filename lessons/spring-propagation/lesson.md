@@ -1,6 +1,6 @@
 > **Propagation** is the setting that determines what happens when a method marked `@Transactional` is called while a transaction is already running. It can join that transaction, start its own, or refuse to run.
 
-Services call other services, so one method with `@Transactional` often calls another. By default, the second method joins the transaction of the first, and everything succeeds or fails together. That's usually what you want.
+Services call other services, so one method with `@Transactional` often calls another. By default, the second method joins the transaction of the first, and everything succeeds or fails together. That's often what you want.
 
 The surprise comes when the second method fails and you've handled the exception. The whole transaction can still be lost, including the work of the method that continued normally.
 
@@ -83,7 +83,7 @@ Query: select name from student
   No rows
 ```
 
-Noor wasn't saved. `send` had joined the transaction, and when it failed, it marked the shared transaction as **rollback-only**, which means that it can't be committed any more. Catching the exception doesn't remove that mark. `add` returned normally, so Spring tried to commit, had to roll back instead, and threw an `UnexpectedRollbackException` to tell the caller that nothing was saved.
+Noor wasn't saved. `send` had joined the transaction, and when it failed, it marked the shared transaction as **rollback-only**, which means that it can't be committed anymore. Catching the exception doesn't remove that mark. `add` returned normally, so Spring tried to commit, had to roll back instead, and threw an `UnexpectedRollbackException` to tell the caller that nothing was saved.
 
 `send` doesn't use the database, so it doesn't need a transaction. Without the annotation there, Noor is saved.
 
@@ -204,7 +204,7 @@ If the server stops between the commit and the email, the email is lost. When th
 | `NOT_SUPPORTED` | Suspends it and runs without one | Runs without one    |
 | `NEVER`         | Throws an exception              | Runs without one    |
 
-A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. `NESTED` works with plain JDBC, but with Spring Data JPA, Spring's transaction manager refuses it by default and throws a `NestedTransactionNotSupportedException`. Most code needs only the first two settings. `MANDATORY` is useful for a method that must never run on its own, because it fails immediately if the caller forgot the transaction.
+A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. `NESTED` works with plain JDBC, but with Spring Data JPA, Spring's transaction manager refuses it by default and throws a `NestedTransactionNotSupportedException`. Many applications need only the first two settings. `MANDATORY` is useful for a method that must never run on its own, because it fails immediately if the caller forgot the transaction.
 
 ## Explain it
 

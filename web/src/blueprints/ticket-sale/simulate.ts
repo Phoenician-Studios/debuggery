@@ -1,5 +1,5 @@
-import { percentile } from '../engine/percentile.ts';
-import { Simulation } from '../engine/simulation.ts';
+import { percentile } from '../../simulation/percentile.ts';
+import { Simulation } from '../../simulation/simulation.ts';
 import { BoxOffice } from './boxOffice.ts';
 import { databaseQueries, type Design } from './design.ts';
 import { customersOf, seatCount, type Customer, type Evening } from './evening.ts';
@@ -22,7 +22,7 @@ export interface Sample {
   /** Seconds after the doors open, at the end of the ten. */
   at: number;
   requests: number;
-  /** Requests a server finished, even when nobody was waiting for the answer any more. */
+  /** Requests a server finished, even when nobody was waiting for the answer anymore. */
   requestsWorkedOn: number;
   poorRequests: number;
   /** 95 of 100 requests took this many seconds or less. A failed one counts as `patience`. */

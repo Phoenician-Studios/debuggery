@@ -30,7 +30,7 @@ export default function Walkthrough() {
         transaction as the order, so there’s never one without the other. A small program, the
         relay, sends saved jobs to the queue every second and tries again when it can’t. The relay
         can send a job twice, so the worker still has to cope with repeats. This is the
-        transactional outbox, the usual solution to the{' '}
+        transactional outbox, a common solution to the{' '}
         <a href={lessonHref('system-two-systems')}>dual-write problem</a>.
       </p>
       <p>
@@ -45,9 +45,10 @@ export default function Walkthrough() {
       <ul>
         <li>
           <strong>Acknowledge a job when it’s done.</strong> A worker that acknowledges first and
-          then stops takes the job with it. That’s at-most-once delivery. Acknowledged afterwards,
-          the queue still has the job and hands it to another worker, which is called redelivery.
-          That’s at-least-once delivery, and it means that some jobs are done twice.
+          then stops takes the job with it. That’s at-most-once delivery. A worker that acknowledges
+          afterward and stops before it does leaves the job in the queue. The queue hands it to
+          another worker, which is called redelivery. That’s at-least-once delivery, and it means
+          that some jobs are done twice.
         </li>
         <li>
           <strong>Make a second time harmless.</strong> A worker that does this is called an{' '}
@@ -76,16 +77,15 @@ export default function Walkthrough() {
         No queue can promise that an email is sent exactly once, because the mail provider is
         outside your system. At-least-once delivery with an idempotent consumer has the same effect,
         which is often called effectively once. It lasts as long as the provider remembers the key,
-        usually about a day. And it only works with a provider that supports keys.
+        often about a day. And it only works with a provider that supports keys.
       </p>
       <p>
         A real worker would also stop waiting for a slow provider after a few seconds, with a{' '}
         <a href={lessonHref('system-retries')}>timeout</a>, and for a while stop asking at all, with
         a <a href={lessonHref('system-circuit-breakers')}>circuit breaker</a>. A dead-letter queue
         needs an alert, or nobody will ever look at it. And every queue has a limit of its own: it
-        hands a job out again after some time without an acknowledgement, here{' '}
-        {timings.handOutAgain} seconds, so a job that takes longer than that is done twice even when
-        nothing breaks.
+        hands a job out again after some time without an acknowledgment, here {timings.handOutAgain}{' '}
+        seconds, so a job that takes longer than that is done twice even when nothing breaks.
       </p>
       <p>
         To find out what a repeated message does when there’s no key to stop it, try the incident{' '}

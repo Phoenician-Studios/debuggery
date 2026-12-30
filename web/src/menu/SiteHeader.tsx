@@ -8,7 +8,7 @@ import {
 import { placeOf } from '../addresses/place.ts';
 import { routeAt } from '../addresses/route.ts';
 import { isPracticeSection, menuSections, practiceSections } from './sections.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
+import type { Account } from '../account/useAccount.ts';
 import { HeaderAccount } from './HeaderAccount.tsx';
 import { MenuPanel } from './MenuPanel.tsx';
 import { SectionIcon } from './SectionIcon.tsx';

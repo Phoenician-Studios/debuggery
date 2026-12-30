@@ -43,7 +43,7 @@ Average wait, at random moments: 49.9 ms
 
 The server is busy 91% of the time in both cases. When the requests are evenly spaced, nobody waits. When they arrive at random, the average wait is five times as long as the work. A server that has nothing to do for a moment can't save that time for the next rush.
 
-`-Math.log(random()) * 11` is the usual way to draw a random gap that's 11 ms on average. It produces many short gaps and a few long ones, as you get from visitors who don't know about each other.
+`-Math.log(random()) * 11` is the standard way to draw a random gap that's 11 ms on average, from what statistics calls the **exponential distribution**. It produces many short gaps and a few long ones, as you get from visitors who don't know about each other.
 
 ## The curve
 
@@ -86,7 +86,7 @@ One server, 90% busy: 100 ms
 Two servers, each 45% busy: 18 ms
 ```
 
-Twice as many servers made the service five times as fast. It works in the other direction as well. When a server fails, the others share its traffic, and how much that adds depends on how many are left:
+Twice as many servers made the service more than five times as fast. It works in the other direction as well. When a server fails, the others share its traffic, and how much that adds depends on how many are left:
 
 ```ts
 const afterLosingOne = (servers: number, busy: number) => (busy * servers) / (servers - 1);

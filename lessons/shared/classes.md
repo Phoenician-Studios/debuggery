@@ -40,7 +40,7 @@ The loop only needs something that has an `area`. If you add a triangle tomorrow
 
 ## Inheritance
 
-A class can take over the data and methods of another one, which is called **inheritance**. It can also replace a method with its own version, which is called **overriding**. A rooster, for example, wakes you just as an alarm does, with a different sound:
+A class can take over the data and methods of another one, which is called **inheritance**. The class that inherits is the **subclass**, or child, and the other one is its **superclass**, or parent. A subclass can also replace a method with its own version, which is called **overriding**. A rooster, for example, wakes you just as an alarm does, with a different sound:
 
 ```in-language
 inheritance

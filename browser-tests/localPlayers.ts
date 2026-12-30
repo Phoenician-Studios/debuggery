@@ -11,18 +11,37 @@ export type LocalDatabase = (
  * The database behind `pnpm preview:api`, through the API that Wrangler has for looking at local
  * data. Opening the file here as well would sometimes find it locked by the server, or lock the
  * server out. https://developers.cloudflare.com/workers/local-development/local-explorer/
+ *
+ * An answer takes milliseconds. If none ever came, the test would only say that its own time ran
+ * out, so a call that takes longer than `timeLimit` milliseconds fails and names its statement.
  */
-export async function openLocalDatabase(site: string): Promise<LocalDatabase> {
+export async function openLocalDatabase(site: string, timeLimit = 5_000): Promise<LocalDatabase> {
   const databases = new URL('/cdn-cgi/local/explorer/api/d1/database', site).href;
-  const [database] = await answer<{ uuid: string }[]>(await fetch(databases));
+
+  async function ask<Result>(what: string, url: string, init?: RequestInit): Promise<Result> {
+    try {
+      const signal = AbortSignal.timeout(timeLimit);
+      return await answer<Result>(await fetch(url, { ...init, signal }));
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'TimeoutError')) throw error;
+      throw new Error(`The local database gave no answer within ${timeLimit} ms to: ${what}`, {
+        cause: error,
+      });
+    }
+  }
+
+  const [database] = await ask<{ uuid: string }[]>('which databases are there', databases);
   if (!database) throw new Error(`${site} has no local database.`);
   return async (sql, ...params) => {
-    const response = await fetch(`${databases}/${database.uuid}/raw`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql, params: params.map(String) }),
-    });
-    const [result] = await answer<{ results: { rows: (string | number)[][] } }[]>(response);
+    const [result] = await ask<{ results: { rows: (string | number)[][] } }[]>(
+      sql,
+      `${databases}/${database.uuid}/raw`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql, params: params.map(String) }),
+      },
+    );
     return result?.results.rows ?? [];
   };
 }

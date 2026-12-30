@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Progress, SavedProgress } from '../../../shared/progress.ts';
-import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
+import { resetPlayerProgress } from '../settings/resetPlayerProgress.ts';
+import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../storage/store.ts';
 import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';

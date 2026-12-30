@@ -1,0 +1,52 @@
+import type { IRegularForbiddenRuleType } from 'dependency-cruiser';
+
+/** An import that isn't allowed, and why. The checker prints the reason after the import. */
+export type ImportRule = IRegularForbiddenRuleType & { name: string; comment: string };
+
+/** The files in web/src that put the site together. They may import any folder. */
+const entry = String.raw`^web/src/(App|main|takeOver|openBuiltPage)\.tsx?$`;
+
+export const rules: ImportRule[] = [
+  {
+    name: 'site',
+    comment: 'The site runs in a browser. What it has in common with the API goes in shared/.',
+    from: { path: '^web/' },
+    to: { path: '^(worker|tools)/' },
+  },
+  {
+    name: 'api',
+    comment: 'The API runs on its own. What it has in common with the site goes in shared/.',
+    from: { path: '^worker/' },
+    to: { path: '^(web|tools)/' },
+  },
+  {
+    name: 'shared',
+    comment: 'Shared code depends on nothing else here, so that both sides can use it.',
+    from: { path: '^shared/' },
+    to: { path: '^(web|worker|tools)/' },
+  },
+  {
+    name: 'tools',
+    comment: 'The tools build the site and check its content. They have no business with the API.',
+    from: { path: '^tools/' },
+    to: { path: '^worker/' },
+  },
+  {
+    name: 'outside-every-folder',
+    comment: 'Every folder may import this file, so it can’t import one. Move it into a folder.',
+    from: { path: '^web/src/[^/]+$', pathNot: entry },
+    to: { path: '^web/src/[^/]+/' },
+  },
+  {
+    name: 'entry',
+    comment: 'This file puts the whole site together, so a folder that needs it needs everything.',
+    from: { path: '^web/src/[^/]+/' },
+    to: { path: entry },
+  },
+  {
+    name: 'files-in-a-circle',
+    comment: 'One of them runs before the others are ready, and what it imports can be missing.',
+    from: {},
+    to: { circular: true, viaOnly: { dependencyTypesNot: ['type-only'] } },
+  },
+];

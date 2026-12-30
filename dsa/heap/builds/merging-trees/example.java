@@ -37,7 +37,7 @@ class MergingHeap {
         return item;
     }
 
-    /** Takes everything from the other heap, which is empty afterwards. */
+    /** Takes everything from the other heap, which is empty afterward. */
     void absorb(MergingHeap other) {
         top = merge(top, other.top);
         other.top = null;

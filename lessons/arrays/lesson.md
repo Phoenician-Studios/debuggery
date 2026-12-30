@@ -20,7 +20,7 @@ console.log(degrees[10]);
 undefined
 ```
 
-`at(-1)` gives you the last item. If you read a position that doesn't exist, you get `undefined` and no error, so a wrong position only shows up later, when something else fails. TypeScript doesn't warn you either, unless the setting `noUncheckedIndexedAccess` is on.
+`at(-1)` gives you the last item. If you read an index that doesn't exist, you get `undefined` and no error, so a wrong index only shows up later, when something else fails. TypeScript doesn't warn you either, unless the compiler option `noUncheckedIndexedAccess` is on.
 
 ## selecting
 
@@ -46,7 +46,7 @@ console.log(
 true false
 ```
 
-All of these take a function and call it for the items. `filter` keeps the items for which it returns true, `map` changes every item, and `reduce` combines them all into a single value.
+All of these take a function and call it for the items. `filter` keeps the items for which it returns true, `map` calculates a new value from every item, and `reduce` combines them all into a single value.
 
 `find` returns the first match, or `undefined` if there isn't one. `some` asks whether at least one item fits, and `every` asks whether all of them do.
 
@@ -68,7 +68,7 @@ console.log(week.slice(-2));
 [ 'Sat', 'Sun' ]
 ```
 
-`slice` returns a new array. Without a second position, it goes to the end, and a negative position counts from the end.
+`slice` returns a new array. Without a second index, it goes to the end, and a negative index counts from the end.
 
 ## sharing
 
@@ -114,7 +114,7 @@ console.log(degrees);
 | `sort`                       | `toSorted`                |
 | `reverse`                    | `toReversed`              |
 
-The numbers were sorted with a function that compares two of them. Without it, `sort` and `toSorted` compare the items as text, and 18 comes before 9. [Sorting with a comparator](/lessons/sorting) explains how such a function works.
+The numbers were sorted with a function that compares two of them. Without it, `sort` and `toSorted` compare the items as strings, and 18 comes before 9. [Sorting with a comparator](/lessons/sorting) explains how such a function works.
 
 ## comparing
 
@@ -147,7 +147,7 @@ console.log('x:', x, 'y:', y);
 x: 3 y: 4
 ```
 
-`[number, number]` is a **tuple** type: an array with a fixed length and a type for each position. `readonly` keeps the items from changing. Taking the items out with `[x, y]` is called **destructuring**.
+`[number, number]` is a **tuple** type: an array with a fixed length and a type for each item. `readonly` keeps the items from changing. Taking the items out with `[x, y]` is called **destructuring**.
 
 Only the type checker knows about all this. While the code runs, a tuple is an ordinary array, and `Object.freeze` is what stops changes there.
 

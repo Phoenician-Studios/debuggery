@@ -16,7 +16,7 @@ class Ticket:
 
 
 def add_dish(ticket: Ticket, dish: str, notes: list[str] = []) -> None:  # @fault
-    """Adds a dish to the ticket, with its notes in brackets."""
+    """Adds a dish to the ticket, with its notes in parentheses."""
     # @probe dish "Table and dish": (ticket.table, dish)
     # @probe notes "Notes before this dish adds any": notes
     if dish in SIDES:

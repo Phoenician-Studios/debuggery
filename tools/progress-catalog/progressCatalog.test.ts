@@ -1,10 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { blueprints } from '../../web/src/blueprints/catalog.ts';
-import { levels } from '../../web/src/bug-hunt/catalog.ts';
-import { incidents } from '../../web/src/incidents/catalog.ts';
-import { problems } from '../../web/src/problems/catalog.ts';
-import { reviews } from '../../web/src/reviews/catalog.ts';
+import { blueprints } from '../../web/src/catalog/blueprints.ts';
+import { incidents } from '../../web/src/catalog/incidents.ts';
+import { levels } from '../../web/src/catalog/levels.ts';
+import { problems } from '../../web/src/catalog/problems.ts';
+import { reviews } from '../../web/src/catalog/reviews.ts';
 import { progressCatalog } from './progressCatalog.ts';
 
 const catalog = progressCatalog(fileURLToPath(new URL('../..', import.meta.url)));

@@ -1,17 +1,15 @@
 import { setTimeout as pause } from 'node:timers/promises';
-import pg from 'pg';
-import { difference, type Checker } from '../example.ts';
+import type pg from 'pg';
 import { formatTable } from '../../../web/src/runner/sql/resultTable.ts';
+import { connect, inNewDatabase, serverUrl } from '../databases.ts';
+import { difference, type Checker } from '../example.ts';
 import { readSteps } from '../sqlScript.ts';
 import { finishes } from '../waiting.ts';
-
-const serverUrl =
-  process.env.LESSONS_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/postgres';
 
 /** The latest stable PostgreSQL. CI starts the same one. */
 const wantedVersion = 19;
 
-/** Runs each example in a new database, which is removed afterwards. */
+/** Runs each example in a new database, which is removed afterward. */
 export const checkSql: Checker = async (examples) => {
   const server = await connect(serverUrl);
   try {
@@ -25,32 +23,14 @@ export const checkSql: Checker = async (examples) => {
 
     const mistakes: string[] = [];
     for (const { name, code, output } of examples) {
-      const database = `lesson_${name.replaceAll('-', '_')}`;
-      await server.query(`drop database if exists ${database}`);
-      await server.query(`create database ${database}`);
-      try {
-        mistakes.push(...difference(name, await runScript(code, database), output));
-      } finally {
-        await server.query(`drop database ${database} with (force)`);
-      }
+      const printed = await inNewDatabase(server, name, (url) => runScript(code, url));
+      mistakes.push(...difference(name, printed, output));
     }
     return mistakes;
   } finally {
     await server.end();
   }
 };
-
-async function connect(url: string): Promise<pg.Client> {
-  const client = new pg.Client({
-    connectionString: url,
-    // Every value as the text the server sent, so nothing is lost on the way to the page.
-    types: { getTypeParser: () => (value: string) => value },
-  });
-  // A connection that's dropped while idle would otherwise end the whole run.
-  client.on('error', () => {});
-  await client.connect();
-  return client;
-}
 
 interface Session {
   client: pg.Client;
@@ -60,10 +40,10 @@ interface Session {
 }
 
 /** Sends the statements one at a time and returns what each connection saw, in order. */
-async function runScript(script: string, database: string): Promise<string> {
-  const url = new URL(serverUrl);
-  url.pathname = `/${database}`;
-  const observer = await connect(url.href);
+export async function runScript(script: string, url: string): Promise<string> {
+  // Not in the example's database. There, a query of its own could keep `vacuum` from marking rows
+  // as visible to everybody, and PostgreSQL would plan the example's queries differently.
+  const observer = await connect(serverUrl);
   const sessions = new Map<string | undefined, Session>();
   const waiting = new Set<string | undefined>();
   const lines: string[] = [];
@@ -77,7 +57,7 @@ async function runScript(script: string, database: string): Promise<string> {
   try {
     for (const { who, statement } of readSteps(script)) {
       if (waiting.has(who)) throw new Error(`${who} is still waiting and can't send: ${statement}`);
-      const session = sessions.get(who) ?? (await openSession(url.href));
+      const session = sessions.get(who) ?? (await openSession(url));
       sessions.set(who, session);
       session.printed = undefined;
       void send(session.client, statement).then((printed) => (session.printed = printed));

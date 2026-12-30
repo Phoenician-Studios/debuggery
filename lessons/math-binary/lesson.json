@@ -5,6 +5,7 @@
   "stage": "everyday-numbers",
   "title": "Binary numbers",
   "summary": "Why limits are such odd numbers, and how one number can hold several yes-or-no answers.",
+  "terms": ["bits", "bitwise operators", "bitmask", "integer overflow", "chmod"],
   "minutes": 6,
   "concepts": ["binary"]
 }

@@ -7,7 +7,7 @@ interface RunHandlers {
   caughtUp: () => Promise<void>;
   onStart: (name: string) => void;
   onFinish: (result: TestResult) => void;
-  describeFailure: (error: unknown) => string;
+  describeFailure: (error: unknown) => Pick<TestResult, 'message' | 'comparison'>;
 }
 
 /**
@@ -42,7 +42,7 @@ export function createTestSuite() {
       const failure = failed ?? failedCleanup ?? strayError;
       onFinish(
         failure
-          ? { name, passed: false, message: describeFailure(failure.error) }
+          ? { name, passed: false, ...describeFailure(failure.error) }
           : { name, passed: true },
       );
     }

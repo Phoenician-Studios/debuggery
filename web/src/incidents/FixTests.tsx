@@ -1,4 +1,4 @@
-import type { FixTest } from './recording.ts';
+import type { FixTest } from '../catalog/incidentRecording.ts';
 
 /** What the Hidden tests said about the fix the player picked last. */
 export function FixTests({ tests }: { tests: readonly FixTest[] }) {

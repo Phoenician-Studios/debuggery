@@ -76,14 +76,14 @@ Call: maps.drawTwice("Oslo")
   Printed: drawing Oslo...
 ```
 
-The first result shows that the bean isn't a plain `MapService`, because Spring injects the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's the usual reason why one of these annotations has no effect.
+The first result shows that the bean isn't a plain `MapService`, because Spring injects the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's a common reason why one of these annotations has no effect.
 
 The best fix is usually to move the annotated method to another bean and inject that. The call then goes from one bean to another, through the proxy, and the two methods often had different jobs anyway. When only part of a method needs a transaction, `TransactionTemplate` lets you start one in code instead. You'll also see classes that inject themselves. That works, but it's harder to understand.
 
 ## Other calls that miss it
 
 - **Private methods.** The proxy can't override them, so the annotation is ignored.
-- **Final methods and classes.** A CGLIB proxy is a subclass, and a subclass can't override what's final. With a final class, the application doesn't start. A final method runs on the proxy object itself, whose fields are all null, so it usually ends in a `NullPointerException`.
+- **Final methods and classes.** A CGLIB proxy is a subclass, and a subclass can't override what's final. With a final class, the application doesn't start. A final method runs on the proxy object itself, whose fields are all null, so it often ends in a `NullPointerException`.
 - **Objects that you create with `new`.** Spring never saw them, so they have no proxy.
 - **`@PostConstruct` methods.** They run on the real object, before the proxy exists.
 

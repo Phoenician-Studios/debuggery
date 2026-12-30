@@ -1,4 +1,4 @@
-In TypeScript, many steps are hidden in array methods, because each of them is a loop. If you call `filter` and then `map`, your code goes through the items twice. This example counts how often the two functions are called for five prices:
+In TypeScript, many steps are hidden in array methods, because `filter`, `map`, `includes` and most of the others are loops. If you call `filter` and then `map`, your code makes two passes. This example counts how often the two functions are called for five prices:
 
 ```ts
 let calls = 0;

@@ -49,7 +49,7 @@ it('lets a page use a word that it needs', () => {
 });
 
 it.each([
-  ['isn’t on the page any more', 'throttle'],
+  ['isn’t on the page anymore', 'throttle'],
   ['isn’t one of the names', 'speed'],
 ])('refuses a word on that list that %s', (_, word) => {
   expect(() => answersOn(task, { ...answers, neededWords: [word] })).toThrow(

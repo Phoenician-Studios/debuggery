@@ -2,7 +2,7 @@
 
 Spring Boot uses a pool called HikariCP, which holds 10 connections by default. A transaction borrows one and returns it at the end. If all of them are in use, the next request waits.
 
-When requests queue for a connection, it's called **pool exhaustion**, and it's often misread as a problem with the database. Requests time out all over the application, but the database is nearly idle and none of its queries is slow. The cause is usually code that holds a connection without using it.
+When requests queue for a connection, it's called **pool exhaustion**, and it's often misread as a problem with the database. Requests time out all over the application, but the database is nearly idle and none of its queries is slow. The cause is often code that holds a connection without using it.
 
 ## Estimate how many are in use
 

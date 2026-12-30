@@ -1,8 +1,8 @@
-import { isAnswered, type SelfMarks } from '../interview-practice/selfMarks.ts';
+import { isAnswered, type SelfMarks } from '../explain-it/selfMarks.ts';
 import type { JobId, PlanChoice, StackId } from './choice.ts';
-import type { Finished } from './finished.ts';
+import type { Finished } from '../study-pages/finished.ts';
 import { minutesPerQuestion, planDays, type StudyDay } from './planDays.ts';
-import { findPage, type PlanPage } from './planItems.ts';
+import { findPlanPage, type PlanPage } from './planPages.ts';
 import { prioritiesFor } from './priorities.ts';
 
 export interface Plan {
@@ -22,7 +22,7 @@ export function planFor({ job, stack, days, minutesPerDay }: PlanChoice): Plan {
 
 export function pagesFor(job: JobId, stack: StackId): PlanPage[] {
   return prioritiesFor(job, stack).map((id) => {
-    const page = findPage(id);
+    const page = findPlanPage(id);
     if (!page) throw new Error(`The interview plan lists ${id}, which doesn't exist`);
     return page;
   });

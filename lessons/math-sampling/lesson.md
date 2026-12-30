@@ -41,7 +41,7 @@ Test 4: 88 and 101 clicks
 Tests with a gap of 15 or more: 26%
 ```
 
-It's the same button every time, and about a quarter of the tests end with a gap at least as large as yours. That share is called the **p-value**: how often luck alone would produce a difference at least as large as the one you saw. Most teams call a result significant when it's below 5%. A p-value doesn't tell you how likely it is that the new button is better, although people often read it that way.
+It's the same button every time, and about a quarter of the tests end with a gap at least as large as yours. That share is called the **p-value**: how often luck alone would produce a difference at least as large as the one you saw. By convention, a result counts as significant when it's below 5%. A p-value doesn't tell you how likely it is that the new button is better, although people often read it that way.
 
 ## The margin of error
 

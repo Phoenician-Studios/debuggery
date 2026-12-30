@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
-import { findProblem, problems } from './catalog.ts';
-import { loadSolved } from './notebook.ts';
+import { findProblem, problems } from '../catalog/problems.ts';
+import { loadSolved } from '../problem-notebook/notebook.ts';
 import { ProblemPage } from './ProblemPage.tsx';
 import '../practice/practice.css';
 

@@ -31,7 +31,7 @@ You can multiply because the choices don't affect each other. Every new setting 
 
 ## Codes and passwords
 
-A code is the same choice made several times. With 36 letters and digits and 6 positions, there are 36 × 36 × 36 × 36 × 36 × 36 codes, or `36 ** 6`:
+A code is the same choice made several times. With 36 letters and digits and 6 characters, there are 36 × 36 × 36 × 36 × 36 × 36 codes, or `36 ** 6`:
 
 ```ts
 const show = (codes: number) => codes.toLocaleString('en-US');

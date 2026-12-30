@@ -1,5 +1,5 @@
-import type { Simulation } from '../engine/simulation.ts';
-import { Station } from '../engine/station.ts';
+import type { Simulation } from '../../simulation/simulation.ts';
+import { Station } from '../../simulation/station.ts';
 import { databaseQueries, type Design } from './design.ts';
 import type { Customer } from './evening.ts';
 import type { Note } from './log.ts';

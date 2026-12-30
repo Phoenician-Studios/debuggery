@@ -14,7 +14,7 @@ The theater in Lisbon has 50 seats
 
 `const` declares a variable that can't be reassigned, and `let` declares one that can. You rarely have to write the type, because TypeScript works it out from the value, which is called **type inference**. `seats` is a `number`, so assigning text is an error. Function parameters usually have no value to infer from, so write their types yourself.
 
-Both are **block scoped**, so the variable doesn't exist outside the surrounding braces. The lines of the block above the declaration are the variable's **temporal dead zone**, and reading the variable there throws a `ReferenceError`.
+Both are **block scoped**, so the variable doesn't exist outside the surrounding braces. From the start of the block until the declaration runs, the variable is in its **temporal dead zone**, and reading it there throws a `ReferenceError`.
 
 Older code also uses `var`, which ignores blocks and is visible in the whole function. Avoid it in new code.
 
@@ -91,9 +91,9 @@ console.log(Number.MAX_SAFE_INTEGER);
 9007199254740991
 ```
 
-The type `number` is used for whole numbers and fractions alike, so 7 / 2 is 3.5. `Math.trunc` discards the fraction.
+The type `number` is used for integers and fractions alike, so 7 / 2 is 3.5. `Math.trunc` discards the fraction.
 
-Whole numbers are exact up to `Number.MAX_SAFE_INTEGER`, which is about 9 quadrillion. Past that they may be rounded without an error, so use `bigint` for larger ones. JavaScript has no decimal type, so store money in whole cents.
+Integers are exact up to `Number.MAX_SAFE_INTEGER`, which is about 9 quadrillion. Past that they may be rounded without an error, so use `bigint` for larger ones. JavaScript has no decimal type, so store money in whole cents.
 
 ## missing
 
@@ -113,7 +113,7 @@ No phone number
 
 JavaScript has two values for this. `undefined` means that a value was never set, and `null` is one that developers use to say on purpose that there's nothing. TypeScript reports an error if you use a value that may be either of them without a check.
 
-`??` gives you a default for both. In older code you'll see `||` instead, which also replaces 0 and an empty string. That's why the last line turns Ana's 0 unread messages into "unknown".
+`??` is the nullish coalescing operator, which gives you a default for both. In older code you'll see `||` instead, which also replaces 0 and an empty string. That's why the last line turns Ana's 0 unread messages into "unknown".
 
 ## explaining
 

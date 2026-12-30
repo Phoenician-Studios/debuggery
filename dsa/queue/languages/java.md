@@ -24,7 +24,7 @@ Took: null
 
 `LinkedList` is a `Queue` too, but it's usually slower than `ArrayDeque`. It also accepts `null` as an item, and then a `null` from `poll` no longer tells you that the queue is empty.
 
-To pass work between threads, use a `BlockingQueue`. An `ArrayBlockingQueue` has a fixed size: `put` waits when it's full, and `take` waits when it's empty. This one has room for a single order, so the kitchen's thread waits with the salad until the soup has been taken:
+To pass work between threads, use a `BlockingQueue`. An `ArrayBlockingQueue` has a fixed capacity: `put` waits when it's full, and `take` waits when it's empty. This one has room for a single order, so the kitchen's thread waits with the salad until the soup has been taken:
 
 ```java
 void main() throws InterruptedException {

@@ -3,6 +3,7 @@ import { authorizationCode } from './authorizationCode.ts';
 import { damagedCello } from './damagedCello.ts';
 import { deadlock } from './deadlock.ts';
 import { eventLoop } from './eventLoop.ts';
+import { freeHours } from './freeHours.ts';
 import { lostUpdate } from './lostUpdate.ts';
 
 /** The drawings that a lesson's text can ask for by name, in a `walkthrough` block. */
@@ -11,6 +12,7 @@ export const lessonDrawings: Readonly<Record<string, Walkthrough>> = {
   deadlock,
   'damaged-cello': damagedCello,
   'event-loop': eventLoop,
+  'free-hours': freeHours,
   'authorization-code': authorizationCode,
 };
 

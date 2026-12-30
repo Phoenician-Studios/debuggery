@@ -32,6 +32,6 @@ Comparisons in a list: 5050
 Comparisons in a set: 100
 ```
 
-Slices are another loop that people overlook, because they copy. If a recursive function calls itself with `items[1:]`, it copies the rest of the list every time, and even a simple sum becomes O(n²). Pass the position along instead, or use a loop.
+Slices are another loop that people overlook, because they copy. If a recursive function calls itself with `items[1:]`, it copies the rest of the list every time, and even a simple sum becomes O(n²). Pass the index along instead, or use a loop.
 
 These contain a loop as well: `insert(0, item)`, `pop(0)`, `index`, `count`, `max`, `sum` and `list + list`.

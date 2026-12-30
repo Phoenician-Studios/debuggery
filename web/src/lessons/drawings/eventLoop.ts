@@ -56,7 +56,7 @@ export const eventLoop: Walkthrough = {
       scene: sceneAt({ running: 'script' }),
     },
     {
-      says: 'It sets a timer for 0 milliseconds. The callback goes into the ordinary queue, where timers wait.',
+      says: 'It sets a timer for 0 milliseconds. The callback goes into the task queue, where timers wait.',
       scene: sceneAt({ running: 'script', timers: ['timer'], added: 'timer' }),
     },
     {

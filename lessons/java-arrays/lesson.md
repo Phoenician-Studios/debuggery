@@ -20,13 +20,13 @@ void main() {
 18 17 4
 ```
 
-`get(i)` reads the item at a position. If the position doesn't exist, it throws an `IndexOutOfBoundsException`, so a mistake shows up at once.
+`get(i)` reads the item at an index. If the index doesn't exist, it throws an `IndexOutOfBoundsException`, so a mistake shows up at once.
 
-`add(1, x)` inserts an item at a position, and moves every item after it up by one. `contains(x)` tells you whether the list has an item.
+`add(1, x)` inserts an item at an index, and moves every item from there on up by one. `contains(x)` tells you whether the list has an item.
 
 Declare the variable as `List`, which is the interface, and create an `ArrayList`. The rest of your code then doesn't depend on the kind of list, and you can change your mind in one place.
 
-With a list of numbers, be careful with `remove`. It takes either a position or an item, and for an `int`, Java picks the position. To remove the value 7, write `degrees.remove(Integer.valueOf(7))`.
+With a list of numbers, be careful with `remove`. It takes either an index or an item, and for an `int`, Java picks the index. To remove the value 7, write `degrees.remove(Integer.valueOf(7))`.
 
 ## selecting
 
@@ -47,7 +47,7 @@ void main() {
 [64.4, 69.8, 66.2, 77.0]
 ```
 
-A **stream** sends the items through one or more steps, and each step gets a function. `filter` keeps the items for which the function returns true, `map` changes every item, and `toList` collects the results in a new list. The lesson on [streams](/lessons/java-streams) covers the other steps.
+A **stream** sends the items through one or more steps, and each step gets a function. `filter` keeps the items for which the function returns true, `map` calculates a new value from every item, and `toList` collects the results in a new list. The lesson on [streams](/lessons/java-streams) covers the other steps.
 
 A loop that adds to a new `ArrayList` does the same, and it's just as good when a step gets complicated.
 
@@ -110,7 +110,7 @@ void main() {
 [ash, birch, oak]
 ```
 
-`add`, `set`, `remove` and `sort` change the list. A stream never changes the list that it reads from, and collects its results in a new one. `sort(null)` uses the order that the items have by themselves, which is alphabetical here.
+`add`, `set`, `remove` and `sort` change the list. A stream never changes the list that it reads from, and collects its results in a new one. `sort(null)` uses the natural ordering of the items, which is alphabetical here.
 
 Some lists can't change at all. `List.of` and a stream's `toList` return an **unmodifiable** list, and calling `add` on it throws an `UnsupportedOperationException`. To get a list that you can change, pass it to `new ArrayList<>(...)`.
 
@@ -159,7 +159,7 @@ Index 7 out of bounds for length 7
 
 An array has as many places as you give it, and they start with a default value: 0 for numbers, `false` for `boolean`, and `null` for objects. An array of strings therefore starts out full of `null`. If you know the values, write them down, as in `int[] degrees = {18, 21, 19};`.
 
-The `try` is only there so that the example can print the message. In real code, this exception means that a calculation is wrong, so correct the position instead of catching the exception.
+The `try` is only there so that the example can print the message. In real code, this exception means that a calculation is wrong, so correct the index instead of catching the exception.
 
 If you print an array directly, you get something like `[I@5b480cf9`, which is its type and a hash code. `Arrays.toString` gives you the contents.
 

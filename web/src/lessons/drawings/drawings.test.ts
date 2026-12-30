@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { lessons } from '../../catalog/lessons.ts';
 import { expectGoodWalkthrough } from '../../test/walkthroughs.ts';
-import { lessons } from '../catalog.ts';
 import { loadLessonParts } from '../loadLessonParts.ts';
 import { findDrawing, lessonDrawings } from './drawings.ts';
 

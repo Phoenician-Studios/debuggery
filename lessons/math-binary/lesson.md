@@ -1,6 +1,6 @@
-> **Binary** is a way to write numbers with only two digits, 0 and 1. Each digit is called a bit, and each place is worth twice as much as the one to its right.
+> **Binary** is a number system that uses only two digits, 0 and 1. Each digit is called a bit, and each place is worth twice as much as the one to its right.
 
-Computers store every number this way, and usually with a fixed number of bits. You can ignore that until a number gets too large for its bits. A table's `id` column stops accepting rows at 2,147,483,647, a port number can't go above 65,535, and a color channel stops at 255. These limits look random, and in binary each of them is a row of ones.
+Computers store every number this way, and usually with a fixed number of bits. You can ignore that until a number gets too large for its bits. An `id` column of type `int` stops accepting rows at 2,147,483,647, a port number can't go above 65,535, and a color channel stops at 255. These limits look random, and in binary each of them is a row of ones.
 
 ## Reading binary
 
@@ -52,11 +52,11 @@ Largest value: 2147483647
 One more: -2147483648
 ```
 
-A counter that turns negative after two billion is usually this bug. Use a type with 64 bits for anything that grows for years, such as ids. Changing the column later means rewriting a large table while people are using it.
+A counter that turns negative after two billion is a sign of this bug. Use a type with 64 bits for anything that grows for years, such as ids. Changing the column later means rewriting a large table while people are using it.
 
 ## Many answers in one number
 
-Since a bit is 0 or 1, one number can hold a row of answers to yes-or-no questions. Unix file permissions work like this: read is 4, write is 2 and run is 1, so 6 means read and write. `|` combines two numbers and keeps every bit that's on in either. `&` keeps only the bits that are on in both, so you can check for one of them:
+Since a bit is 0 or 1, one number can hold a row of answers to yes-or-no questions. Unix file permissions work like this: read is 4, write is 2 and execute, the permission to run the file, is 1, so 6 means read and write. `|` combines two numbers and keeps every bit that's on in either. `&` keeps only the bits that are on in both, so you can check for one of them:
 
 ```ts
 const READ = 0b100;

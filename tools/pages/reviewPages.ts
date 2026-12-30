@@ -1,6 +1,6 @@
+import type { ReviewRecording } from '../../web/src/catalog/reviewRecording.ts';
 import type { FileDiff } from '../../web/src/code/fileDiff.ts';
 import { conceptName } from '../../web/src/concepts/concepts.ts';
-import type { ReviewRecording } from '../../web/src/reviews/recording.ts';
 import type { Answers } from './answers.ts';
 import { neededWords } from './neededWords.ts';
 import type { LoadModule, SitePage } from './sitePage.ts';
@@ -8,7 +8,7 @@ import type { LoadModule, SitePage } from './sitePage.ts';
 /** A page for every code review, with the pull request as its author opened it. */
 export async function reviewPages(load: LoadModule): Promise<SitePage[]> {
   const { reviews, pageKindOf } =
-    await load<typeof import('../../web/src/reviews/catalog.ts')>('/src/reviews/catalog.ts');
+    await load<typeof import('../../web/src/catalog/reviews.ts')>('/src/catalog/reviews.ts');
   const { loadReview } = await load<typeof import('../../web/src/reviews/loadReview.ts')>(
     '/src/reviews/loadReview.ts',
   );

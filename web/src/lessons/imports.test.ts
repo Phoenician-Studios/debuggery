@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colorCode } from '../editor/colorCode.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { splitImports } from './imports.ts';
 
 const java = (code: string) => colorCode(code, 'java');

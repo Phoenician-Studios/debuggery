@@ -1,4 +1,4 @@
-import type { SaveStatus } from '../progress-sync/useAccount.ts';
+import type { SaveStatus } from './useAccount.ts';
 
 export const saveStatusText: Record<SaveStatus, string> = {
   saving: 'Saving your progress…',

@@ -2,9 +2,10 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
 import { levelHref } from '../addresses/hrefs.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -14,7 +15,7 @@ import { loadIncident } from './loadIncident.ts';
 
 // The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
 beforeAll(async () => {
-  await import('../lessons/LessonLinks.tsx');
+  await import('../lesson-links/LessonLinks.tsx');
 }, 30_000);
 
 afterEach(() => {
@@ -35,7 +36,9 @@ describe('an incident', () => {
   it('keeps pinned evidence in one list', async () => {
     const { user } = await openIncident();
     await user.type(screen.getByLabelText('Show lines with'), 'F-2046');
-    await user.click(screen.getByRole('button', { name: /^Pin no answer from payment provider/ }));
+    await user.click(
+      screen.getByRole('button', { name: /^Pin no response from payment provider/ }),
+    );
     const pins = screen.getByRole('region', { name: 'Pinned' });
     expect(within(pins).getByText(/order=F-2046 attempt=1/)).toBeInTheDocument();
 
@@ -116,7 +119,7 @@ describe('an incident', () => {
       name: 'We ran 5 more tests on that fix. 1 failed.',
     });
     expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent(
-      "Fail when the answer gets lost, the customer isn't charged again",
+      "Fail when the response gets lost, the customer isn't charged again",
     );
 
     await user.click(screen.getByRole('button', { name: /Make the key once/ }));

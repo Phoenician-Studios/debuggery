@@ -61,10 +61,10 @@
       "correct": false
     }
   ],
-  "explanation": "Java works out the arguments of a method before it calls the method. So createAccount(email) runs first, saves an account and sends the email, and only then does orElse get to choose. It picks the existing account and throws the new one away. That's why she still sees her orders: the recorded account is number 1, while 2 accounts are stored.\n\norElseGet takes a function in place of a value. It calls the function only when there is nothing in the Optional.\n\nA store that refuses a second account stops the list from growing, and the email still goes out. Moving the email stops the emails, and the list still grows. Checking isPresent() on the line after createAccount(email) is too late in the same way.",
+  "explanation": "Java evaluates the arguments of a method before it calls the method. So createAccount(email) runs first, saves an account and sends the email, and only then does orElse get to choose. It picks the existing account and throws the new one away. That's why she still sees her orders: the recorded account is number 1, while 2 accounts are stored.\n\norElseGet takes a Supplier, a function that produces the value, in place of the value itself. It calls the Supplier only when the Optional is empty.\n\nA store that refuses a second account stops the list from growing, and the email still goes out. Moving the email stops the emails, and the list still grows. Checking isPresent() on the line after createAccount(email) is too late in the same way.",
   "pattern": {
     "name": "Eager evaluation of an argument",
-    "definition": "An argument is worked out before the method is called, whether or not the method uses it. If that has side effects, such as saving or sending something, they happen every time."
+    "definition": "An argument is evaluated before the method is called, whether or not the method uses it. If that has side effects, such as saving or sending something, they happen every time."
   },
   "bestPractice": "Use orElse for a value you already have, such as a constant. Use orElseGet when the value has to be created, loaded or saved.\n\nThe same goes for other methods that offer a default, such as Map.getOrDefault and its lazy partner computeIfAbsent (which also stores what it makes), and for logging: logger.debug(describe(order)) builds the text even when debug logging is off."
 }

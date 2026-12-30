@@ -37,7 +37,7 @@ Distances from a: {a=0, b=3, c=1}
 
 `b` was added twice, first with the direct road of length 4, and then with the way through `c`. The shorter one came out first, so the other is skipped.
 
-Be careful if you use `Integer.MAX_VALUE` as infinity. If you add anything to it, the result is negative, which looks like a very short path:
+Be careful if you use `Integer.MAX_VALUE` as infinity. If you add the length of a road to it, the sum overflows and comes out negative, which looks like a very short path:
 
 ```java
 void main() {

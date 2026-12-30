@@ -26,7 +26,7 @@ export class SimulatedClock implements Clock {
     this.alarms.push({ at: new Date(moment).getTime(), ring: work });
   }
 
-  /** Runs until nothing is due any more. Work that waits forever is left waiting. */
+  /** Runs until nothing is due anymore. Work that waits forever is left waiting. */
   async finish(): Promise<void> {
     await settle();
     while (this.alarms.length > 0) {

@@ -21,6 +21,14 @@ updates:
       maven:
         patterns: ['*']
 
+  - package-ecosystem: pip
+    directory: /tools/lessons/support/database
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ['*']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

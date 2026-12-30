@@ -4,15 +4,15 @@ import { missPhrase } from '../miss/miss.ts';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { problems } from './catalog.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { problems } from '../catalog/problems.ts';
 import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
 import { complexityTitle, followUpTitle } from './lastQuestion.ts';
-import { saveDraft, saveSolved } from './notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
 import { countedPlays } from '../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -237,7 +237,7 @@ describe('Problems', () => {
     await expectNoAxeViolations(container);
 
     await runTests();
-    expect(await screen.findByText("Your code didn't run.")).toBeInTheDocument();
+    expect(await screen.findByText('Your code didn’t run.')).toBeInTheDocument();
     expect(startTypeChecker).toHaveBeenCalledOnce();
     unmount();
     expect(stop).toHaveBeenCalled();

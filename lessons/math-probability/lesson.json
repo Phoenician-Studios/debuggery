@@ -6,6 +6,7 @@
   "buildsOn": ["math-percentiles"],
   "title": "Probability",
   "summary": "Why a one-in-a-million bug happens every day, and why most alarms can be false.",
+  "terms": ["independent events", "base rate fallacy", "false positive", "false alarm"],
   "minutes": 7,
   "concepts": ["probability"]
 }

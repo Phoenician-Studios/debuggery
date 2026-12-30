@@ -18,7 +18,7 @@ interface StoppedEarlyProps {
 }
 
 const suspectsInTypeScript =
-  "a loop that never ends, a promise that never settles or a timer that's never cleared";
+  'a loop that never ends, a promise that never settles or a timer that’s never cleared';
 
 /** Why a run stopped before the end, or nothing if it didn't. */
 export function StoppedEarly({ outcome, suspects = suspectsInTypeScript }: StoppedEarlyProps) {
@@ -37,7 +37,7 @@ function explain(outcome: Exclude<Outcome, { kind: 'finished' }>, suspects: stri
 /** One sentence on how the tests went, for the status line. */
 export function summarize({ tests, outcome }: RunResult): string {
   const failed = tests.filter((test) => !test.passed).length;
-  if (outcome.kind === 'crashed') return "Your code didn't run.";
+  if (outcome.kind === 'crashed') return 'Your code didn’t run.';
   if (outcome.kind === 'timed-out') return 'Your code took too long.';
   if (failed === 0) return `All ${tests.length} tests pass.`;
   return `${failed} of ${tests.length} tests ${failed === 1 ? 'fails' : 'fail'}.`;

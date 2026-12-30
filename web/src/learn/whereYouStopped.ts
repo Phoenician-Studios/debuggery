@@ -1,6 +1,6 @@
-import { findLesson, lessonsIn } from '../lessons/catalog.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import { readingProgress } from '../lessons/readLessons.ts';
+import { findLesson, lessonsIn } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import { readingProgress } from '../lesson-links/readLessons.ts';
 
 /**
  * The next unread lesson after the one marked as read last. At the end of a track it goes back to

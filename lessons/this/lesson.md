@@ -1,6 +1,6 @@
 > **`this`** is a value that JavaScript sets each time an ordinary function is called, usually to the object that it was called on. It depends on how the function is called, not on where it's written.
 
-If you know Java or C#, that's a surprise, because `this` always belongs to the class there. In JavaScript, the same method can have a different `this` in each call, and it can lose it altogether when you pass the method to other code. Many of the errors that say "Cannot read properties of undefined" come from exactly that.
+If you know Java or C#, that's a surprise, because `this` is always the current object there. In JavaScript, the same method can have a different `this` in each call, and it can lose it altogether when you pass the method to other code. Many of the errors that say "Cannot read properties of undefined" come from exactly that.
 
 To find out what `this` is, look at the call, at whatever is to the left of the dot. In this example, one function describes two lamps:
 
@@ -96,7 +96,7 @@ For any call of an ordinary function, one of these applies:
 1. `new Thing()`: `this` is the new object.
 2. `f.call(x)` or `f.bind(x)`: `this` is `x`.
 3. `x.f()`: `this` is `x`.
-4. `f()`: `this` is `undefined`, or the whole window in old scripts that aren't modules.
+4. `f()`: `this` is `undefined` in strict mode, which modules and classes always use. In an older script without it, `this` is the global object, which is the window in a browser.
 
 When you pass a function to other code, that code makes the call. `map` and most libraries use the fourth kind, while `setTimeout` and `addEventListener` choose a `this` of their own.
 

@@ -48,7 +48,7 @@ A caller seldom expects their list to change. Return a new one instead, or say i
 
 ## Functions as values
 
-Sometimes the part that varies isn't a number or a text but a piece of behavior: how to sort, which items to keep, or what to do when somebody presses a button. You can pass a function for that. It's called a **callback**, and a function that takes or returns another one is a **higher-order function**.
+Sometimes the part that varies isn't a number or a string but a piece of behavior: how to sort, which items to keep, or what to do when somebody presses a button. You can pass a function for that. It's called a **callback**, and a function that takes or returns another one is a **higher-order function**.
 
 ```in-language
 values
@@ -64,7 +64,7 @@ outside
 
 The same call gave two results, because the function reads the variable each time it runs. That makes a function harder to test and to understand, since the call alone doesn't tell you what it depends on.
 
-A function that only uses its parameters, and changes nothing outside itself, is called a **pure function**. The same arguments always give the same result, so prefer this kind when you have the choice.
+A change that a function makes outside itself, such as adding to the caller's list, is called a **side effect**. A function that only uses its parameters and has no side effects is called a **pure function**. The same arguments always give the same result, so prefer this kind when you have the choice.
 
 ```in-language
 scope

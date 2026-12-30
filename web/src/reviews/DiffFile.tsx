@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { CodeText } from '../bug-hunt/CodeText.tsx';
-import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
+import { CodeText } from '../code/CodeText.tsx';
+import type { LineSelection } from '../line-hunt/useLineSelection.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import '../code/diff.css';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { foldUnchanged, readRows, type DiffRow } from './diffRows.ts';
 import { lineElementId } from './places.ts';
-import type { ReviewFile } from './recording.ts';
+import type { ReviewFile } from '../catalog/reviewRecording.ts';
 
 interface DiffFileProps {
   file: ReviewFile;

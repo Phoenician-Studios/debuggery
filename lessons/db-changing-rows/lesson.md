@@ -26,7 +26,7 @@ returning id, name, status, weight;
  3  | Pepper  | waiting | null
 ```
 
-The statement names the columns that it fills, and the database takes care of the others. `id` is the table's **primary key**, which means that no two rows can have the same one. It's also an **identity column**, so each new row gets the next number. `status` has a default value, and `weight` has none, so it's `null`. The lesson on [tables](/lessons/db-tables) shows how to choose all of these.
+The statement names the columns that it fills, and the database takes care of the others. `id` is the table's **primary key**, which means that every row has one and no two rows have the same. It's also an **identity column**, so each new row gets the next number. `status` has a default value, and `weight` has none, so it's `null`. The lesson on [tables](/lessons/db-tables) shows how to choose all of these.
 
 Always write that list of columns. Without it, the values go into the columns in the order in which the table was declared, and nobody who reads the statement can tell which value is which. If the test database has the same columns in a different order, the values can end up in the wrong ones.
 
@@ -63,7 +63,7 @@ UPDATE 3
 
 All three succeeded. The number after `UPDATE` says how many rows matched, and it's the only sign that two of them went wrong.
 
-**When nothing matches, that isn't an error.** A program that doesn't look at the count tells its user that everything went well, although nothing was saved. Database libraries give you the number, for example as `rowCount` in Node's `pg` and as the return value of `executeUpdate` in Java's JDBC. If you expected one row and changed none, report it, for example with a `404 Not Found`.
+**When nothing matches, that isn't an error.** A program that doesn't look at the count tells its user that everything went well, although nothing was saved. Database libraries give you the number, for example as `rowCount` in `pg` for Node.js and as the return value of `executeUpdate` in Java's JDBC. If you expected one row and changed none, report it, for example with a `404 Not Found`.
 
 **When too much matches, that isn't an error either.** Without `where`, a statement applies to the whole table, and `delete from animal` would have emptied it. By the time you see `UPDATE 3`, the old values are gone.
 

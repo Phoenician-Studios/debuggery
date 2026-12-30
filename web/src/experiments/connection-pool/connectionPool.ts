@@ -1,5 +1,5 @@
-import { Simulation } from '../../blueprints/engine/simulation.ts';
-import { Station } from '../../blueprints/engine/station.ts';
+import { Simulation } from '../../simulation/simulation.ts';
+import { Station } from '../../simulation/station.ts';
 
 export interface PoolSettings {
   requestsPerSecond: number;

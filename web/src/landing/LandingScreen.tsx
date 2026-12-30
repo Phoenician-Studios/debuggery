@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { nameOf, type Player } from '../account/session.ts';
-import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { firstLevelId, levels } from '../catalog/levels.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { levelHref, progressHref } from '../addresses/hrefs.ts';
-import { loadPageFile } from '../loadPageFile.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { hasPlayed } from './hasPlayed.ts';
 import { TryABug } from './TryABug.tsx';
