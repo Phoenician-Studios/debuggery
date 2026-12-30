@@ -206,3 +206,18 @@ Starting Spring takes seconds, so Spring keeps a started application in its **co
 If your tests have become slow, count how often the startup message appears in the output. A shared base class with one setup can often reduce that to a few.
 
 A good mix has many plain tests for the rules, some slices for controllers and queries, and a few tests with everything running.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between `@WebMvcTest` and `@SpringBootTest`, and when do you use each?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `@SpringBootTest` starts the whole application. It can prove the most, and takes the longest.
+- `@WebMvcTest` is a test slice. It starts one controller and what handles its requests, without services or a database. Use it for URLs, JSON, validation and status codes.
+- The test replaces the services that the controller needs, with `@MockitoBean` or `@TestBean`.
+- Rules in a service often need neither. Create the class with `new` and pass in what it needs.
+- So write many plain tests, some slices, and a few tests with everything running.
+
+</details>

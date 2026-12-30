@@ -118,3 +118,18 @@ You can't loop over a `WeakMap` or ask for its size, because what's in it depend
 4. Select one of them. The list of **retainers** shows what refers to it, step by step, up to something that never goes away. One of those references shouldn't be there, and that's the leak.
 
 For a server, start Node.js with `--inspect` and do the same from Chrome. In a graph of the memory, it's normal that the line rises and falls, because the garbage collector runs only now and then. If the low points keep getting higher, there's a leak.
+
+## Explain it
+
+Answer out loud before you open the points: **what causes memory leaks in JavaScript, and how do you find one?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The garbage collector only removes objects that your code can no longer reach. A leak is an object that you're finished with, while something still refers to it.
+- A collection that only grows is a common cause, such as a cache without a limit.
+- So is a listener or an interval that nobody removed. It keeps its callback, and everything that the callback uses.
+- To find a leak, take a heap snapshot, do what you suspect ten times, and take another one. Then compare the two.
+- The retainers of an object show what still refers to it.
+
+</details>
