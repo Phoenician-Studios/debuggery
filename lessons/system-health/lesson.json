@@ -7,7 +7,7 @@
   "buildsOn": ["system-circuit-breakers", "system-load-balancing"],
   "title": "Monitoring and SLOs",
   "summary": "What to measure, how good is good enough, and when to wake someone up.",
-  "terms": ["SLO", "error budget", "alerts", "observability"],
+  "terms": ["SLO", "SLA", "SLI", "error budget", "alerts", "observability"],
   "minutes": 9,
   "concepts": ["monitoring"]
 }
