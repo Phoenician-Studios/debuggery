@@ -1,6 +1,9 @@
+import type { ReviewPoint } from '../catalog/reviewRecording.ts';
 import { severityAbout, kindNames } from './commentKinds.ts';
 import type { AssessedDecoy, AssessedPoint } from './assessment.ts';
+import { CommentSteps } from './CommentSteps.tsx';
 import type { PlayerComment } from './draft.ts';
+import { commentElementId } from './places.ts';
 
 interface YourCommentProps {
   comment: PlayerComment;
@@ -29,11 +32,24 @@ export function YourComment({ comment, answer, isRight = false, onRemove }: Your
   );
 }
 
+interface ReviewerCommentProps {
+  assessed: AssessedPoint;
+  /** The problem after this one in the results. */
+  next: ReviewPoint | undefined;
+  author: string;
+}
+
 /** What a senior reviewer would have written, why it matters and how we know it's real. */
-export function ReviewerComment({ assessed }: { assessed: AssessedPoint }) {
+export function ReviewerComment({ assessed, next, author }: ReviewerCommentProps) {
   const { point, outcome } = assessed;
   return (
-    <div className="review-comment" data-from="reviewer" data-outcome={outcome}>
+    <div
+      id={commentElementId(point.id)}
+      className="review-comment"
+      data-from="reviewer"
+      data-outcome={outcome}
+      tabIndex={-1}
+    >
       <p className="review-comment__from">
         <strong>A senior reviewer</strong> · {kindNames[point.kind].name} ·{' '}
         <strong>{point.severity}</strong>, {severityAbout[point.severity]}
@@ -55,6 +71,7 @@ export function ReviewerComment({ assessed }: { assessed: AssessedPoint }) {
           How we know: we deleted the rule, and all the tests in this pull request still passed.
         </p>
       )}
+      <CommentSteps next={next} author={author} />
     </div>
   );
 }

@@ -4,7 +4,8 @@ import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Assessment } from './assessment.ts';
 import { kindNames } from './commentKinds.ts';
 import type { Decision } from './draft.ts';
-import { lineElementId, placeName } from './places.ts';
+import { goTo } from './goTo.ts';
+import { commentElementId, placeName, resultsElementId } from './places.ts';
 import { describeDecision, describeFound } from './results.ts';
 
 interface ReviewResultsProps {
@@ -28,14 +29,12 @@ const outcomeNames = {
 export function ReviewResults({ review, assessment, decision, score, isNew }: ReviewResultsProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (!isNew) return;
-    headingRef.current?.focus({ preventScroll: true });
-    headingRef.current?.scrollIntoView({ block: 'start' });
+    if (isNew) goTo(headingRef.current);
   }, [isNew]);
 
   return (
     <section className="part-card review-results" data-part="answer" aria-label="How it went">
-      <PartHeading kind="answer" ref={headingRef} tabIndex={-1}>
+      <PartHeading kind="answer" id={resultsElementId} ref={headingRef} tabIndex={-1}>
         {describeFound(assessment)}
       </PartHeading>
       <p>{describeDecision(assessment, decision)}</p>
@@ -50,12 +49,7 @@ export function ReviewResults({ review, assessment, decision, score, isNew }: Re
             <span className="review-results__outcome">{outcomeNames[outcome]}</span>
             <button
               type="button"
-              onClick={() => {
-                const [place] = point.lines;
-                const line = place && document.getElementById(lineElementId(place));
-                line?.scrollIntoView({ block: 'center' });
-                line?.focus({ preventScroll: true });
-              }}
+              onClick={() => goTo(document.getElementById(commentElementId(point.id)))}
             >
               {point.title}
             </button>

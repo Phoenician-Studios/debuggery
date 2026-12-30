@@ -31,6 +31,7 @@ import {
   type Draft,
 } from './draft.ts';
 import { FinishReview } from './FinishReview.tsx';
+import { changesElementId } from './places.ts';
 import type { ReviewRecording } from '../catalog/reviewRecording.ts';
 import { answerTo, isRightComment } from './results.ts';
 import { ReviewResults } from './ReviewResults.tsx';
@@ -120,9 +121,17 @@ export function ReviewScreen({
           />
         ))}
         {decision &&
-          assessment.points
-            .filter(({ point }) => isFirst(point))
-            .map((assessed) => <ReviewerComment key={assessed.point.id} assessed={assessed} />)}
+          assessment.points.map(
+            (assessed, index) =>
+              isFirst(assessed.point) && (
+                <ReviewerComment
+                  key={assessed.point.id}
+                  assessed={assessed}
+                  next={review.points[index + 1]}
+                  author={review.author}
+                />
+              ),
+          )}
         {decision &&
           assessment.decoys
             .filter(({ decoy }) => isFirst(decoy))
@@ -222,7 +231,7 @@ export function ReviewScreen({
       {decision ? (
         <>
           <details>
-            <summary>What {review.author} changed after the review</summary>
+            <summary id={changesElementId}>What {review.author} changed after the review</summary>
             {review.improvements.map((diff) => (
               <DiffView key={diff.path} diff={diff} />
             ))}
