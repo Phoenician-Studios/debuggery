@@ -5,7 +5,7 @@
   "concepts": ["async"],
   "pattern": {
     "name": "Worker pool",
-    "definition": "A fixed number of workers that each take the next task when they finish one, so no more than that many run at once. These workers are async functions, not threads."
+    "definition": "A fixed number of workers that each take the next task when they finish one, so no more than that many run at once. In JavaScript, the workers are async functions, not threads."
   },
   "terms": ["concurrency limit", "semaphore"],
   "hints": [
@@ -16,7 +16,7 @@
   "testHints": {
     "uploads everything and returns the results": "Start with one worker that takes items until there are none left. Then start more of them.",
     "nothing to upload gives an empty list": "With no items, does your promise ever settle?",
-    "never runs more than the limit at once": "Calling `work` starts it straight away, even without `await`. How many calls have you made before the first one ends?",
+    "never runs more than the limit at once": "Calling `work` starts it right away, even without `await`. How many calls have you made before the first one ends?",
     "starts the next one as soon as any finishes": "Working in groups makes everyone wait for the slowest. What if each worker went back for more by itself?",
     "results follow the order of the items, not the order they finish in": "`push` puts results in the order they arrive. What do you know before the work starts that would give the right place?",
     "after a failure, nothing new starts": "The other workers don't know that something failed. How could they find out before they take another item?",

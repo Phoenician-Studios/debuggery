@@ -1,7 +1,8 @@
-Someone merged three address books and now half the contacts appear twice. Write `withoutDuplicates`, which keeps the first contact for each email address and drops the rest.
+Somebody merged three address books, and now half of the contacts appear twice. Implement `withoutDuplicates`, which keeps the first contact for each email address and leaves out the others.
 
-- Two addresses are the same if they differ only in capital letters or in spaces around them.
-- Keep the contacts in their original order, exactly as they were entered.
+- **Input:** `contacts`, each with a `name` and an `email`.
+- **Output:** the contacts that are left, in their original order and exactly as they were entered.
+- Two email addresses are the same if they only differ in capital letters, or in spaces before or after them.
 
 ```ts
 withoutDuplicates([
@@ -9,3 +10,5 @@ withoutDuplicates([
   { name: 'Ana M.', email: 'Ana@Example.com ' },
 ]); // [{ name: 'Ana', email: 'ana@example.com' }]
 ```
+
+**Constraints:** There are up to 1,000 contacts.

@@ -5,7 +5,7 @@
   "concepts": ["maps-and-sets", "caching"],
   "pattern": {
     "name": "LRU cache",
-    "definition": "A cache of limited size that removes the least recently used entry when it's full."
+    "definition": "A cache of limited size that evicts the least recently used entry when it's full."
   },
   "terms": ["least recently used", "eviction"],
   "hints": [
@@ -14,18 +14,19 @@
     "Reading counts as using. `get` has to move the key as well."
   ],
   "testHints": {
-    "gives back what you stored": "Start with storing and reading. Dropping things comes later.",
-    "drops the oldest when it runs out of room": "When there's one too many, which one has gone unused the longest? Your container may already keep them in order.",
-    "reading a value counts as using it": "`get` has to do more than read. It also changes who is next to go.",
+    "gives back what you stored": "Start with storing and reading. Evicting comes later.",
+    "evicts the value that has gone unused the longest": "When there's one too many, which one was used the longest ago? The collection you store them in may already keep them in order.",
+    "reading a value counts as using it": "`get` has to do more than read. It also changes which value is evicted next.",
     "replacing a value counts as using it": "Setting a key that a `Map` already has leaves it where it was. How can you move it to the end?",
-    "replacing a value doesn't push anything out": "Replacing doesn't add anything. Do you check the size before or after you know whether the key is new?",
-    "looking for something that isn't there changes nothing": "What does `get` do to your container when the key is missing? It shouldn't leave anything behind.",
-    "zero is a value like any other": "0 is falsy. How do you decide whether something was found?"
+    "replacing a value doesn't evict another one": "Replacing doesn't add anything. Do you check the size before or after you know whether the key is new?",
+    "looking for something that isn't there changes nothing": "What does `get` do to your collection when the key is missing? It shouldn't leave anything behind.",
+    "zero is a value like any other": "0 is falsy. How do you decide whether something was found?",
+    "keeps the right values through 100,000 calls": "One photo is looked at after every new one. Does it stay in the cache the whole time, and are the others exactly the ones that came last?"
   },
   "nearMisses": [
     {
       "id": "ignores-reads",
-      "why": "it drops what was added first, even if somebody just looked at it"
+      "why": "it evicts the value that was added first, even if somebody just looked at it"
     },
     {
       "id": "update-keeps-its-place",
@@ -33,7 +34,7 @@
     },
     {
       "id": "makes-room-too-early",
-      "why": "replacing a value pushes something else out, although nothing was added"
+      "why": "replacing a value evicts another one, although nothing was added"
     }
   ]
 }

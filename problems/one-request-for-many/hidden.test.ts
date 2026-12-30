@@ -17,7 +17,7 @@ function server() {
   return { fetchMany, requests };
 }
 
-test('asks for each id once, and answers everyone who wanted it', async () => {
+test('asks for each id once, and every caller gets its value', async () => {
   const { fetchMany, requests } = server();
   const load = createLoader(fetchMany);
   assert.deepEqual(await Promise.all([load('a1'), load('a1'), load('b2')]), ['Ana', 'Ana', 'Bo']);
@@ -40,7 +40,7 @@ test('only the lookup for a missing person fails', async () => {
   assert.equal(nobody.status, 'rejected');
 });
 
-test('an empty answer is still an answer', async () => {
+test('an empty value is still a value', async () => {
   const load = createLoader(server().fetchMany);
   assert.equal(await load('c3'), '');
 });

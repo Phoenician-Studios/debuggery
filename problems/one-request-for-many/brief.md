@@ -1,12 +1,15 @@
-A page shows fifty messages, and each one looks up its author by id. That's fifty requests, though the server can return many people at once. Write `createLoader`. It takes a function that fetches many ids in one request and returns a `load` function for a single id.
+A page shows fifty messages, and each of them loads its author by id. That's fifty requests, although the server can return many people at once. Implement `createLoader`, which combines calls for single ids into one request.
 
-- Calls to `load` made one after another, without waiting in between, share one request.
-- Each id appears once in a request, however many calls asked for it.
-- Once a request has gone out, the next call to `load` starts a new one. Don't keep old answers.
-- If an id is missing from the answer, only the calls for that id reject. If the whole request fails, every call that was waiting for it rejects.
+- **Input:** `fetchMany`, a function that takes a list of ids and returns a promise for a `Map` with what it found.
+- **Output:** a function `load(id)`, which returns a promise for a single value.
+- Calls that are made one after another, without waiting in between, share a request. Each id is in it once, even if several calls ask for it.
+- When a request has been sent, the next call starts a new one. Results aren't cached.
+- If an id isn't in the `Map`, only the calls for that id reject. If the whole request fails, every call that shared it rejects.
 
 ```ts
 const loadPerson = createLoader((ids) => api.people(ids));
 const [ana, bo] = await Promise.all([loadPerson('ana'), loadPerson('bo')]);
 // one request, for ['ana', 'bo']
 ```
+
+**Constraints:** A value can be anything, including an empty string.

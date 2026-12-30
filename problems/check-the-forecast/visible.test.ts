@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readForecast } from './solution.ts';
 
-test('returns a good forecast', () => {
+test('returns a valid forecast', () => {
   const forecast = { city: 'Porto', days: [{ date: '2027-05-01', high: 21, rain: 3 }] };
   assert.deepEqual(readForecast(forecast), forecast);
 });

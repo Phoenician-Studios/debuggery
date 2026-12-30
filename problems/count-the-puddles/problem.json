@@ -5,7 +5,7 @@
   "concepts": ["graphs", "recursion"],
   "pattern": {
     "name": "Flood fill",
-    "definition": "Starting from one cell and marking every connected cell that matches."
+    "definition": "Starting from one cell of a grid and finding every connected cell with the same property."
   },
   "terms": ["number of islands", "connected components"],
   "hints": [

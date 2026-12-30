@@ -5,17 +5,17 @@
   "concepts": ["arrays", "logarithms"],
   "pattern": {
     "name": "Binary search",
-    "definition": "Finding a position in a sorted list by halving the range that can still contain it. This variant, the first item that isn't smaller, is called the lower bound."
+    "definition": "Finding an index in a sorted list by halving the range that can still contain it. This variant, the first item that isn't smaller, is called the lower bound."
   },
   "terms": ["lower bound", "bisect"],
   "hints": [
     "The list is sorted. If you look at the one in the middle, what do you know about everything to its left?",
-    "Keep two positions, and hold on to one promise: the answer is somewhere between them. Each look halves the distance.",
-    "Let the upper position start at the length of the list, one past the end. If that's where you finish, no departure is left."
+    "Keep two indexes, and make sure that the answer is always between them. Each look halves the distance.",
+    "Let the upper index start at the length of the list, one past the end. If that's where you finish, no departure is left."
   ],
   "testHints": {
     "finds the first one after a moment in between": "Compare the middle departure with the minute. Which half can you forget about?",
-    "returns undefined when nothing leaves any more": "Where do your two positions end up when every departure is too early?",
+    "returns undefined when no departure is left": "Where do your two indexes end up when every departure is too early?",
     "a departure at that very minute counts": "\"At or after\" includes the minute itself. What does your comparison do when both are equal?",
     "works for an empty list and a list of one": "Does your loop end when there's nothing to look at, or only one thing?",
     "finds every departure, wherever it is in the list": "Try your code by hand on a list of two or three. Does every place get its turn?",

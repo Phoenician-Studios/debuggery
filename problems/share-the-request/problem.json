@@ -1,6 +1,6 @@
 {
   "id": "share-the-request",
-  "title": "Ask the server once, not five times",
+  "title": "Ask the server once, not three times",
   "difficulty": "medium",
   "concepts": ["async", "maps-and-sets", "closures"],
   "pattern": {
@@ -9,12 +9,12 @@
   },
   "terms": ["request coalescing", "singleflight", "in-flight requests"],
   "hints": [
-    "What can you hand to the second caller while the first is still waiting? You don't have the answer yet, but you do have something.",
+    "What can you hand to the second caller while the first is still waiting? You don't have the result yet, but you do have something.",
     "Keep the promise of each request that's under way, by its key.",
     "Take it out again when the request is over. That includes a request that failed."
   ],
   "testHints": {
-    "three callers at once share one request": "The second caller comes before there's an answer. What could you give them?",
+    "three callers at once share one request": "The second caller comes before there's a result. What could you give them?",
     "different keys get their own request": "How does your code know which request belongs to whom?",
     "a later call starts a new request": "This isn't a cache. When do you forget a request?",
     "everyone who shared a failed request gets the error": "If they all hold the same promise, what does each of them get when it fails?",
@@ -24,7 +24,7 @@
   "nearMisses": [
     {
       "id": "remembers-forever",
-      "why": "a finished request stays in the map, so nobody ever sees a new answer"
+      "why": "a finished request stays in the map, so nobody ever sees a new result"
     },
     {
       "id": "keeps-the-failure",
@@ -32,7 +32,7 @@
     },
     {
       "id": "stores-the-answer-too-late",
-      "why": "it keeps the answer and not the promise, and by then everyone has sent their own request"
+      "why": "it keeps the result and not the promise, and by then everyone has sent their own request"
     },
     {
       "id": "one-for-all-keys",

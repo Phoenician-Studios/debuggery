@@ -1,10 +1,11 @@
-A travel app has the departures of a whole network in one sorted list, in minutes since the start of the year. It holds millions of them, and the app asks thousands of times a second. Write `nextDeparture`, which returns the first departure at or after `minute`.
+A travel app has all departures of a network in one sorted list, and searches it thousands of times a second. Implement `nextDeparture`, which finds the first departure at or after a certain minute.
 
-- If nothing leaves any more, return `undefined`.
-- Several departures can be at the same minute.
-- Looking through the list from the start is too slow. A list of 1,000 should take about 10 looks, and a list of a million about 20.
+- **Input:** `departures`, in minutes since the start of the year, the earliest first, and `minute`, the time to search from.
+- **Output:** the first departure that isn't before `minute`, or `undefined` if there's none.
 
 ```ts
 nextDeparture([15, 30, 45, 60], 31); // 45
 nextDeparture([15, 30, 45, 60], 61); // undefined
 ```
+
+**Constraints:** There are up to 1,000,000 departures, and several can be at the same minute. Going through the list from the start is too slow. One of the tests counts how many departures you look at, and allows 30 for a list of 1,000.

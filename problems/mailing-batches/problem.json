@@ -19,8 +19,8 @@
     "an empty list gives no batches": "The answer is a list with nothing in it, which is different from a list with one empty batch.",
     "a size larger than the list gives one batch": "One batch, holding only the items that exist. Is anything filling up the rest?",
     "the list passed in is left as it was": "`splice` takes items out of the array. Is there a method that only copies them?",
-    "a size of zero or less is refused": "If you move forward by 0, when does the loop end? Check the size before you start.",
-    "a size that isn't a whole number is refused": "What would a batch of 1.5 people be? `Number` has a method that tells whole numbers apart."
+    "a size of zero or less throws a RangeError": "If you move forward by 0, when does the loop end? Check the size before you start.",
+    "a size that isn't an integer throws a RangeError": "What would a batch of 1.5 people be? `Number` has a method that checks for integers."
   },
   "nearMisses": [
     {
@@ -33,7 +33,7 @@
     },
     {
       "id": "accepts-half",
-      "why": "a size of 2.5 gets through and repeats people"
+      "why": "a size of 2.5 gets through and makes batches of two and three people"
     }
   ]
 }

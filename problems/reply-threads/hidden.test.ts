@@ -33,3 +33,16 @@ test('the posts you pass in stay as they were', () => {
   buildThreads(posts);
   assert.deepEqual(posts, [post('a'), post('b', 'a')]);
 });
+
+test('handles 20,000 posts in half a second', () => {
+  // Every reply answers one of the last 100 posts.
+  const posts = Array.from({ length: 20_000 }, (_, i) =>
+    post(`${i}`, i < 19_900 ? `${19_900 + (i % 100)}` : null),
+  );
+  const start = performance.now();
+  const threads = buildThreads(posts);
+  const took = Math.round(performance.now() - start);
+  assert.equal(threads.length, 100);
+  assert.ok(threads.every(({ replies }) => replies.length === 199));
+  assert.ok(took < 500, `took ${took} ms`);
+});

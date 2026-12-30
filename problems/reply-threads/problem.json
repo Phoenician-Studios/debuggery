@@ -15,7 +15,8 @@
     "replies can have replies, and every level keeps its order": "If you put the same object in both places, a reply added to it later shows up in both. Are you making copies along the way?",
     "a reply can be listed before the post it answers": "When you reach the reply, its parent may not exist yet. What if every post were ready before you connected any?",
     "a reply to a deleted post moves to the top level, with its own replies": "What happens in your code when you look for the parent and find nothing?",
-    "the posts you pass in stay as they were": "Adding `replies` to a post you were given changes it for everyone who has it."
+    "the posts you pass in stay as they were": "Adding `replies` to a post you were given changes it for everyone who has it.",
+    "handles 20,000 posts in half a second": "Does your code search the whole list again for each post? You could prepare a way to find a post by its id."
   },
   "nearMisses": [
     {
@@ -29,6 +30,14 @@
     {
       "id": "writes-on-the-posts",
       "why": "it adds `replies` to the caller's own objects"
+    },
+    {
+      "id": "searches-for-every-parent",
+      "why": "it searches the list for the parent of each reply, so a long list takes seconds"
+    },
+    {
+      "id": "searches-for-every-post",
+      "why": "it goes through the whole list to find the replies to each post, so a long list takes seconds"
     }
   ]
 }

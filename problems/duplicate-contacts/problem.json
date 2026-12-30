@@ -28,7 +28,7 @@
     },
     {
       "id": "compares-exact-text",
-      "why": "Ana@Example.com and ana@example.com are the same inbox"
+      "why": "the brief counts Ana@Example.com and ana@example.com as the same address"
     },
     {
       "id": "changes-the-contact",

@@ -1,10 +1,24 @@
-This is a binary search, in the form you need most often: not "is it in there?" but "where's the first one that's big enough?"
+This problem is a version of **Search Insert Position**, a common interview question.
 
-`low` and `high` mark where the answer can still be. If the departure in the middle is too early, so is everything before it, and the answer is further on. Otherwise the middle one might be the answer itself, so it stays in: `high = middle`, not `middle - 1`. When the two meet, there's one place left.
+The optimal solution uses **binary search**, an algorithm that finds a value in a sorted list by comparing it with the middle item and ruling out the half that can't contain it. This solution uses the variant that finds the **lower bound** of a value, which is the first item in a sorted list that isn't smaller than it. Here, that's the first departure that isn't before the given minute.
 
-Starting `high` at the length and not at the last index is what makes "nothing left" work without a special case. `departures[departures.length]` is `undefined`, which is just what the brief asks for.
+The algorithm keeps the lowest and the highest index that can still be the result. At the start, the lowest is 0, the first index in the list, and the highest is the one after the last departure, for the case that every departure is too early. As long as the two are different, it does the following:
 
-Binary search has a bad name for being off by one. It helps to write down the promise first, "the answer is between `low` and `high`, both included", and check every line against it.
+1. Look at the departure in the middle of the range.
+2. If it's too early, so is every departure before it. Set the lowest index to the one after the middle.
+3. Otherwise, the middle itself can be the result, and nothing after it can. Set the highest index to the middle.
+
+When the two are the same, only one index is left, and that's the result. If it's the one after the last departure, no departure is late enough.
+
+This is the search for the first departure from minute 31 on, with indexes counted from 0:
+
+| Lowest | Highest | Middle          | Too early?       |
+| ------ | ------- | --------------- | ---------------- |
+| 0      | 4       | 2, at minute 45 | no               |
+| 0      | 2       | 1, at minute 30 | yes              |
+| 2      | 2       |                 | the result is 45 |
+
+**Why it's faster than brute force:** The brute-force solution is a **linear search**, an algorithm that looks at the items of a list one by one from the start. That takes O(n) time, so up to a million steps for a million departures. Binary search rules out half of the range with each step, which takes O(log n) time, or about 20 steps for the same list.
 
 ### Time and space complexity
 

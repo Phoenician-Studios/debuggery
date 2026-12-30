@@ -75,3 +75,14 @@ test('marks what differs in a value, on a phone that’s 320 px wide', async ({ 
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
 });
+
+// From 375 px on, a name in code stays whole in a table, so that's where a wide table sticks out.
+for (const id of ['duplicate-contacts', 'search-as-you-type']) {
+  test(`has room for the table that explains ${id}, 375 px wide`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`/problems/${id}`);
+    await page.getByText('Show a solution').click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+}

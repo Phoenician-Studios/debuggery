@@ -35,8 +35,9 @@ async function finishAnimations(): Promise<void> {
 
 /** Nothing is wider than the screen. */
 export async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  // A phone zooms out until everything fits, and `innerWidth` grows with that. `clientWidth` doesn't.
   const sideways = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(sideways).toBeLessThanOrEqual(0);
 }

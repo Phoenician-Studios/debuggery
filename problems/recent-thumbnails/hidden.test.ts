@@ -22,7 +22,7 @@ test('replacing a value counts as using it', () => {
   assert.equal(cache.get('b'), undefined);
 });
 
-test("replacing a value doesn't push anything out", () => {
+test("replacing a value doesn't evict another one", () => {
   const cache = new RecentCache<number>(2);
   cache.set('a', 1);
   cache.set('b', 2);
@@ -45,4 +45,16 @@ test('zero is a value like any other', () => {
   assert.equal(cache.get('a'), 0);
   cache.set('c', 3);
   assert.equal(cache.get('a'), 0);
+});
+
+test('keeps the right values through 100,000 calls', () => {
+  const cache = new RecentCache<number>(1_000);
+  for (let i = 0; i < 49_998; i += 1) {
+    cache.set(`photo ${i}`, i);
+    cache.get('photo 0');
+  }
+  assert.equal(cache.get('photo 0'), 0);
+  assert.equal(cache.get('photo 49997'), 49_997);
+  assert.equal(cache.get('photo 48999'), 48_999);
+  assert.equal(cache.get('photo 48998'), undefined);
 });
