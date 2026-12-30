@@ -12,7 +12,12 @@ import {
   savedScores,
   signIn,
 } from './localPlayers.ts';
-import { expectNoAxeViolations, expectNoSidewaysScroll, test as siteTest } from './site.ts';
+import {
+  expectNoAxeViolations,
+  expectNoSidewaysScroll,
+  keepMapStill,
+  test as siteTest,
+} from './site.ts';
 import { closedValues } from './values.ts';
 
 interface Fixtures {
@@ -129,6 +134,7 @@ test('clears a reset from the account and from the other browser', async ({
   await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
   await expectSolved(otherPage, 1);
 
+  await keepMapStill(page);
   await page.goto('/#/bug-hunt');
   await page.getByRole('button', { name: 'Reset my progress' }).click();
   await page

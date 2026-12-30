@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, keepMapStill, test } from './site.ts';
 
 const analyticsScript = 'https://static.cloudflareinsights.com/beacon.min.js';
 
@@ -90,6 +90,7 @@ test('loads once and still works when analytics and the API are blocked', async 
   let loads = 0;
   page.on('domcontentloaded', () => (loads += 1));
 
+  await keepMapStill(page);
   await page.goto('/#/bug-hunt');
   await expect(page.getByRole('heading', { level: 1, name: 'Find the bug' })).toBeFocused();
   await page.getByRole('link', { name: 'Learn', exact: true }).click();
