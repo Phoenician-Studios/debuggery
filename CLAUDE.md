@@ -60,7 +60,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 - Explain the idea once, in words that fit every language. Anything about one language goes in its own section.
 - All three versions of a Build print the same thing. Run `pnpm dsa:check`.
-- Write for the versions in `web/src/dsa/languages.ts`, and use what the language offers today.
+- Write for the versions in `web/src/languages/languages.ts`, and use what the language offers today.
 
 ## Quality bar
 
