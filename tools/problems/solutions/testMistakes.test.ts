@@ -33,4 +33,46 @@ describe('testMistakes', () => {
       'Its test somethingElse() has no counterpart in TypeScript',
     ]);
   });
+
+  describe('with a test that has another name in this language', () => {
+    const different = { "a song that isn't there, twice": 'a song that is None, twice' };
+
+    it('expects that name', () => {
+      const printed =
+        '✓ test_counts_the_whole_list_when_nothing_repeats\n✓ test_a_song_that_is_none_twice\n';
+      expect(testMistakes(names, printed, different)).toEqual([]);
+    });
+
+    it('refuses the name from TypeScript', () => {
+      const printed =
+        '✓ test_counts_the_whole_list_when_nothing_repeats\n✓ test_a_song_that_isnt_there_twice\n';
+      expect(testMistakes(names, printed, different)).toEqual([
+        'It has no test for “a song that is None, twice”',
+        'Its test test_a_song_that_isnt_there_twice has no counterpart in TypeScript',
+      ]);
+    });
+  });
+
+  describe('with a test that the language can’t have', () => {
+    const different = { "a song that isn't there, twice": null };
+
+    it('accepts that it’s missing', () => {
+      const printed = '✓ countsTheWholeListWhenNothingRepeats()\n';
+      expect(testMistakes(names, printed, different)).toEqual([]);
+    });
+
+    it('refuses the test when it’s there after all', () => {
+      const printed = '✓ countsTheWholeListWhenNothingRepeats()\n✓ aSongThatIsntThereTwice()\n';
+      expect(testMistakes(names, printed, different)).toEqual([
+        'Its test aSongThatIsntThereTwice() has no counterpart in TypeScript',
+      ]);
+    });
+  });
+
+  it('refuses a difference for a test that the Problem doesn’t have', () => {
+    const printed = '✓ countsTheWholeListWhenNothingRepeats()\n✓ aSongThatIsntThereTwice()\n';
+    expect(testMistakes(names, printed, { 'another song': null })).toEqual([
+      'differentTests.ts has “another song”, which isn’t one of its tests',
+    ]);
+  });
 });
