@@ -137,3 +137,18 @@ A card or a dialog has a frame that's always the same, and content that's always
 - **Don't call a slow method in a template.** Angular runs it every time it checks the component. A `computed` keeps its result.
 - **Don't read an input in the constructor.** Angular sets the inputs after it has created the component, so a required one throws an error there. Read it in a `computed`, in an `effect` or in `ngOnInit`.
 - **Keep requests and business rules out of components.** They're easier to test and to share in a [service](/lessons/angular-services).
+
+## Explain it
+
+Answer out loud before you open the points: **how do a parent and a child component exchange data in Angular?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The parent passes a value down through an input. The child can read it, but not change it.
+- The child sends an event up through an output, and the parent decides what happens.
+- In the parent's template, square brackets set an input, which is property binding. Parentheses listen to an output, which is event binding.
+- When a child exists to change a value, such as a date picker, `model()` is an input and an output in one. The parent uses two-way binding, `[(date)]`.
+- The child doesn't know where the value comes from, so you can use it on another page and test it alone.
+
+</details>
