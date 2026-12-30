@@ -7,6 +7,7 @@ import {
   type Pose,
 } from './camera.ts';
 import { FramePacer } from './framePacer.ts';
+import type { RestPacer } from './restPacer.ts';
 import type { Sky } from './sky/particles.ts';
 import { createSkyRenderer, type SkyLights, type SkyRenderer } from './sky/skyRenderer.ts';
 
@@ -15,6 +16,8 @@ interface SceneOptions {
   sky: Sky;
   /** With motion off, flights become cuts and nothing twinkles. */
   hasMotion: boolean;
+  /** Decides when the sky holds still at rest. The map shares one between its visits. */
+  restPacer: RestPacer;
   /** Called after each frame, so elements can be placed over the canvas. */
   onFrame: (lens: Lens, isFlying: boolean) => void;
 }
@@ -35,6 +38,8 @@ const maxPixelRatio = 1.75;
 /** The camera is moving, so a longer exposure reads as speed. Measured in 60ths of a second. */
 const flightShutter = 1.6;
 const idleFrameGap = 1000 / 30;
+/** The most the sky moves on between two frames, so that it doesn't jump after a pause. */
+const longestStep = 500;
 const zoomRange = { min: 5, max: 140 };
 /** How far the camera leans toward the pointer, in radians, and how quickly it follows. */
 const leanReach = 0.07;
@@ -60,21 +65,29 @@ export class GalaxyScene {
   #lights: SkyLights = { energy: {}, beacons: [] };
   #ignition: { id: string; startsAt: number | null; delay: number } | null = null;
   readonly #pacer = new FramePacer();
+  readonly #restPacer: RestPacer;
+  /** The tab was hidden since the last frame. */
+  #wasHidden = false;
+  /** The time in the sky, which stops while it holds still. */
+  #seconds = 0;
 
-  constructor({ canvas, sky, hasMotion, onFrame }: SceneOptions) {
+  constructor({ canvas, sky, hasMotion, restPacer, onFrame }: SceneOptions) {
     this.#canvas = canvas;
     this.#sky = sky;
     this.#hasMotion = hasMotion;
+    this.#restPacer = restPacer;
     this.#onFrame = onFrame;
     this.#renderer = createSkyRenderer(canvas, sky);
     canvas.addEventListener('webglcontextlost', this.#loseContext);
     canvas.addEventListener('webglcontextrestored', this.#restoreContext);
+    document.addEventListener('visibilitychange', this.#noticeHiddenTab);
   }
 
   destroy() {
     cancelAnimationFrame(this.#frameRequest);
     this.#canvas.removeEventListener('webglcontextlost', this.#loseContext);
     this.#canvas.removeEventListener('webglcontextrestored', this.#restoreContext);
+    document.removeEventListener('visibilitychange', this.#noticeHiddenTab);
   }
 
   resize(size: { width: number; height: number }, area: FreeArea) {
@@ -163,6 +176,11 @@ export class GalaxyScene {
     });
   }
 
+  /** Nothing moves by itself: motion is off, or the device can't keep up and nobody is flying. */
+  get #isStill() {
+    return !this.#hasMotion || (this.#restPacer.isStill && !this.#flight);
+  }
+
   #pixelRatio() {
     return Math.min(window.devicePixelRatio || 1, maxPixelRatio) * this.#pacer.resolution;
   }
@@ -181,15 +199,19 @@ export class GalaxyScene {
   #drawFrame = (now: number) => {
     const isIdle = !this.#flight;
     // Twinkling looks the same at half the frame rate and leaves the battery alone.
-    if (this.#hasMotion && isIdle && now - this.#lastDrawnAt < idleFrameGap - 2) {
+    if (!this.#isStill && isIdle && now - this.#lastDrawnAt < idleFrameGap - 2) {
       this.#requestFrame();
       return;
     }
     const sinceLast = now - this.#lastDrawnAt;
     this.#lastDrawnAt = now;
     if (this.#flight && this.#pacer.isTooSlow(sinceLast)) this.#fitCanvas();
+    if (this.#hasMotion && isIdle) this.#restPacer.watch(sinceLast, this.#wasHidden);
+    this.#wasHidden = false;
 
     const arrived = this.#advanceFlight(now);
+    // Without motion the sky holds still, so it has to be the same sky every time.
+    if (!this.#isStill) this.#seconds += Math.min(sinceLast, longestStep) / 1000;
     if (this.#pose) {
       const lens = lensFor(this.#leaningPose(this.#pose), this.#area);
       this.#renderer?.draw({
@@ -197,8 +219,7 @@ export class GalaxyScene {
         lastLens: this.#lastLens ?? lens,
         ...this.#size,
         pixelRatio: this.#pixelRatio(),
-        // Without motion the sky holds still, so it has to be the same sky every time.
-        seconds: this.#hasMotion ? now / 1000 : 0,
+        seconds: this.#seconds,
         twinkles: this.#hasMotion,
         // Slow frames cover more ground, so shorten the exposure to keep streaks the same length.
         shutter: this.#flight ? (flightShutter * (1000 / 60)) / Math.max(sinceLast, 1) : 0,
@@ -208,15 +229,17 @@ export class GalaxyScene {
       this.#lastLens = lens;
       this.#onFrame(lens, this.#flight !== null);
     }
-    if (this.#hasMotion) this.#requestFrame();
+    if (!this.#isStill) this.#requestFrame();
     arrived?.();
   };
 
   #leaningPose(pose: Pose): Pose {
-    this.#lean = {
-      yaw: this.#lean.yaw + (this.#leanTarget.yaw - this.#lean.yaw) * leanPace,
-      pitch: this.#lean.pitch + (this.#leanTarget.pitch - this.#lean.pitch) * leanPace,
-    };
+    if (!this.#isStill) {
+      this.#lean = {
+        yaw: this.#lean.yaw + (this.#leanTarget.yaw - this.#lean.yaw) * leanPace,
+        pitch: this.#lean.pitch + (this.#leanTarget.pitch - this.#lean.pitch) * leanPace,
+      };
+    }
     return {
       ...pose,
       yaw: pose.yaw + this.#lean.yaw,
@@ -226,7 +249,7 @@ export class GalaxyScene {
 
   #ignitionAt(now: number) {
     const ignition = this.#ignition;
-    if (!ignition) return null;
+    if (!ignition || this.#isStill) return null;
     ignition.startsAt ??= now + ignition.delay * 1000;
     return { id: ignition.id, seconds: (now - ignition.startsAt) / 1000 };
   }
@@ -242,6 +265,10 @@ export class GalaxyScene {
     this.#flight = null;
     return flight.onArrive;
   }
+
+  #noticeHiddenTab = () => {
+    if (document.visibilityState === 'hidden') this.#wasHidden = true;
+  };
 
   #loseContext = (event: Event) => {
     // Without this the browser never offers the context back.
