@@ -94,7 +94,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Star**: a Level's place on the map. It's _lit_ once the Level is solved, and the page says "solved". Its color, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
 
-**Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. The map has ten spots, so when there are more Incidents, an unresolved one takes the spot of one that's resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
+**Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. The map has ten spots, so the eleventh Incident shares one with the first and shows up once that one is resolved, and so on. _Avoid:_ star, alert (that's the message an Incident opens with).
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 

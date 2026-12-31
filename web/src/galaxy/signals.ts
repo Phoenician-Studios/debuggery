@@ -52,18 +52,19 @@ const spots: Readonly<Record<MapLayout, readonly Vec3[]>> = {
 export const signalRoom = spots.wide.length;
 
 /**
- * The Incidents on the map, each at the index of its spot. When there are more than fit, the first
- * ones get a spot, and the ones that wait take over the spots of those the player has resolved.
+ * The Incidents on the map, each at the index of its spot. When there are more than fit, they share
+ * the spots in turn: with room for ten, the eleventh waits for the first to be resolved. An Incident
+ * has only one spot it can be in, so a signal never moves to another.
  */
 export function signaledOnMap<Incident>(
   incidents: readonly Incident[],
   isResolved: (incident: Incident) => boolean,
   room = signalRoom,
 ): readonly Incident[] {
-  const waiting = incidents.slice(room).filter((incident) => !isResolved(incident));
-  return incidents
-    .slice(0, room)
-    .map((incident) => (isResolved(incident) ? (waiting.shift() ?? incident) : incident));
+  return incidents.slice(0, room).map((first, spot) => {
+    const sharing = incidents.filter((_, index) => index % room === spot);
+    return sharing.find((incident) => !isResolved(incident)) ?? first;
+  });
 }
 
 /** Where an Incident's signal comes from. Undefined when the map is full. */

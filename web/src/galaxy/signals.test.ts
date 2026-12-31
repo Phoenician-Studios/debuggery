@@ -162,14 +162,20 @@ describe('signaledOnMap', () => {
     expect(shown([])).toEqual(['easy', 'medium']);
   });
 
-  it('gives the spot of a resolved incident to one that waits, and moves no other', () => {
+  it('gives the spot of a resolved incident to the one that waits for it', () => {
     expect(shown(['easy'])).toEqual(['hard', 'medium']);
-    expect(shown(['medium'])).toEqual(['easy', 'hard']);
+    expect(shown(['medium'])).toEqual(['easy', 'harder']);
     expect(shown(['easy', 'medium'])).toEqual(['hard', 'harder']);
   });
 
+  it('never moves an incident, whatever is resolved after it got its spot', () => {
+    expect(shown(['medium'])[1]).toBe('harder');
+    expect(shown(['medium', 'easy'])[1]).toBe('harder');
+  });
+
   it('passes over one that was resolved while it waited', () => {
-    expect(shown(['easy', 'hard'])).toEqual(['harder', 'medium']);
+    expect(shown(['easy', 'hard'])).toEqual(['easy', 'medium']);
+    expect(shown(['easy', 'medium'], 1)).toEqual(['hard']);
   });
 
   it('goes back to the first ones when all are resolved', () => {
