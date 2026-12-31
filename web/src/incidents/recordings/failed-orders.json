@@ -18,12 +18,12 @@
     "message": "Two customers called today because our website said \"Something went wrong\" when they sent their order. Three others had the same yesterday. They all tried again, and then it worked. In between, nobody complains for hours. It's our busiest week of the year for wreaths, so are we getting more orders than the website can handle?"
   },
   "guide": {
-    "logs": "What the shop's servers wrote down on Monday and Tuesday, oldest first. More than 12,000 orders went well, so the log only lists those from the 15 seconds before and after a failed one. SIGTERM is the signal that asks a program to stop.",
+    "logs": "What the shop's servers wrote down on Monday and Tuesday, oldest first. More than 12,000 orders went well, so the log only lists those from the 25 seconds before and after a failed one. SIGTERM is the signal that asks a program to stop.",
     "filterExample": "shop-84a, or an order number",
     "database": "What the load balancer and the platform recorded. The load balancer passes each order to one of three servers, and the platform starts and stops those servers. Click a server to see everything about it."
   },
   "hints": [
-    "Start with orders_by_hour. Did orders fail when there were the most of them? Then compare the times in failed_orders with the deploys.",
+    "Start with orders_by_hour. Did orders fail in the busiest hours? Then compare the times in failed_orders with the deploys.",
     "Take one failed order and look up its server in the table servers. When was that server told to stop, when did it stop, and when was the order sent to it?",
     "Open src/shutdown.ts. After SIGTERM, the load balancer needs up to 10 seconds until it stops sending orders to a server. What does server.close do to an order that arrives in that time?"
   ],
@@ -33,7 +33,7 @@
       "summary": "Go on taking orders for 15 seconds after the signal, and close the server then.",
       "snippet": "process.once('SIGTERM', async () => {\n  await clock.sleep(15_000);\n  server.close(end);\n});",
       "correct": true,
-      "result": "Every order that the load balancer still sends gets a response. After 15 seconds no new ones come, so closing the server turns nobody away. The number is right for this shop only, because its load balancer needs up to 10 seconds. Measure yours, and check that the wait and the last open orders fit into the grace period.",
+      "result": "Every order that the load balancer still sends gets a response. After 15 seconds no new ones come, so closing the server turns nobody away. The number is right for this shop only, because its load balancer needs up to 10 seconds. Measure yours, and check that the wait and the last open orders fit into the grace period. The release that brings this fix can still lose a few orders, because the servers that it stops don't have it yet. The next one shows whether it works.",
       "tests": [
         {
           "name": "during a release, every order gets a response",
@@ -54,7 +54,7 @@
       "summary": "Close the server, and keep its process running for another 15 seconds.",
       "snippet": "process.once('SIGTERM', async () => {\n  server.close();\n  await clock.sleep(15_000);\n  process.exit(0);\n});",
       "correct": false,
-      "result": "The same orders would fail. server.close stops accepting connections immediately, so the process would run for 15 more seconds without taking a single order. The wait has to come first.",
+      "result": "The same orders would fail. server.close stops accepting connections immediately, so the process would run for 15 more seconds without taking a single order. shop-84a already refused one while it was still running. The wait has to come first.",
       "tests": [
         {
           "name": "during a release, every order gets a response",
@@ -96,7 +96,7 @@
       "summary": "Undo deploy 84, so that a server ends as soon as the signal comes.",
       "snippet": "process.once('SIGTERM', () => {\n  process.exit(0);\n});",
       "correct": false,
-      "result": "More orders would fail. The load balancer would still send some to servers that are gone, and the orders that a server is working on would be cut off as well, perhaps after the customer has paid. Deploy 84 fixed that part.",
+      "result": "More orders would fail. The load balancer would still send some to servers that are gone, and the orders that a server is working on would be cut off as well. Some customers could have paid by then for an order that's never saved. Deploy 84 fixed that part.",
       "tests": [
         {
           "name": "during a release, every order gets a response",
@@ -124,7 +124,7 @@
       "id": "try-another",
       "summary": "Let the load balancer try another server when a connection is refused.",
       "worth": "helps",
-      "tradeoff": "It would have saved all six orders, and it also helps when a server crashes. nginx does this by default. It's safe here, because an order whose connection was refused never reached a server, so nobody can have been charged for it. But servers would still close too early, and it does nothing for an order that a server had already received."
+      "tradeoff": "It would have saved all six orders, even without the fix, and it also helps when a server crashes. nginx does this by default. It's safe here, because an order whose connection was refused never reached a server, so nobody can have been charged for it. But it doesn't show that servers close too early, and it can't save an order that a server had already received, so have the test as well."
     },
     {
       "id": "website-resends",
@@ -140,16 +140,16 @@
     }
   ],
   "impact": "Six orders failed during three releases, four on Monday and two on Tuesday. Nobody was charged for them, because they never reached the shop. One customer didn't call.",
-  "explanation": "When the platform replaces a server, two things start at the same moment: the server gets SIGTERM, and the load balancer is told to take it off its list. Neither waits for the other. The server stopped accepting connections immediately, but the load balancer needed up to 10 seconds. Until then it went on sending orders to a server that had closed.\n\nThose connections were refused, so the orders never reached the shop's code. That's why its log doesn't mention them, not even after deploy 86. Only the load balancer knew about them. When a request is missing from a service's log, look at whatever stands in front of that service.\n\nDeploy 84 solved a different problem. Before it, a server ended in the middle of its open orders. Finishing them is called a graceful shutdown, and the log shows two servers that did it. But it starts too early here, while the load balancer is still sending new orders.\n\nIt wasn't the number of orders either. Monday's busiest hour had 992 of them, and none failed.",
-  "bestPractice": "The order of the steps matters: go on taking requests until the load balancer has stopped sending them, then close the server, finish the open requests and end the process. All of it has to fit into the grace period.\n\nIn Kubernetes, you can wait without changing the code. A preStop hook with a sleep runs before SIGTERM is sent, and the server works as usual during that time.\n\nThe release that brings either fix will still lose a few orders, because the servers that it stops don't have the fix yet. The one after that is the first that shows whether it works.\n\nAlso send an alert when the load balancer reports status 502. The shop's own log can't tell you about requests that it never received.",
+  "explanation": "When the platform replaces a server, two things start at the same moment: the server gets SIGTERM, and the load balancer is told to take it off its list. Neither waits for the other. The server stopped accepting connections immediately, but the load balancer needed up to 10 seconds. Until then it went on sending orders to a server that had closed.\n\nNothing was listening on that server anymore, so those connections were refused and the orders never reached the shop's code. That's why its log doesn't mention them, not even after deploy 86. Only the load balancer knew about them. When a request is missing from a service's log, look at whatever stands in front of that service.\n\nDeploy 84 solved a different problem. Before it, a server ended in the middle of its open orders. Finishing them is called a graceful shutdown, and the log shows two servers that did it. But it starts too early here, while the load balancer is still sending new orders.\n\nIt wasn't the number of orders either. Monday's busiest hour had 992 of them, and none failed.",
+  "bestPractice": "The order of the steps matters: go on taking requests until the load balancer has stopped sending them, then close the server, finish the open requests and end the process. All of it has to fit into the grace period.\n\nIn Kubernetes, you can wait without changing the code. A preStop hook with a sleep runs before SIGTERM is sent, and the server works as usual during that time.\n\nAlso send an alert when the load balancer reports status 502. The shop's own log can't tell you about requests that it never received.",
   "timeline": [
     {
       "at": "2026-12-11T14:20:00Z",
       "text": "Deploy 84 lets a server finish its open orders before it ends. New ones are still turned away as soon as it's told to stop."
     },
     {
-      "at": "2026-12-14T10:10:24Z",
-      "text": "The release of deploy 85 is the first to stop servers with that code. shop-84b closes, and the load balancer sends it W-21096 a moment later."
+      "at": "2026-12-14T11:36:27Z",
+      "text": "The release of deploy 85 is the first to stop servers with that code. shop-84a closes, and refuses W-22023 while it's still finishing another order."
     },
     {
       "at": "2026-12-14T15:30:45Z",
@@ -300,7 +300,7 @@
     {
       "file": "src/platform.ts",
       "line": 14,
-      "reply": "The grace period only matters to a server that's still running when it's over. Compare told_to_stop_at with stopped_at in the table servers: the slowest one needed 1.2 seconds. The 30 seconds before deploy 87 were already plenty."
+      "reply": "The grace period only matters to a server that's still running when it's over. Compare told_to_stop_at with stopped_at in the table servers: the slowest one needed 1.5 seconds. The 30 seconds before deploy 87 were already plenty."
     },
     {
       "file": "src/platform.ts",
@@ -310,7 +310,7 @@
     {
       "file": "src/orders.ts",
       "line": 25,
-      "reply": "The payment is the slowest step, so a server can be waiting for one when it's told to stop. shop-84c was, and it still saved W-21099 before it ended. The failed orders aren't in the log at all. How far did they get?"
+      "reply": "The payment is the slowest step, so a server can be waiting for one when it's told to stop. shop-84a was, and it still saved W-22020 before it ended. The failed orders aren't in the log at all. How far did they get?"
     },
     {
       "file": "src/orders.ts",
@@ -325,12 +325,75 @@
     {
       "file": "src/shutdown.ts",
       "line": 20,
-      "reply": "This is the right file, but this line only runs after the last open order is finished, so it interrupts nobody. Which line makes the server turn new orders away?"
+      "reply": "This is the right file, but this line only runs after the last open order is finished, so it interrupts nobody. And shop-84a hadn't reached it yet when it refused W-22023. Which line had already run?"
     }
   ],
   "logs": [
     {
-      "at": "2026-12-14T10:10:12.000Z",
+      "at": "2026-12-14T11:36:06.255Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84b",
+        "order": "W-22012"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:08.828Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84c",
+        "order": "W-22013"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:11.351Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84a",
+        "order": "W-22014"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:18.241Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84b",
+        "order": "W-22015"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:20.688Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84c",
+        "order": "W-22016"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:25.917Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84c",
+        "order": "W-22019"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:26.349Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84a",
+        "order": "W-22017"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:27.000Z",
       "level": "info",
       "message": "server started",
       "fields": {
@@ -338,7 +401,7 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:12.000Z",
+      "at": "2026-12-14T11:36:27.000Z",
       "level": "info",
       "message": "SIGTERM received, finishing open orders",
       "fields": {
@@ -346,16 +409,25 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:12.254Z",
+      "at": "2026-12-14T11:36:27.117Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84b",
+        "order": "W-22018"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:28.475Z",
       "level": "info",
       "message": "order saved",
       "fields": {
         "server": "shop-84a",
-        "order": "W-21093"
+        "order": "W-22020"
       }
     },
     {
-      "at": "2026-12-14T10:10:12.254Z",
+      "at": "2026-12-14T11:36:28.475Z",
       "level": "info",
       "message": "no open orders left, stopping",
       "fields": {
@@ -363,16 +435,25 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:14.750Z",
+      "at": "2026-12-14T11:36:28.498Z",
       "level": "info",
       "message": "order saved",
       "fields": {
         "server": "shop-84b",
-        "order": "W-21094"
+        "order": "W-22021"
       }
     },
     {
-      "at": "2026-12-14T10:10:24.000Z",
+      "at": "2026-12-14T11:36:30.298Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-84c",
+        "order": "W-22022"
+      }
+    },
+    {
+      "at": "2026-12-14T11:36:39.000Z",
       "level": "info",
       "message": "server started",
       "fields": {
@@ -380,7 +461,7 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:24.000Z",
+      "at": "2026-12-14T11:36:39.000Z",
       "level": "info",
       "message": "SIGTERM received, finishing open orders",
       "fields": {
@@ -388,7 +469,7 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:24.000Z",
+      "at": "2026-12-14T11:36:39.000Z",
       "level": "info",
       "message": "no open orders left, stopping",
       "fields": {
@@ -396,25 +477,7 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:25.074Z",
-      "level": "info",
-      "message": "order saved",
-      "fields": {
-        "server": "shop-85a",
-        "order": "W-21095"
-      }
-    },
-    {
-      "at": "2026-12-14T10:10:35.862Z",
-      "level": "info",
-      "message": "order saved",
-      "fields": {
-        "server": "shop-85a",
-        "order": "W-21097"
-      }
-    },
-    {
-      "at": "2026-12-14T10:10:36.000Z",
+      "at": "2026-12-14T11:36:51.000Z",
       "level": "info",
       "message": "server started",
       "fields": {
@@ -422,7 +485,7 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:36.000Z",
+      "at": "2026-12-14T11:36:51.000Z",
       "level": "info",
       "message": "SIGTERM received, finishing open orders",
       "fields": {
@@ -430,29 +493,38 @@
       }
     },
     {
-      "at": "2026-12-14T10:10:36.967Z",
-      "level": "info",
-      "message": "order saved",
-      "fields": {
-        "server": "shop-85b",
-        "order": "W-21098"
-      }
-    },
-    {
-      "at": "2026-12-14T10:10:37.199Z",
+      "at": "2026-12-14T11:36:52.351Z",
       "level": "info",
       "message": "order saved",
       "fields": {
         "server": "shop-84c",
-        "order": "W-21099"
+        "order": "W-22024"
       }
     },
     {
-      "at": "2026-12-14T10:10:37.199Z",
+      "at": "2026-12-14T11:36:52.351Z",
       "level": "info",
       "message": "no open orders left, stopping",
       "fields": {
         "server": "shop-84c"
+      }
+    },
+    {
+      "at": "2026-12-14T15:30:07.946Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-85a",
+        "order": "W-24240"
+      }
+    },
+    {
+      "at": "2026-12-14T15:30:10.375Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-85b",
+        "order": "W-24241"
       }
     },
     {
@@ -480,7 +552,7 @@
       }
     },
     {
-      "at": "2026-12-14T15:30:21.052Z",
+      "at": "2026-12-14T15:30:20.852Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -513,16 +585,7 @@
       }
     },
     {
-      "at": "2026-12-14T15:30:31.853Z",
-      "level": "info",
-      "message": "order received",
-      "fields": {
-        "server": "shop-86a",
-        "order": "W-24245"
-      }
-    },
-    {
-      "at": "2026-12-14T15:30:32.574Z",
+      "at": "2026-12-14T15:30:31.727Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -531,9 +594,9 @@
       }
     },
     {
-      "at": "2026-12-14T15:30:33.653Z",
+      "at": "2026-12-14T15:30:31.853Z",
       "level": "info",
-      "message": "order saved",
+      "message": "order received",
       "fields": {
         "server": "shop-86a",
         "order": "W-24245"
@@ -546,6 +609,15 @@
       "fields": {
         "server": "shop-86a",
         "order": "W-24247"
+      }
+    },
+    {
+      "at": "2026-12-14T15:30:35.272Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86a",
+        "order": "W-24245"
       }
     },
     {
@@ -573,7 +645,7 @@
       }
     },
     {
-      "at": "2026-12-14T15:30:36.923Z",
+      "at": "2026-12-14T15:30:38.078Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -591,12 +663,102 @@
       }
     },
     {
-      "at": "2026-12-14T15:30:42.188Z",
+      "at": "2026-12-14T15:30:42.348Z",
       "level": "info",
       "message": "order saved",
       "fields": {
         "server": "shop-86b",
         "order": "W-24248"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:03.005Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-24250"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:05.691Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86c",
+        "order": "W-24251"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:05.790Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86a",
+        "order": "W-24252"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:05.937Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-24250"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:06.655Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-24253"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:07.575Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86c",
+        "order": "W-24254"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:07.735Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86a",
+        "order": "W-24252"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:08.526Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86c",
+        "order": "W-24254"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:08.664Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86c",
+        "order": "W-24251"
+      }
+    },
+    {
+      "at": "2026-12-14T15:31:09.149Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-24253"
       }
     },
     {
@@ -621,6 +783,24 @@
       "message": "no open orders left, stopping",
       "fields": {
         "server": "shop-86a"
+      }
+    },
+    {
+      "at": "2026-12-15T09:45:16.485Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-30499"
+      }
+    },
+    {
+      "at": "2026-12-15T09:45:18.981Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-86b",
+        "order": "W-30499"
       }
     },
     {
@@ -681,7 +861,7 @@
       }
     },
     {
-      "at": "2026-12-15T09:45:41.887Z",
+      "at": "2026-12-15T09:45:41.163Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -699,15 +879,6 @@
       }
     },
     {
-      "at": "2026-12-15T09:45:43.920Z",
-      "level": "info",
-      "message": "order saved",
-      "fields": {
-        "server": "shop-87a",
-        "order": "W-30502"
-      }
-    },
-    {
       "at": "2026-12-15T09:45:45.211Z",
       "level": "info",
       "message": "order received",
@@ -717,7 +888,16 @@
       }
     },
     {
-      "at": "2026-12-15T09:45:47.011Z",
+      "at": "2026-12-15T09:45:45.341Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-87a",
+        "order": "W-30502"
+      }
+    },
+    {
+      "at": "2026-12-15T09:45:47.575Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -735,7 +915,7 @@
       }
     },
     {
-      "at": "2026-12-15T09:45:57.637Z",
+      "at": "2026-12-15T09:45:58.446Z",
       "level": "info",
       "message": "order saved",
       "fields": {
@@ -753,12 +933,84 @@
       }
     },
     {
-      "at": "2026-12-15T09:46:00.807Z",
+      "at": "2026-12-15T09:46:00.411Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-87a",
+        "order": "W-30507"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:01.003Z",
       "level": "info",
       "message": "order saved",
       "fields": {
         "server": "shop-87c",
         "order": "W-30506"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:01.535Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-87b",
+        "order": "W-30508"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:01.721Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-87a",
+        "order": "W-30507"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:04.644Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-87b",
+        "order": "W-30508"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:08.513Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-87c",
+        "order": "W-30509"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:09.460Z",
+      "level": "info",
+      "message": "order received",
+      "fields": {
+        "server": "shop-87a",
+        "order": "W-30510"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:10.778Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-87c",
+        "order": "W-30509"
+      }
+    },
+    {
+      "at": "2026-12-15T09:46:11.493Z",
+      "level": "info",
+      "message": "order saved",
+      "fields": {
+        "server": "shop-87a",
+        "order": "W-30510"
       }
     }
   ],
@@ -773,9 +1025,9 @@
       ],
       "rows": [
         [
-          "2026-12-14T10:10:24.149Z",
-          "W-21096",
-          "shop-84b",
+          "2026-12-14T11:36:27.684Z",
+          "W-22023",
+          "shop-84a",
           "connection refused"
         ],
         [
@@ -809,7 +1061,7 @@
           "connection refused"
         ]
       ],
-      "about": "The load balancer's record of the orders that got no response from a server. It reports status 502 (Bad Gateway) to the website then. This load balancer chooses one server for each order, and doesn't try another."
+      "about": "The load balancer's record of the orders that got no response from a server. For each of them, it reported status 502 (Bad Gateway) to the website. This load balancer chooses one server for each order, and doesn't try another."
     },
     {
       "name": "servers",
@@ -823,22 +1075,22 @@
       "rows": [
         [
           "shop-84a",
-          "2026-12-14T10:10:12.000Z",
-          "2026-12-14T10:10:12.254Z",
+          "2026-12-14T11:36:27.000Z",
+          "2026-12-14T11:36:28.475Z",
           0,
           "2026-12-11T14:20:00.000Z"
         ],
         [
           "shop-84b",
-          "2026-12-14T10:10:24.000Z",
-          "2026-12-14T10:10:24.000Z",
+          "2026-12-14T11:36:39.000Z",
+          "2026-12-14T11:36:39.000Z",
           0,
           "2026-12-11T14:20:12.000Z"
         ],
         [
           "shop-84c",
-          "2026-12-14T10:10:36.000Z",
-          "2026-12-14T10:10:37.199Z",
+          "2026-12-14T11:36:51.000Z",
+          "2026-12-14T11:36:52.351Z",
           0,
           "2026-12-11T14:20:24.000Z"
         ],
@@ -847,21 +1099,21 @@
           "2026-12-14T15:30:12.000Z",
           "2026-12-14T15:30:12.000Z",
           0,
-          "2026-12-14T10:10:00.000Z"
+          "2026-12-14T11:36:15.000Z"
         ],
         [
           "shop-85b",
           "2026-12-14T15:30:24.000Z",
           "2026-12-14T15:30:24.000Z",
           0,
-          "2026-12-14T10:10:12.000Z"
+          "2026-12-14T11:36:27.000Z"
         ],
         [
           "shop-85c",
           "2026-12-14T15:30:36.000Z",
           "2026-12-14T15:30:36.000Z",
           0,
-          "2026-12-14T10:10:24.000Z"
+          "2026-12-14T11:36:39.000Z"
         ],
         [
           "shop-86a",
@@ -906,7 +1158,7 @@
           "2026-12-15T09:45:24.000Z"
         ]
       ],
-      "about": "Every server since Friday's release. told_to_stop_at is when the platform sent it SIGTERM, and stopped_at is when its process ended. Exit code 0 means that it ended by itself. The three servers with null are still running."
+      "about": "Every server since Friday's release. started_at is when the platform began to start it, and it's ready 12 seconds later. told_to_stop_at is when the platform sent it SIGTERM, and stopped_at is when its process ended. Exit code 0 means that it ended normally, and the platform didn't have to kill it. The three servers with null are still running."
     },
     {
       "name": "orders_by_hour",
@@ -929,12 +1181,12 @@
         [
           "2026-12-14T10:00:00.000Z",
           636,
-          1
+          0
         ],
         [
           "2026-12-14T11:00:00.000Z",
           619,
-          0
+          1
         ],
         [
           "2026-12-14T12:00:00.000Z",
@@ -1102,7 +1354,7 @@
       "id": "85",
       "title": "Show the delivery day on the receipt",
       "author": "Ilse",
-      "at": "2026-12-14T10:10:00Z",
+      "at": "2026-12-14T11:36:15Z",
       "changes": [
         {
           "path": "src/receipt.ts",

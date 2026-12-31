@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 
+/** All our servers share one database, and a release doesn't touch it. */
 export function createTables(db: DatabaseSync): void {
   db.exec(`
     CREATE TABLE orders (

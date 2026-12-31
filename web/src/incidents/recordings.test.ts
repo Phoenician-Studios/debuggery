@@ -144,14 +144,24 @@ describe('the numbers in an impact', () => {
     expect(explanation).toContain(`busiest hour had ${busiest?.orders} of them`);
   });
 
-  it('sent every order that failed to a server that had already stopped', async () => {
+  it('refused orders from the signal on, even while a server was finishing another one', async () => {
     const { records: failed } = await rowsOf('failed-orders', 'failed_orders');
     const { records: servers } = await rowsOf('failed-orders', 'servers');
-    const secondsLate = failed.map(({ sent_at, server }) => {
-      const stopped = servers.find((each) => each.server === server)?.stopped_at;
-      return (Date.parse(String(sent_at)) - Date.parse(String(stopped))) / 1_000;
-    });
-    expect(Math.min(...secondsLate)).toBeGreaterThan(0);
-    expect(Math.max(...secondsLate)).toBeLessThan(10);
+    const secondsAfter = (column: string) =>
+      failed.map(({ order_id, sent_at, server }) => {
+        const moment = servers.find((each) => each.server === server)?.[column];
+        const seconds = (Date.parse(String(sent_at)) - Date.parse(String(moment))) / 1_000;
+        return { order: order_id, server, seconds };
+      });
+    const afterSignal = secondsAfter('told_to_stop_at').map(({ seconds }) => seconds);
+    expect(Math.min(...afterSignal)).toBeGreaterThan(0);
+    expect(Math.max(...afterSignal)).toBeLessThan(10);
+
+    const stillFinishing = secondsAfter('stopped_at').filter(({ seconds }) => seconds < 0);
+    expect(stillFinishing).toHaveLength(1);
+    const { leads } = await loadIncident('failed-orders');
+    expect(leads.map(({ reply }) => reply).join('\n')).toContain(
+      `${stillFinishing[0]?.server} hadn't reached it yet when it refused ${stillFinishing[0]?.order}`,
+    );
   });
 });

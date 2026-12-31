@@ -8,7 +8,7 @@ const { lines, balancerRecord, platform } = await runTwoDays();
 const failed = balancerRecord.filter(({ status }) => status !== 201);
 
 /** Thousands of orders went well. The log keeps those from the seconds around a failed one. */
-const nearbyMs = 15_000;
+const nearbyMs = 25_000;
 const isNearFailure = (at: string) =>
   failed.some((order) => Math.abs(Date.parse(at) - Date.parse(order.at)) <= nearbyMs);
 const nearby = new Set(

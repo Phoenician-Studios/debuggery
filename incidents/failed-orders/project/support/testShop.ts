@@ -14,10 +14,10 @@ export interface LogLine {
   fields: LogFields;
 }
 
-const paymentMs = 1_800;
-
 export interface TestShopOptions {
   start?: string;
+  /** How long the next payment takes. */
+  nextPaymentMs?: () => number;
   /** Leaves out what an earlier version of the code didn't write yet. */
   writes?: (server: string, message: string) => boolean;
 }
@@ -25,6 +25,7 @@ export interface TestShopOptions {
 /** The flower shop on an empty database, with a platform that can release new versions of it. */
 export function openTestShop({
   start = '2026-12-14T08:00:00Z',
+  nextPaymentMs = () => 1_800,
   writes = () => true,
 }: TestShopOptions = {}) {
   const traffic = new Traffic();
@@ -42,7 +43,7 @@ export function openTestShop({
         lines.push({ at, level, message, fields: { server: name, ...fields } });
       };
     const log = { info: write('info'), error: write('error') };
-    const payments = { charge: () => serverClock.sleep(paymentMs) };
+    const payments = { charge: () => serverClock.sleep(nextPaymentMs()) };
     return createShop({ db, payments, clock: serverClock, log, process });
   };
   const platform = new StandInPlatform({ clock, traffic, createServer });

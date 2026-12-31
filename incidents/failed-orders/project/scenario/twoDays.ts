@@ -14,7 +14,7 @@ const ordersPerHour = [
 /** A release starts the servers of its version, and stops those of the version before. */
 const releases: [version: string, at: string][] = [
   ['84', '2026-12-11T14:20:00Z'],
-  ['85', '2026-12-14T10:10:00Z'],
+  ['85', '2026-12-14T11:36:15Z'],
   ['86', '2026-12-14T15:30:00Z'],
   ['87', '2026-12-15T09:45:00Z'],
 ];
@@ -24,8 +24,10 @@ const wreaths = ['Fir', 'Pine', 'Holly', 'Juniper', 'Eucalyptus'];
 
 /** Runs the shop from Friday's release until Tuesday at one. The orders start on Monday morning. */
 export async function runTwoDays() {
+  const paymentRandom = seededRandom(20_261_218);
   const shop = openTestShop({
     start: '2026-12-11T14:20:00Z',
+    nextPaymentMs: () => Math.round(900 + paymentRandom() * 2_600),
     writes: (server, message) => message !== 'order received' || server >= firstToLogArrivals,
   });
   for (const [version, at] of releases) shop.clock.at(at, () => shop.release(version));
