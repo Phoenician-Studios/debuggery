@@ -139,6 +139,14 @@ const concepts = {
     about: 'Messages kept until a consumer has processed them.',
   },
   'load-balancing': { name: 'Load balancing', about: 'Spreading requests over several servers.' },
+  containers: {
+    name: 'Containers',
+    about: 'Isolated processes that share a kernel, and the limits they run with.',
+  },
+  deployments: {
+    name: 'Deployments',
+    about: 'Replacing the version that is running without losing requests.',
+  },
   sharding: { name: 'Sharding', about: 'Splitting data over several databases, a part on each.' },
   estimating: {
     name: 'Back-of-the-envelope estimation',

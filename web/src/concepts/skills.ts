@@ -89,6 +89,8 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   'expected-value': 'system-design',
   resilience: 'reliability',
   monitoring: 'reliability',
+  containers: 'reliability',
+  deployments: 'reliability',
   percentiles: 'reliability',
   probability: 'reliability',
   sampling: 'reliability',

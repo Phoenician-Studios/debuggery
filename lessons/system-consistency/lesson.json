@@ -1,7 +1,7 @@
 {
   "id": "system-consistency",
   "track": "system-design",
-  "order": 11,
+  "order": 13,
   "stage": "when-data-is-in-two-places",
   "designStep": 1,
   "buildsOn": ["system-replicas"],

@@ -232,6 +232,20 @@ Ordinary software terms where the site once used two words for one thing, or whe
 
 **Back-of-the-envelope estimation**: working out rough numbers for load and storage before choosing a design. The Design step is called rough numbers. _Avoid:_ capacity estimation, except as another name to search for.
 
+**Container**: one or more processes that the operating system isolates from the rest of the machine, with their own file system and often a limit on memory and processor time. It shares the machine's kernel, and a _virtual machine_ has a kernel of its own. _Avoid:_ lightweight virtual machine, box, Docker (that's one tool for running containers).
+
+**Image**: the read-only package that containers are started from. It never changes. A _tag_ is a name for it that can be moved to another image. _Avoid:_ container, for the image.
+
+**Request and limit**: in Kubernetes, the request is the memory or processor time that a container needs, and the limit is the most it may use. Say _the container's request_ where a reader could think of an HTTP request.
+
+**CPU throttling**: pausing a container that has used up its processor time until the next period starts. A container over its memory limit is _killed_. _Avoid:_ throttling alone, when it's about processor time. It's also the name of a technique that limits how often a function runs.
+
+**Rolling deployment**: replacing the running copies of an application with a new version, a few at a time. _Blue-green deployment_ switches all requests to a second set of servers, and a _canary release_ sends a few percent to the new version first. Kubernetes also says rolling update. A _release_ is the new version going out, whichever way that happens.
+
+**Graceful shutdown**: accepting no new requests, and finishing the open ones before the process ends. The _grace period_ is the time it gets for that, the wait before it included.
+
+**Startup, readiness and liveness probe**: the health checks of Kubernetes. The other two wait for the startup probe. A server that isn't ready gets no new requests, and one that fails its liveness probe is restarted. Outside Kubernetes, say health check. _Avoid:_ ping, heartbeat.
+
 **Hash map**: the data structure that finds a value by its key. A lesson on a language or a database may use that one's own name, such as `HashMap`, `dict` or hash join. Say once that it's also called a hash table.
 
 **Evict and invalidate**: a cache evicts an entry to make room for another. It invalidates one because the original has changed. _Avoid:_ drop, push out.

@@ -1,7 +1,7 @@
 {
   "id": "system-health",
   "track": "system-design",
-  "order": 20,
+  "order": 22,
   "stage": "putting-it-together",
   "designStep": 1,
   "buildsOn": ["system-circuit-breakers", "system-load-balancing"],

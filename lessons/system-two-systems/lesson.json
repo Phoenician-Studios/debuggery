@@ -1,7 +1,7 @@
 {
   "id": "system-two-systems",
   "track": "system-design",
-  "order": 14,
+  "order": 16,
   "stage": "when-data-is-in-two-places",
   "designStep": 5,
   "buildsOn": ["system-idempotency", "system-queues"],

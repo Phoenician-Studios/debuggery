@@ -1,0 +1,25 @@
+{
+  "id": "system-rolling-deployments",
+  "track": "system-design",
+  "order": 11,
+  "stage": "running-in-production",
+  "buildsOn": ["system-containers", "system-load-balancing"],
+  "designStep": 5,
+  "title": "Rolling deployments",
+  "summary": "Releasing a new version without losing the requests that are still open.",
+  "terms": [
+    "graceful shutdown",
+    "SIGTERM",
+    "zero-downtime deployment",
+    "grace period",
+    "readiness probe",
+    "liveness probe",
+    "blue-green deployment",
+    "canary release",
+    "Kubernetes",
+    "Pod",
+    "rollback"
+  ],
+  "minutes": 11,
+  "concepts": ["deployments"]
+}
