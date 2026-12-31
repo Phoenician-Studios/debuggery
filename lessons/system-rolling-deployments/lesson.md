@@ -51,12 +51,15 @@ Test that the signal arrives at all. If a shell starts your program, the shell g
 
 A new server has the opposite problem. Its process is running, but it can't handle a request before it has read its settings and opened its connections. So the platform has to ask it, with a health check like the one in [Load balancing](/lessons/system-load-balancing). Kubernetes calls these checks **probes**, and has a separate one for each question:
 
-| Probe     | Question                      | If it fails                |
-| --------- | ----------------------------- | -------------------------- |
-| Readiness | Can the server take requests? | It gets no new ones        |
-| Liveness  | Is it stuck?                  | Its container is restarted |
+| Probe     | Question                | If it fails                |
+| --------- | ----------------------- | -------------------------- |
+| Startup   | Has the server started? | Its container is restarted |
+| Readiness | Can it take requests?   | It gets no new ones        |
+| Liveness  | Is it stuck?            | Its container is restarted |
 
-That lesson shows why a readiness probe shouldn't check the database that all servers share: a problem there takes every server out of use. The Kubernetes documentation does allow it for a service that the application can't work without. It only helps when some of the servers can still reach that service. In a liveness probe, such a check is worse, because all the servers are restarted together. That doesn't repair the database, and it interrupts the requests that would have worked.
+The other two wait until the startup probe has passed. Without one, a program that starts slowly can fail its liveness probe and be restarted again and again.
+
+"Load balancing" shows why a readiness probe shouldn't check the database that all servers share: a problem there takes every server out of use. The Kubernetes documentation does allow it for a service that the application can't work without. It only helps when some of the servers can still reach that service. In a liveness probe, such a check is worse, because all the servers are restarted together. That doesn't repair the database, and it interrupts the requests that would have worked.
 
 The platform can start a new server first, and stop an old one only when the new one is ready. The example does that with a version that works, and then with one that hangs while it starts:
 

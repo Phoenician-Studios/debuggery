@@ -1,4 +1,4 @@
-> A **container** is a process that the operating system isolates from the others on the same machine. It has a file system of its own, and there can be a limit on the memory and the processor time that it uses.
+> A **container** is one or more processes that the operating system isolates from the rest of the machine. It has a file system of its own, and there can be a limit on the memory and the processor time that it uses.
 
 A program needs more than its own code. It needs the right version of Node.js or Java, a few system libraries, and some files in the right places. When one of them is different on a server, code that works on your laptop can fail there. A container brings all of them along, so what you tested is also what runs in production.
 
@@ -8,15 +8,15 @@ Two things are still different there. A container in production can be stopped a
 
 An **image** is a read-only package with a program and everything it needs to run: the runtime, the libraries and the files. You describe how to build it in a `Dockerfile` and upload the result to a **registry**. Servers download it from there, and each of them can start any number of containers from it.
 
-An image never changes, so the one that passed your tests can be the one you release. For that, keep everything out of it that differs between testing and production, such as the URL of the database. Give the container those settings when it starts, for example as environment variables. Keep passwords and keys out of the image as well, because everybody who can download it can read them.
+An image never changes, so the one that passed your tests can be the one you release. Its name can be moved to another image, though. So give each version a **tag** of its own, such as `shop:1.42`, and don't use a tag twice. Also keep everything out of the image that differs between testing and production, such as the URL of the database. Give the container those settings when it starts, for example as environment variables. Passwords and keys don't belong in the image either, because everybody who can download it can read them.
 
-A **virtual machine** isolates programs too, but it acts as a whole computer and runs an operating system of its own. That includes the **kernel**, the core of an operating system, which controls the hardware and starts processes. All containers on a machine share that machine's kernel. A container has nothing to boot, so it starts about as fast as the program in it, and it needs little memory besides. The isolation is weaker, though, because a security hole in the kernel can let a program in one container reach all the others.
+A **virtual machine** isolates programs too, but it acts as a whole computer and runs an operating system of its own. That includes the **kernel**, the core of an operating system, which controls the hardware and starts processes. All containers on a machine share that machine's kernel. A container has nothing to boot, so it starts about as fast as the program in it and adds little memory of its own. The isolation is weaker, though, because a security hole in the kernel can let a program in one container reach all the others.
 
 ## What's lost when a container is replaced
 
 Each container gets a layer of its own on top of the image, and whatever the program writes to its file system goes there. When the container is removed, so is that layer. The next one starts from the image again, without the pictures that people uploaded and without the log file.
 
-Every release replaces all of the containers. A platform such as Kubernetes, which runs containers on many machines, also replaces one when its program crashes or its machine fails. So put whatever has to last somewhere else: in a database, in object storage, or in a **volume**, which is storage that exists outside the container. Write logs to standard output, where the platform can collect them. The same rule lets an application run on several servers behind a [load balancer](/lessons/system-load-balancing): keep the servers stateless.
+Every release replaces all of the containers. A platform such as Kubernetes, which runs containers on many machines, also replaces one when its program crashes or its machine fails. So put whatever has to last somewhere else: in a database, in object storage, or in a **persistent volume**, which is storage that's still there when the container is gone. Write logs to standard output, where the platform can collect them. The same rule lets an application run on several servers behind a [load balancer](/lessons/system-load-balancing): keep the servers stateless.
 
 ## Over the memory limit, the program is killed
 
@@ -87,7 +87,7 @@ Answer out loud before you open the points: **how does a container differ from a
 - A virtual machine runs an operating system of its own, with its own kernel. Containers share the kernel of their machine.
 - That's why containers start faster and need less memory, and why their isolation is weaker.
 - Over the memory limit, the kernel kills the program. The exit code is 137, and the log just ends. If the program reaches the limit of its own heap first, there's an error message.
-- Over the processor limit, the program is paused until the next period. It gets slower, and nothing fails.
+- Over the processor limit, the program is paused until the next period. It gets slower, and no error names the cause.
 - All threads share that quota. With more busy threads than processors, each one waits longer.
 - What the program wrote to its own file system is lost when the container is replaced.
 
