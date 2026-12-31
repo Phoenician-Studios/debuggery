@@ -65,7 +65,7 @@ With half a processor, the preview takes 220 ms: 50 ms of work, 50 ms of waiting
 
 The threads of a container share its quota. Four previews at once use up the 100 ms of a whole processor in the first 25 ms, and then all four wait for the other 75. Drawn one after the other, they'd be done after 120, 240, 360 and 480 ms, so three of the four customers would get theirs sooner.
 
-So check how your program decides how many threads to start. In Node.js, `os.cpus().length` counts all processors of the machine, even if the container may use only one of them. The documentation recommends `os.availableParallelism()` instead. Java takes the limit into account by itself.
+So check how your program decides how many threads to start. In Node.js, `os.cpus().length` counts all processors of the machine, even if the container may use only one of them. `os.availableParallelism()` takes the limit into account in Node.js 24, but not in version 20. Print its result inside your container before you rely on it, or set the number of threads yourself. Java takes the limit into account by itself.
 
 ## Trade-offs
 
