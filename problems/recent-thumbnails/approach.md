@@ -9,12 +9,12 @@ The two methods work as follows:
 
 `set` only evicts after it has added the entry, because replacing a value doesn't need any room. If it evicted first, replacing a value in a full cache would remove another entry for no reason.
 
-| Call               | Entries, least recently used first | Evicted |
-| ------------------ | ---------------------------------- | ------- |
-| `set('beach', …)`  | beach                              |         |
-| `set('forest', …)` | beach, forest                      |         |
-| `get('beach')`     | forest, beach                      |         |
-| `set('city', …)`   | beach, city                        | forest  |
+| Call                          | Entries, least recently used first | Evicted |
+| ----------------------------- | ---------------------------------- | ------- |
+| `set('beach', 'beach.jpg')`   | beach                              |         |
+| `set('forest', 'forest.jpg')` | beach, forest                      |         |
+| `get('beach')`                | forest, beach                      |         |
+| `set('city', 'city.jpg')`     | beach, city                        | forest  |
 
 **Why it's faster than brute force:** The brute-force solution stores the time of the last use with each value, and searches all the entries for the oldest time whenever it has to evict one. With a limit of k entries, that takes O(k) time. In the ordered map, the entry to evict is always the first one, so `get` and `set` take O(1) time on average.
 

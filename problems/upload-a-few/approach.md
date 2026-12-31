@@ -14,7 +14,7 @@ The algorithm starts `limit` workers, or fewer if there are fewer items. Each wo
 
 `Promise.all` waits for all the workers. It rejects as soon as one of them fails, but it doesn't stop the others, and that's why they need the flag.
 
-Two workers never take the same item. JavaScript only continues with another asynchronous function when the current one reaches an `await`, and there's none between reading the counter and increasing it. Because each result is stored at the index of its item, the results are in the right order, no matter which item is finished first.
+Two workers never take the same item. JavaScript only continues with another asynchronous function when the current one reaches an `await` or finishes, and neither happens between reading the counter and increasing it. Because each result is stored at the index of its item, the results are in the right order, no matter which item is finished first.
 
 With a limit of 2 and a slow first photo, the workers share the photos like this:
 

@@ -37,7 +37,7 @@
     },
     {
       "id": "checks-every-stretch",
-      "why": "it starts again from every song, so a long list takes seconds"
+      "why": "it starts again from every song, so a long list takes too long"
     }
   ]
 }

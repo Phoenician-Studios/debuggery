@@ -33,7 +33,7 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 
 - **Time:** O(V + E) on average, for V stations and E connections. Each connection is stored in both directions, and each station is visited at most once.
 - **Space:** O(V + E). The lists of neighbors take most of it. The search only adds O(V) for the queue and the previous stations, and the result is at most V stations.
-- **The follow-up:** Search from both ends, one level at a time in turn, and stop when the two meet. This is called bidirectional search. The worst case is the same, but two small circles usually cover far fewer stations than a large one.
+- **The follow-up:** Search from both ends, one level at a time in turn, and stop when the two meet. This is called bidirectional search. The worst case is the same, but two small circles often cover far fewer stations than a large one.
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
