@@ -341,6 +341,7 @@ const backend: readonly Priority[] = [
   { item: 'review:hourly-question-email' },
   { item: 'lesson:system-containers' },
   { item: 'lesson:system-rolling-deployments' },
+  { item: 'incident:failed-orders' },
 ];
 
 const fullStack: readonly Priority[] = [
@@ -527,6 +528,7 @@ const fullStack: readonly Priority[] = [
   { item: 'review:hourly-question-email' },
   { item: 'lesson:system-containers' },
   { item: 'lesson:system-rolling-deployments' },
+  { item: 'incident:failed-orders' },
 ];
 
 const priorities: Readonly<Record<JobId, readonly Priority[]>> = { frontend, backend, fullStack };

@@ -239,6 +239,8 @@ Each incident lives in `incidents/<id>/`:
 
 An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
+An incident about requests can send them over real HTTP connections on this computer. `incidents/failed-orders/` does. Its simulated clock stands still while something is on its way through a connection (`support/traffic.ts`), so the Recording comes out the same on a slow computer and on a fast one.
+
 A project in Java is a Maven project. Its scenario is a test class called `RecordScenario`, which writes to the file in `DEBUGGERY_EVIDENCE_FILE`, and the names of its Hidden test classes end in `HiddenTest`. The page shows the sentence in a test's `@DisplayName`, as long as `pom.xml` tells Surefire to report it.
 
 ## Code reviews

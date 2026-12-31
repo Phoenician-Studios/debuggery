@@ -33,7 +33,7 @@ describe('the page of a Path', () => {
     const { container } = open();
     expect(screen.getByRole('heading', { name: 'On call' })).toHaveFocus();
     expect(screen.getByText(/^Work from an alert to the cause/)).toBeInTheDocument();
-    expect(screen.getByText(/^20 pages · \d+\sh/)).toBeInTheDocument();
+    expect(screen.getByText(/^22 pages · \d+\sh/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← Learn' })).toHaveAttribute('href', learnHref);
     expect(screen.getByRole('link', { name: /^Start with Reproducing a bug/ })).toHaveAttribute(
       'href',
@@ -46,9 +46,9 @@ describe('the page of a Path', () => {
     markRead(store, 'debug-reproduce', true);
     persistBestScores(store, { 'missing-boxes': 80 });
     const { container } = open();
-    expect(screen.getByText(/^2 of 20 done · \d+\sh.* left$/)).toBeInTheDocument();
+    expect(screen.getByText(/^2 of 22 done · \d+\sh.* left$/)).toBeInTheDocument();
     const rows = screen.getAllByRole('listitem');
-    expect(rows).toHaveLength(20);
+    expect(rows).toHaveLength(22);
     expect(rows.slice(0, 3).map((row) => row.textContent)).toEqual([
       'ReadReproducing a bugDone',
       expect.stringMatching(/^ReadLogging and breakpoints\d+ min$/),
@@ -67,7 +67,7 @@ describe('the page of a Path', () => {
   it('says so when everything is done, and leads to the others', async () => {
     finish(store, 'on-call');
     const { container } = open();
-    expect(screen.getByText('20 of 20 done')).toBeInTheDocument();
+    expect(screen.getByText('22 of 22 done')).toBeInTheDocument();
     expect(screen.getByText(/You’ve done all of it/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Continue with/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Choose another path' })).toHaveAttribute(
@@ -104,11 +104,11 @@ describe('the page of a Path', () => {
     open();
     markRead(store, 'debug-reproduce', true);
     act(() => void window.dispatchEvent(new Event('storage')));
-    expect(screen.getByText(/^1 of 20 done/)).toBeInTheDocument();
+    expect(screen.getByText(/^1 of 22 done/)).toBeInTheDocument();
     // The browser brings the page back as it was left, without running it again.
     markRead(store, 'debug-look-inside', true);
     act(() => void window.dispatchEvent(new Event('pageshow')));
-    expect(screen.getByText(/^2 of 20 done/)).toBeInTheDocument();
+    expect(screen.getByText(/^2 of 22 done/)).toBeInTheDocument();
   });
 
   it('says so when there is no Path at the address', async () => {

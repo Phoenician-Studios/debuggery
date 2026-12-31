@@ -128,4 +128,30 @@ describe('the numbers in an impact', () => {
     expect(refused.every(({ fields }) => fields.member === 'no')).toBe(true);
     expect(impact).toMatch(/^Five bookings without a card/);
   });
+
+  it('has how many orders each day lost, and how few Odile heard about', async () => {
+    const { impact, records: failed } = await rowsOf('failed-orders', 'failed_orders');
+    const { alert, explanation } = await loadIncident('failed-orders');
+    const lostOn = (day: string) => failed.filter(({ sent_at }) => String(sent_at).startsWith(day));
+    expect(lostOn('2026-12-14')).toHaveLength(4);
+    expect(lostOn('2026-12-15')).toHaveLength(2);
+    expect(impact).toMatch(/^Six orders .* four on Monday and two on Tuesday/);
+    expect(alert.message).toMatch(/^Two customers called today .* Three others .* yesterday/);
+
+    const { records: hours } = await rowsOf('failed-orders', 'orders_by_hour');
+    const busiest = hours.toSorted((a, b) => Number(b.orders) - Number(a.orders))[0];
+    expect(busiest?.failed).toBe(0);
+    expect(explanation).toContain(`busiest hour had ${busiest?.orders} of them`);
+  });
+
+  it('sent every order that failed to a server that had already stopped', async () => {
+    const { records: failed } = await rowsOf('failed-orders', 'failed_orders');
+    const { records: servers } = await rowsOf('failed-orders', 'servers');
+    const secondsLate = failed.map(({ sent_at, server }) => {
+      const stopped = servers.find((each) => each.server === server)?.stopped_at;
+      return (Date.parse(String(sent_at)) - Date.parse(String(stopped))) / 1_000;
+    });
+    expect(Math.min(...secondsLate)).toBeGreaterThan(0);
+    expect(Math.max(...secondsLate)).toBeLessThan(10);
+  });
 });

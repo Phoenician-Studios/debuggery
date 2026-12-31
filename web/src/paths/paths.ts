@@ -36,6 +36,8 @@ export const paths: readonly Path[] = [
       'lesson:system-queues',
       'incident:vanishing-names',
       'lesson:db-lost-updates',
+      'incident:failed-orders',
+      'lesson:system-rolling-deployments',
       'lesson:debug-fix-cause',
       'incident:frozen-bookings',
     ],
