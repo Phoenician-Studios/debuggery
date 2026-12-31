@@ -80,6 +80,6 @@ test.describe('with scripts blocked', () => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('On call');
     await expect(goOn(page, 'Reproducing a bug')).toBeVisible();
-    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(20);
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(22);
   });
 });
