@@ -56,7 +56,7 @@ A new server has the opposite problem. Its process is running, but it can't hand
 | Readiness | Can the server take requests? | It gets no new ones        |
 | Liveness  | Is it stuck?                  | Its container is restarted |
 
-That lesson shows why a readiness probe shouldn't check the database that all servers share: a problem there takes every server out of use. In a liveness probe, such a check is worse, because all the servers are restarted together. That doesn't repair the database, and it interrupts the requests that would have worked.
+That lesson shows why a readiness probe shouldn't check the database that all servers share: a problem there takes every server out of use. The Kubernetes documentation does allow it for a service that the application can't work without. It only helps when some of the servers can still reach that service. In a liveness probe, such a check is worse, because all the servers are restarted together. That doesn't repair the database, and it interrupts the requests that would have worked.
 
 The platform can start a new server first, and stop an old one only when the new one is ready. The example does that with a version that works, and then with one that hangs while it starts:
 

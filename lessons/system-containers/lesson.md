@@ -75,7 +75,7 @@ So check how your program decides how many threads to start. In Node.js, `os.cpu
 - **How much isolation you need.** For your own programs, a container is enough. If you run code that strangers send you, put a virtual machine around it.
 - **Whether you need containers yet.** One application on one server works without them. They're worth it once several people, servers or applications need the same setup.
 
-**Try it:** give the four previews a limit of 2, and then of 3. At which limit do the customers stop noticing that there are four of them?
+**Try it:** give the four previews a limit of 2, then 3 and then 4. Why do the customers still wait a little longer at 3?
 
 ## Explain it
 
