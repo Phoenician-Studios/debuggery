@@ -1,7 +1,7 @@
 {
   "id": "system-choosing-database",
   "track": "system-design",
-  "order": 18,
+  "order": 20,
   "stage": "putting-it-together",
   "designStep": 3,
   "buildsOn": ["system-estimating"],

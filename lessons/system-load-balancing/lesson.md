@@ -113,7 +113,7 @@ All three servers use that database. When it stops responding for a moment, they
 ## Trade-offs
 
 - **How many servers you can lose.** If three servers are 80% busy and one fails, the other two would have to be 120% busy. Leave enough room for that. [Queueing](/lessons/math-queues) shows why you need even more, because waiting times grow long before a server is full.
-- **How you stop a server.** Before a restart, stop sending it new requests and let it finish the ones it has. Otherwise every release interrupts a few.
+- **How you stop a server.** Before a restart, stop sending it new requests and let it finish the ones it has. Otherwise every release interrupts a few. [Rolling deployments](/lessons/system-rolling-deployments) goes through it step by step.
 - **How you start one.** A server that has just started has empty caches, so give it a small share of the requests at first.
 - **What happens when the load balancer fails.** If there's only one, the whole site goes down with it. A part like that is called a **single point of failure**. Load balancers that you rent from a cloud provider often run on several machines already. If you run your own, run two.
 - **Whether you need it yet.** One larger server is simpler than three, and it can handle more than many people expect. It can't restart without the site being down, though, and that's often the first good reason for a second one.

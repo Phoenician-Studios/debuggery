@@ -227,6 +227,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'running-in-production',
+        name: 'Running in production',
+        goal: 'Write a program that can be limited, stopped and replaced at any time.',
+        depth: 'everyday',
+      },
+      {
         id: 'when-data-is-in-two-places',
         name: 'When data is in two places',
         goal: 'Say which copy can be wrong, for how long, and who will notice.',

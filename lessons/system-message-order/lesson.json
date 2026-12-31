@@ -1,7 +1,7 @@
 {
   "id": "system-message-order",
   "track": "system-design",
-  "order": 15,
+  "order": 17,
   "stage": "when-data-is-in-two-places",
   "designStep": 5,
   "buildsOn": ["system-idempotency", "system-queues"],

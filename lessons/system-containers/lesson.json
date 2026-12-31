@@ -1,0 +1,24 @@
+{
+  "id": "system-containers",
+  "track": "system-design",
+  "order": 10,
+  "stage": "running-in-production",
+  "buildsOn": ["system-load-balancing"],
+  "designStep": 4,
+  "title": "Containers",
+  "summary": "What your program shares with others, what it loses, and what its limits do.",
+  "terms": [
+    "Docker",
+    "Kubernetes",
+    "image",
+    "registry",
+    "virtual machine",
+    "volume",
+    "OOMKilled",
+    "exit code 137",
+    "CPU throttling",
+    "requests and limits"
+  ],
+  "minutes": 11,
+  "concepts": ["containers"]
+}
