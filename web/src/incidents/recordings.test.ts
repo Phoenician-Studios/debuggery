@@ -128,4 +128,40 @@ describe('the numbers in an impact', () => {
     expect(refused.every(({ fields }) => fields.member === 'no')).toBe(true);
     expect(impact).toMatch(/^Five bookings without a card/);
   });
+
+  it('has how many orders each day lost, and how few Odile heard about', async () => {
+    const { impact, records: failed } = await rowsOf('failed-orders', 'failed_orders');
+    const { alert, explanation } = await loadIncident('failed-orders');
+    const lostOn = (day: string) => failed.filter(({ sent_at }) => String(sent_at).startsWith(day));
+    expect(lostOn('2026-12-14')).toHaveLength(4);
+    expect(lostOn('2026-12-15')).toHaveLength(2);
+    expect(impact).toMatch(/^Six orders .* four on Monday and two on Tuesday/);
+    expect(alert.message).toMatch(/^Two customers called today .* Three others .* yesterday/);
+
+    const { records: hours } = await rowsOf('failed-orders', 'orders_by_hour');
+    const busiest = hours.toSorted((a, b) => Number(b.orders) - Number(a.orders))[0];
+    expect(busiest?.failed).toBe(0);
+    expect(explanation).toContain(`busiest hour had ${busiest?.orders} of them`);
+  });
+
+  it('refused orders from the signal on, even while a server was finishing another one', async () => {
+    const { records: failed } = await rowsOf('failed-orders', 'failed_orders');
+    const { records: servers } = await rowsOf('failed-orders', 'servers');
+    const secondsAfter = (column: string) =>
+      failed.map(({ order_id, sent_at, server }) => {
+        const moment = servers.find((each) => each.server === server)?.[column];
+        const seconds = (Date.parse(String(sent_at)) - Date.parse(String(moment))) / 1_000;
+        return { order: order_id, server, seconds };
+      });
+    const afterSignal = secondsAfter('told_to_stop_at').map(({ seconds }) => seconds);
+    expect(Math.min(...afterSignal)).toBeGreaterThan(0);
+    expect(Math.max(...afterSignal)).toBeLessThan(10);
+
+    const stillFinishing = secondsAfter('stopped_at').filter(({ seconds }) => seconds < 0);
+    expect(stillFinishing).toHaveLength(1);
+    const { leads } = await loadIncident('failed-orders');
+    expect(leads.map(({ reply }) => reply).join('\n')).toContain(
+      `${stillFinishing[0]?.server} hadn't reached it yet when it refused ${stillFinishing[0]?.order}`,
+    );
+  });
 });

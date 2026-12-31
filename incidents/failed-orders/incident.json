@@ -1,0 +1,175 @@
+{
+  "id": "failed-orders",
+  "title": "A few orders fail, then none for hours",
+  "language": "typescript",
+  "stack": "Node, TypeScript, SQLite, a load balancer",
+  "difficulty": "medium",
+  "topics": ["graceful shutdown", "load balancers"],
+  "concepts": ["deployments", "load-balancing"],
+  "minutes": 15,
+  "alert": {
+    "from": "Odile, customer service",
+    "at": "2026-12-15T13:05:00Z",
+    "message": "Two customers called today because our website said \"Something went wrong\" when they sent their order. Three others had the same yesterday. They all tried again, and then it worked. In between, nobody complains for hours. It's our busiest week of the year for wreaths, so are we getting more orders than the website can handle?"
+  },
+  "guide": {
+    "logs": "What the shop's servers wrote down on Monday and Tuesday, oldest first. More than 12,000 orders went well, so the log only lists those from the 25 seconds before and after a failed one. SIGTERM is the signal that asks a program to stop.",
+    "filterExample": "shop-84a, or an order number",
+    "database": "What the load balancer and the platform recorded. The load balancer passes each order to one of three servers, and the platform starts and stops those servers. Click a server to see everything about it."
+  },
+  "show": ["src/server.ts", "src/orders.ts", "src/shutdown.ts", "src/platform.ts"],
+  "tables": {
+    "failed_orders": "The load balancer's record of the orders that got no response from a server. For each of them, it reported status 502 (Bad Gateway) to the website. This load balancer chooses one server for each order, and doesn't try another.",
+    "servers": "Every server since Friday's release. started_at is when the platform began to start it, and it's ready 12 seconds later. told_to_stop_at is when the platform sent it SIGTERM, and stopped_at is when its process ended. Exit code 0 means that it ended normally, and the platform didn't have to kill it. The three servers with null are still running.",
+    "orders_by_hour": "How many orders the load balancer passed on in each hour, and how many of them failed."
+  },
+  "leads": [
+    {
+      "file": "src/platform.ts",
+      "line": "gracePeriodMs: 60_000,",
+      "reply": "The grace period only matters to a server that's still running when it's over. Compare told_to_stop_at with stopped_at in the table servers: the slowest one needed 1.5 seconds. The 30 seconds before deploy 87 were already plenty."
+    },
+    {
+      "file": "src/platform.ts",
+      "line": "readyCheckEveryMs: 1_000,",
+      "reply": "An order that reaches a new server too early would fail in the same way, so this is worth checking. Look at the servers in failed_orders, though. Was any of them new at that moment?"
+    },
+    {
+      "file": "src/orders.ts",
+      "line": "await payments.charge(order);",
+      "reply": "The payment is the slowest step, so a server can be waiting for one when it's told to stop. shop-84a was, and it still saved W-22020 before it ended. The failed orders aren't in the log at all. How far did they get?"
+    },
+    {
+      "file": "src/orders.ts",
+      "line": "log.info('order received', { order: order.id });",
+      "reply": "This is the first thing that happens to an order, and shop-86c already had this line. It was sent two of the failed orders on Tuesday, but it never wrote that it received them. So what stopped them before they got here?"
+    },
+    {
+      "file": "src/shutdown.ts",
+      "line": "process.once('SIGTERM', () => {",
+      "reply": "You're very close. The server has to react to the signal, or the platform would kill it in the end. What does it do first, and what does that mean for an order that arrives a second later?"
+    },
+    {
+      "file": "src/shutdown.ts",
+      "line": "process.exit(0);",
+      "reply": "This is the right file, but this line only runs after the last open order is finished, so it interrupts nobody. And shop-84a hadn't reached it yet when it refused W-22023. Which line had already run?"
+    }
+  ],
+  "deploys": [
+    {
+      "id": "84",
+      "title": "Finish open orders before a server stops",
+      "author": "Marek",
+      "at": "2026-12-11T14:20:00Z"
+    },
+    {
+      "id": "85",
+      "title": "Show the delivery day on the receipt",
+      "author": "Ilse",
+      "at": "2026-12-14T11:36:15Z"
+    },
+    {
+      "id": "86",
+      "title": "Write down every order as soon as it arrives",
+      "author": "Marek",
+      "at": "2026-12-14T15:30:00Z"
+    },
+    {
+      "id": "87",
+      "title": "Give servers 60 seconds to stop instead of 30",
+      "author": "Ilse",
+      "at": "2026-12-15T09:45:00Z"
+    }
+  ],
+  "hints": [
+    "Start with orders_by_hour. Did orders fail in the busiest hours? Then compare the times in failed_orders with the deploys.",
+    "Take one failed order and look up its server in the table servers. When was that server told to stop, when did it stop, and when was the order sent to it?",
+    "Open src/shutdown.ts. After SIGTERM, the load balancer needs up to 10 seconds until it stops sending orders to a server. What does server.close do to an order that arrives in that time?"
+  ],
+  "fixes": [
+    {
+      "id": "wait-then-close",
+      "summary": "Go on taking orders for 15 seconds after the signal, and close the server then.",
+      "snippet": "process.once('SIGTERM', async () => {\n  await clock.sleep(15_000);\n  server.close(end);\n});",
+      "correct": true,
+      "result": "Every order that the load balancer still sends gets a response. After 15 seconds no new ones come, so closing the server turns nobody away. The number is right for this shop only, because its load balancer needs up to 10 seconds. Measure yours, and check that the wait and the last open orders fit into the grace period. The release that brings this fix can still lose a few orders, because the servers that it stops don't have it yet. The next one shows whether it works."
+    },
+    {
+      "id": "close-then-wait",
+      "summary": "Close the server, and keep its process running for another 15 seconds.",
+      "snippet": "process.once('SIGTERM', async () => {\n  server.close();\n  await clock.sleep(15_000);\n  process.exit(0);\n});",
+      "correct": false,
+      "result": "The same orders would fail. server.close stops accepting connections immediately, so the process would run for 15 more seconds without taking a single order. shop-84a already refused one while it was still running. The wait has to come first."
+    },
+    {
+      "id": "not-ready-first",
+      "summary": "Let /ready report 503 as soon as the signal comes, and close the server right after.",
+      "snippet": "process.once('SIGTERM', () => {\n  readiness.isReady = false;\n  server.close(end);\n});",
+      "correct": false,
+      "result": "The same orders would fail. The platform already takes the server off the load balancer's list when it sends the signal, so /ready tells it nothing new. The list needs up to 10 seconds to change either way, and the server is closed by then."
+    },
+    {
+      "id": "undo-friday",
+      "summary": "Undo deploy 84, so that a server ends as soon as the signal comes.",
+      "snippet": "process.once('SIGTERM', () => {\n  process.exit(0);\n});",
+      "correct": false,
+      "result": "More orders would fail. The load balancer would still send some to servers that are gone, and the orders that a server is working on would be cut off as well. Some customers could have paid by then for an order that's never saved. Deploy 84 fixed that part."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "release-test",
+      "summary": "Add a test that sends orders during a release, and fails if one of them is lost.",
+      "worth": "best",
+      "tradeoff": "It would have shown that deploy 84 only solves half of the problem. It also finds other causes, such as a new server that gets orders too early. But it needs a real load balancer, because that's where the delay is, so somebody has to maintain an environment that works like production."
+    },
+    {
+      "id": "try-another",
+      "summary": "Let the load balancer try another server when a connection is refused.",
+      "worth": "helps",
+      "tradeoff": "It would have saved all six orders, even without the fix, and it also helps when a server crashes. nginx does this by default. It's safe here, because an order whose connection was refused never reached a server, so nobody can have been charged for it. But it doesn't show that servers close too early, and it can't save an order that a server had already received, so have the test as well."
+    },
+    {
+      "id": "website-resends",
+      "summary": "Let the website send a failed order again by itself.",
+      "worth": "weak",
+      "tradeoff": "Customers would rarely see this error again. But the website can't tell an order that never arrived from one that failed after the payment, and sending that one again charges the customer twice. That's only safe if the payment provider gets an idempotency key with every charge, and here it doesn't."
+    },
+    {
+      "id": "at-night",
+      "summary": "Only release at night, when there are hardly any orders.",
+      "worth": "weak",
+      "tradeoff": "At 3 a.m. there were 7 orders in an hour instead of 600, so a release would rarely hit one. But if it goes wrong, everybody is asleep, and an urgent fix can't wait until night. A platform also stops servers for other reasons, for example to move them to another machine."
+    }
+  ],
+  "impact": "Six orders failed during three releases, four on Monday and two on Tuesday. Nobody was charged for them, because they never reached the shop. One customer didn't call.",
+  "explanation": "When the platform replaces a server, two things start at the same moment: the server gets SIGTERM, and the load balancer is told to take it off its list. Neither waits for the other. The server stopped accepting connections immediately, but the load balancer needed up to 10 seconds. Until then it went on sending orders to a server that had closed.\n\nNothing was listening on that server anymore, so those connections were refused and the orders never reached the shop's code. That's why its log doesn't mention them, not even after deploy 86. Only the load balancer knew about them. When a request is missing from a service's log, look at whatever stands in front of that service.\n\nDeploy 84 solved a different problem. Before it, a server ended in the middle of its open orders. Finishing them is called a graceful shutdown, and the log shows two servers that did it. But it starts too early here, while the load balancer is still sending new orders.\n\nIt wasn't the number of orders either. Monday's busiest hour had 992 of them, and none failed.",
+  "bestPractice": "The order of the steps matters: go on taking requests until the load balancer has stopped sending them, then close the server, finish the open requests and end the process. All of it has to fit into the grace period.\n\nIn Kubernetes, you can wait without changing the code. A preStop hook with a sleep runs before SIGTERM is sent, and the server works as usual during that time.\n\nAlso send an alert when the load balancer reports status 502. The shop's own log can't tell you about requests that it never received.",
+  "timeline": [
+    {
+      "at": "2026-12-11T14:20:00Z",
+      "text": "Deploy 84 lets a server finish its open orders before it ends. New ones are still turned away as soon as it's told to stop."
+    },
+    {
+      "at": "2026-12-14T11:36:27Z",
+      "text": "The release of deploy 85 is the first to stop servers with that code. shop-84a closes, and refuses W-22023 while it's still finishing another order."
+    },
+    {
+      "at": "2026-12-14T15:30:45Z",
+      "text": "Three more orders fail during the release of deploy 86. The last one is sent to shop-85c almost 10 seconds after it stopped."
+    },
+    {
+      "at": "2026-12-14T20:00:00Z",
+      "text": "The busiest hour begins. The shop takes 992 orders, and none of them fails."
+    },
+    {
+      "at": "2026-12-15T09:45:45Z",
+      "text": "Two orders fail during the release of deploy 87. Its longer grace period changes nothing, because no server needs it."
+    },
+    {
+      "at": "2026-12-15T13:05:00Z",
+      "text": "Odile has heard from five customers, and asks."
+    }
+  ],
+  "lessons": ["system-rolling-deployments", "system-load-balancing"]
+}
