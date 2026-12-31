@@ -33,11 +33,11 @@
     },
     {
       "id": "searches-for-every-parent",
-      "why": "it searches the list for the parent of each reply, so a long list takes seconds"
+      "why": "it searches the list for the parent of each reply, so a long list takes too long"
     },
     {
       "id": "searches-for-every-post",
-      "why": "it goes through the whole list to find the replies to each post, so a long list takes seconds"
+      "why": "it goes through the whole list to find the replies to each post, so a long list takes too long"
     }
   ]
 }
