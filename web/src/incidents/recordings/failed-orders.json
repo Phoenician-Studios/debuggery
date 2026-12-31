@@ -116,7 +116,7 @@
   "preventions": [
     {
       "id": "release-test",
-      "summary": "Add a test that sends orders during a release, and fails if one of them gets no response.",
+      "summary": "Add a test that sends orders during a release, and fails if one of them is lost.",
       "worth": "best",
       "tradeoff": "It would have shown that deploy 84 only solves half of the problem. It also finds other causes, such as a new server that gets orders too early. But it needs a real load balancer, because that's where the delay is, so somebody has to maintain an environment that works like production."
     },

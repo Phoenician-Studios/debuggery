@@ -124,7 +124,7 @@ it('opens a path with nothing done, and then where this player is', async () => 
   expect(screen.getByRole('link', { name: /^Start with Reproducing a bug/ })).toBeInTheDocument();
 
   expect(await open('/paths/on-call')).toEqual([]);
-  expect(screen.getByText(/^1 of 20 done/)).toBeInTheDocument();
+  expect(screen.getByText(/^1 of 22 done/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /^Continue with Logging/ })).toBeInTheDocument();
 });
 

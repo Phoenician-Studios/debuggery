@@ -46,7 +46,7 @@ describe('Learn', () => {
     const onCall = () =>
       within(screen.getByRole('region', { name: 'Paths' })).getAllByRole('link')[0];
     expect(onCall()).toHaveAttribute('href', pathHref('on-call'));
-    expect(onCall()).toHaveTextContent(/1 of 20 done/);
+    expect(onCall()).toHaveTextContent(/1 of 22 done/);
     await userEvent.type(screen.getByRole('searchbox'), 'closures');
     expect(onCall()).toBeInTheDocument();
   });
