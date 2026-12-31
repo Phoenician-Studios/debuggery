@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { lensFor, project, type FreeArea, type Lens } from './camera.ts';
 import { galaxies } from './galaxies.ts';
 import type { Box } from './placeNames.ts';
-import { layoutOf, nameNudge, signalPosition, signalRoom, type MapLayout } from './signals.ts';
+import {
+  layoutOf,
+  nameNudge,
+  signaledOnMap,
+  signalPosition,
+  signalRoom,
+  type MapLayout,
+} from './signals.ts';
 import { distance } from './vec3.ts';
 import { poseFor } from './views.ts';
 
@@ -139,6 +146,34 @@ describe('signalPosition', () => {
 
   it('has nowhere to put more than that', () => {
     expect(signalPosition(signalRoom, 'wide')).toBeUndefined();
+  });
+});
+
+describe('signaledOnMap', () => {
+  const incidents = ['easy', 'medium', 'hard', 'harder'].map((id) => ({ id }));
+  const shown = (resolved: readonly string[], room = 2) =>
+    signaledOnMap(incidents, ({ id }) => resolved.includes(id), room).map(({ id }) => id);
+
+  it('shows every incident when there is room, resolved or not', () => {
+    expect(shown(['easy'], 4)).toEqual(['easy', 'medium', 'hard', 'harder']);
+  });
+
+  it('shows the first ones when there are too many', () => {
+    expect(shown([])).toEqual(['easy', 'medium']);
+  });
+
+  it('gives the spot of a resolved incident to one that waits, and moves no other', () => {
+    expect(shown(['easy'])).toEqual(['hard', 'medium']);
+    expect(shown(['medium'])).toEqual(['easy', 'hard']);
+    expect(shown(['easy', 'medium'])).toEqual(['hard', 'harder']);
+  });
+
+  it('passes over one that was resolved while it waited', () => {
+    expect(shown(['easy', 'hard'])).toEqual(['harder', 'medium']);
+  });
+
+  it('goes back to the first ones when all are resolved', () => {
+    expect(shown(['easy', 'medium', 'hard', 'harder'])).toEqual(['easy', 'medium']);
   });
 });
 

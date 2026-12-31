@@ -51,6 +51,21 @@ const spots: Readonly<Record<MapLayout, readonly Vec3[]>> = {
 /** How many Incidents the map has room for. */
 export const signalRoom = spots.wide.length;
 
+/**
+ * The Incidents on the map, each at the index of its spot. When there are more than fit, the first
+ * ones get a spot, and the ones that wait take over the spots of those the player has resolved.
+ */
+export function signaledOnMap<Incident>(
+  incidents: readonly Incident[],
+  isResolved: (incident: Incident) => boolean,
+  room = signalRoom,
+): readonly Incident[] {
+  const waiting = incidents.slice(room).filter((incident) => !isResolved(incident));
+  return incidents
+    .slice(0, room)
+    .map((incident) => (isResolved(incident) ? (waiting.shift() ?? incident) : incident));
+}
+
 /** Where an Incident's signal comes from. Undefined when the map is full. */
 export function signalPosition(index: number, layout: MapLayout): Vec3 | undefined {
   return spots[layout][index];
