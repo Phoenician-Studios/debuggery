@@ -14,7 +14,14 @@ import { nameOffset, nudgeOffButtons, placeNames, type Box, type NameSlot } from
 import { RestPacer } from './restPacer.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
-import { layoutOf, nameNudge, signalPosition, signalRoom, type MapLayout } from './signals.ts';
+import {
+  layoutOf,
+  nameNudge,
+  signaledOnMap,
+  signalPosition,
+  signalRoom,
+  type MapLayout,
+} from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -50,8 +57,6 @@ const ignitionDelay = 1.2;
 const resetTime = 700;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
-/** The star index lists every Incident. The map shows as many as it has room for. */
-const signaled = incidents.slice(0, signalRoom);
 
 /** Outlives the map, so a slow device doesn't have to show again that it's slow on each visit. */
 const restPacer = new RestPacer();
@@ -76,7 +81,10 @@ export function GalaxyMap({
   onOpenConstellation,
   onArrive,
 }: GalaxyMapProps) {
-  const nextIncident = signaled.find(({ id }) => bestScores[id] === undefined);
+  // The star index lists every Incident. The map shows as many as it has room for.
+  const isResolved = ({ id }: { id: string }) => bestScores[id] !== undefined;
+  const signaled = signaledOnMap(incidents, isResolved);
+  const nextIncident = incidents.find((incident) => !isResolved(incident));
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -257,22 +265,23 @@ export function GalaxyMap({
               <span className="map-galaxy__name">{galaxy.name}</span>
             </a>
           ))}
-          {signaled.map(({ id, title, difficulty }) => {
-            const isResolved = bestScores[id] !== undefined;
+          {signaled.map((incident, spot) => {
+            const { id, title, difficulty } = incident;
             return (
+              // The map places the element of each spot, whichever Incident is in it.
               <a
-                key={id}
+                key={spot}
                 className="map-signal"
-                data-signal={id}
+                data-signal={spot}
                 data-shown={view.kind === 'universe'}
-                data-resolved={isResolved}
+                data-resolved={isResolved(incident)}
                 data-next={id === nextIncident?.id}
                 href={incidentHref(id)}
                 style={{ color: difficultyColors[difficulty] }}
                 tabIndex={-1}
                 draggable={false}
               >
-                <SignalGlyph difficulty={difficulty} isResolved={isResolved} />
+                <SignalGlyph difficulty={difficulty} isResolved={isResolved(incident)} />
                 <span className="map-signal__name">{title}</span>
               </a>
             );
@@ -373,9 +382,9 @@ function overlayPlacer(
     element: find('constellation', `${galaxy.id}/${constellation.id}`),
   }));
   const galaxyLinks = galaxies.map((galaxy) => ({ galaxy, element: find('galaxy', galaxy.id) }));
-  const signals = signaled.map(({ id }, index) => ({
+  const signals = Array.from({ length: signalRoom }, (_, index) => ({
     index,
-    element: find('signal', id),
+    element: find('signal', String(index)),
   }));
   const lines = [...overlay.querySelectorAll<SVGLineElement>('[data-line]')].map((element) => ({
     element,

@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
+import { signalRoom } from './signals.ts';
 import { required } from '../test/required.ts';
 
 const homeLevels = recordings.filter(({ language }) =>
@@ -81,7 +82,7 @@ describe('the universe', () => {
     }
   });
 
-  it('lists incidents after the galaxies, and puts a signal on the map for each', async () => {
+  it('lists incidents after the galaxies, and puts signals on the map for as many as fit', async () => {
     const incident = required(incidents[0], 'an incident');
     const { container, unmount } = render(<BugHuntHere store={inMemoryStore()} />);
     const list = within(screen.getByRole('region', { name: 'Incidents' }));
@@ -90,13 +91,13 @@ describe('the universe', () => {
     expect(link).toHaveTextContent(`About ${incident.minutes} min`);
     const signals = [...container.querySelectorAll('.map-signal')];
     expect(signals.map((signal) => signal.getAttribute('href'))).toEqual(
-      incidents.map(({ id }) => incidentHref(id)),
+      incidents.slice(0, signalRoom).map(({ id }) => incidentHref(id)),
     );
     expect(signals[0]).toHaveAttribute('data-resolved', 'false');
     await expectNoAxeViolations(container);
     unmount();
 
-    const { container: later } = render(<BugHuntHere store={storeWithSolved([incident])} />);
+    const { container: later } = render(<BugHuntHere store={storeWithSolved(incidents)} />);
     expect(screen.getByRole('link', { name: new RegExp(incident.title) })).toHaveTextContent(
       'Best: 80/100',
     );
