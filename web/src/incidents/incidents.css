@@ -534,6 +534,13 @@
   }
 }
 
+/* The notes and the hints are in a column beside the evidence that stays in view. */
+@media (min-width: 64rem) {
+  .incident__trip {
+    display: none;
+  }
+}
+
 @media (width < 64rem) {
   .incident {
     display: flex;
@@ -554,6 +561,34 @@
     padding: 0.6rem var(--edge);
     border-top: 1px solid var(--line);
     background: var(--space);
+  }
+
+  /* The score and the button share a row, with what happened last under them. */
+  .incident__status {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .incident__status .incident__trip {
+    padding-inline: 0.75rem;
+    font-size: inherit;
+  }
+
+  .incident__status .feedback {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+  }
+
+  .workspace__desk > .incident__trip {
+    align-self: start;
+    margin-top: 1.5rem;
+  }
+
+  .notes .part-heading {
+    scroll-margin-top: 1.5rem;
   }
 
   /* The question about the selected line takes its place until it's answered. */

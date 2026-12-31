@@ -42,6 +42,7 @@ import { StartOver } from './StartOver.tsx';
 import { QueryPlans } from './QueryPlans.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
+import { useNotesTrip } from './useNotesTrip.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
 import { Workspace } from '../workspace/Workspace.tsx';
@@ -92,6 +93,7 @@ export function IncidentScreen({
   const isNewStage = stage !== firstStage;
   const score = currentScore(investigation);
   const statusRef = useRef<HTMLDivElement>(null);
+  const { buttonRef, notesRef, evidenceRef, goToNotes, goBack } = useNotesTrip();
   const triedFix = latestFix(incident, investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
@@ -225,6 +227,16 @@ export function IncidentScreen({
                 <p className="incident__score">
                   Score if you solve it now: <strong>{score}</strong>
                 </p>
+                {stage === 'find-the-cause' && (
+                  <button
+                    ref={buttonRef}
+                    type="button"
+                    className="button button--quiet incident__trip"
+                    onClick={goToNotes}
+                  >
+                    Notes and hints
+                  </button>
+                )}
                 <p role="status" className="feedback">
                   {/* A new element per move, so two of the same in a row are both announced. */}
                   <span
@@ -246,6 +258,7 @@ export function IncidentScreen({
             />
             {stage !== 'resolved' && (
               <Notes
+                headingRef={notesRef}
                 notes={notes}
                 onChange={(newNotes) => {
                   setNotes(newNotes);
@@ -257,11 +270,20 @@ export function IncidentScreen({
               <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
             )}
             {stage === 'find-the-cause' && (
-              <HintList
-                hints={incident.hints}
-                openedCount={investigation.hintsOpened}
-                onOpen={() => dispatch({ type: 'open-hint' })}
-              />
+              <>
+                <HintList
+                  hints={incident.hints}
+                  openedCount={investigation.hintsOpened}
+                  onOpen={() => dispatch({ type: 'open-hint' })}
+                />
+                <button
+                  type="button"
+                  className="button button--quiet incident__trip"
+                  onClick={goBack}
+                >
+                  Back to the evidence
+                </button>
+              </>
             )}
             {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
           </>
@@ -280,7 +302,7 @@ export function IncidentScreen({
             />
           )}
           <section aria-labelledby="evidence-heading">
-            <h2 id="evidence-heading" className="visually-hidden">
+            <h2 id="evidence-heading" className="visually-hidden" ref={evidenceRef} tabIndex={-1}>
               Evidence
             </h2>
             <FollowBar {...following} />
