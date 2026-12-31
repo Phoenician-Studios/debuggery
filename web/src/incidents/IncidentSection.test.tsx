@@ -47,6 +47,27 @@ describe('an incident', () => {
     expect(within(pins).getAllByRole('listitem')).toHaveLength(2);
   });
 
+  it('leads from the evidence to the notes, and back to the same place', async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    const { user } = await openIncident();
+    const toNotes = screen.getByRole('button', { name: 'Notes and hints' });
+    vi.stubGlobal('scrollY', 1500);
+    await user.click(toNotes);
+    expect(screen.getByRole('heading', { name: 'What do you think is going on?' })).toHaveFocus();
+
+    vi.stubGlobal('scrollY', 4000);
+    await user.click(screen.getByRole('button', { name: 'Back to the evidence' }));
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 1500);
+    expect(toNotes).toHaveFocus();
+  });
+
+  it('leads to the start of the evidence when the player scrolled to the notes', async () => {
+    const { user } = await openIncident();
+    await user.click(screen.getByRole('button', { name: 'Back to the evidence' }));
+    expect(screen.getByRole('heading', { name: 'Evidence' })).toHaveFocus();
+  });
+
   // One test each, because an axe check of this much evidence is slow.
   it('has accessible logs', async () => {
     const { container } = await openIncident();
@@ -76,7 +97,7 @@ describe('an incident', () => {
       },
     ],
     ['a note', (user) => user.type(screen.getByLabelText('What do you think is going on?'), 'x')],
-    ['a hint', (user) => user.click(screen.getByRole('button', { name: /hint/i }))],
+    ['a hint', (user) => user.click(screen.getByRole('button', { name: 'Show a hint' }))],
     [
       'a selected line',
       async (user) => {

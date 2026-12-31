@@ -90,3 +90,32 @@ test('names the columns of a table that are cut off, and shows them on a press',
   await expectNoAxeViolations(page);
   await expectNoSidewaysScroll(page);
 });
+
+test('leads from deep in the code to the notes and hints, and back to the same place', async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/incidents/missing-boxes');
+  await page.getByRole('tab', { name: 'Code' }).click();
+  await stylesAndFonts(page);
+  const toNotes = page.getByRole('button', { name: 'Notes and hints' });
+  const hint = page.getByRole('button', { name: 'Show a hint' });
+
+  if (!isMobile) {
+    // The notes and hints are beside the evidence.
+    await expect(hint).toBeVisible();
+    await expect(toNotes).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Back to the evidence' })).toBeHidden();
+    return;
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect(hint).not.toBeInViewport();
+  await toNotes.click();
+  await expect(hint).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Back to the evidence' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1200);
+  await expect(toNotes).toBeFocused();
+});
