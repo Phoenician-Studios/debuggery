@@ -13,12 +13,15 @@ test('blocks a script from another site', async ({ page, pageErrors }) => {
   expect(pageErrors.splice(0)).toEqual([expect.stringContaining(elsewhere)]);
 });
 
-test('sends the headers that keep other sites out', async ({ request }) => {
+test('sends the headers that keep other sites out, and every visit on HTTPS', async ({
+  request,
+}) => {
   const headers = (await request.get('/')).headers();
   expect(headers).toMatchObject({
     'x-content-type-options': 'nosniff',
     'x-frame-options': 'DENY',
     'referrer-policy': 'strict-origin-when-cross-origin',
+    'strict-transport-security': 'max-age=31536000',
   });
   expect(headers).not.toHaveProperty('x-robots-tag');
 });

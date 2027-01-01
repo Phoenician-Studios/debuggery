@@ -35,8 +35,8 @@ export function PrivacyDetails() {
         </p>
       )}
       <p>
-        To stop floods, Cloudflare counts how many messages and counts come from your IP address in
-        a minute. We don’t store the address.
+        To stop floods, Cloudflare counts how many requests come to our API from your IP address,
+        and from your account if you have one, in a minute. We don’t store the address.
       </p>
 
       <h2>If you sign in with GitHub or Google</h2>

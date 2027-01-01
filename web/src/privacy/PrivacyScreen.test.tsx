@@ -38,6 +38,7 @@ describe('PrivacyScreen', () => {
     expect(screen.getByText(/^We count how many accounts there are/)).toBeVisible();
     expect(screen.getByText(/we may copy it to our task list in Jira/)).toBeVisible();
     expect(screen.getByText(/whether we’ve dealt with it/)).toBeVisible();
+    expect(screen.getByText(/^To stop floods/)).toHaveTextContent(/We don’t store the address\.$/);
   });
 
   it('mentions crashes only while the site counts them', () => {

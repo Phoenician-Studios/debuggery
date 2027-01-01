@@ -17,6 +17,12 @@ export interface Env {
   EMAIL: SendEmail;
   /** Who hears about new messages. Without it, nobody does. */
   NOTICE_ADDRESS?: string;
+  /** Slows down one address that keeps calling the API, whatever it asks for. */
+  API_LIMIT: RateLimit;
+  /** Slows down one address that keeps signing in. Signing in once takes two requests. */
+  SIGN_IN_LIMIT: RateLimit;
+  /** Slows down one account that keeps changing what we've saved for it. */
+  ACCOUNT_LIMIT: RateLimit;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
   /** Slows down one address that keeps counting plays. */

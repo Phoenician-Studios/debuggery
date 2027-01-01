@@ -112,20 +112,25 @@ test('says what to do when the download fails, and then does it', async ({ page 
   await expect(page.getByText(/^All \d+ tests pass/)).toBeVisible();
 });
 
-test('keeps the Worker that runs queries from making requests', async ({ page, pageErrors }) => {
+test('keeps the Worker that runs queries on its own', async ({ page, pageErrors }) => {
+  const elsewhere = 'https://elsewhere.example/script.js';
+  await page.route(elsewhere, (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: 'export const from = "elsewhere";',
+    }),
+  );
   await page.goto(address);
   const starting = page.waitForEvent('worker', (worker) => /\/worker-/.test(worker.url()));
   await run(page, solution);
   const worker = await starting;
   await expect(page.getByText(/^All \d+ tests pass/)).toBeVisible();
-  expect(
-    await worker.evaluate(() =>
-      fetch('/api/health').then(
-        () => 'answered',
-        () => 'blocked',
-      ),
-    ),
-  ).toBe('blocked');
+
+  const outcomeOf = (attempt: string) =>
+    worker.evaluate<string>(`${attempt}.then(() => 'worked', () => 'blocked')`);
+  expect(await outcomeOf("fetch('/api/health')")).toBe('blocked');
+  expect(await outcomeOf(`import('${elsewhere}')`)).toBe('blocked');
   // The browser says why. Those are the only errors.
-  expect(pageErrors.splice(0).filter((error) => !error.includes('connect-src'))).toEqual([]);
+  expect(pageErrors.splice(0).filter((error) => !/default-src|script-src/.test(error))).toEqual([]);
 });

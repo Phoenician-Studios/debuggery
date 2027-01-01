@@ -7,7 +7,7 @@ let database: Promise<PGlite> | undefined;
 
 /**
  * The Worker's side of `runQuery`. It's a file named `worker`, like the one that runs TypeScript,
- * because `_headers` finds both by that name and stops them from making requests.
+ * because `_headers` finds both by that name and stops them from loading anything.
  */
 self.addEventListener('message', ({ data: { project, postgres } }: MessageEvent<QueryRequest>) => {
   if (postgres) database = start(postgres);

@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted, `production` branch replaced by 0065   |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
-| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043, 0054 and 0055        |
+| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043, 0054, 0055 and 0077  |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted, Problems changed by 0068               |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
@@ -78,3 +78,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0074](0074-versions-can-print-different-things.md)           | The versions of an example can print different things                            | Accepted                                         |
 | [0075](0075-a-path-goes-across-tracks-to-one-skill.md)        | A Path goes across Tracks to one skill                                           | Accepted, point 4 changed by 0076                |
 | [0076](0076-pages-follow-the-path-somebody-is-on.md)          | Pages follow the Path somebody is on                                             | Accepted                                         |
+| [0077](0077-every-call-to-the-api-has-a-limit.md)             | Every call to the API has a limit                                                | Accepted                                         |

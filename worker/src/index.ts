@@ -1,6 +1,7 @@
 import { adminPath, isAdminPath, requireAdmin } from './adminGate.ts';
 import type { Env } from './env.ts';
 import { HandledError } from './handledError.ts';
+import { limitAddress } from './limits.ts';
 import { describeError, logRequest } from './requestLog.ts';
 import { matchRoute, type Match } from './routes.ts';
 import { jobFor } from './schedule.ts';
@@ -13,32 +14,44 @@ interface Outcome {
 
 async function respond(request: Request, env: Env): Promise<Outcome> {
   const path = new URL(request.url).pathname;
-  if (isAdminPath(path)) {
+  const match = matchRoute(request.method, path);
+  const isAdmin = isAdminPath(path);
+  try {
+    // Before anything reads the database.
+    await limitAddress(request, env.API_LIMIT);
     // Before the routes, so that nobody else can tell which ones there are.
-    try {
-      await requireAdmin(request, env);
-    } catch (error) {
-      return failedOutcome(adminPath, error);
-    }
+    if (isAdmin) await requireAdmin(request, env);
+  } catch (error) {
+    return failedOutcome(isAdmin ? adminPath : nameOf(match), error);
   }
-  return runRoute(request, env, matchRoute(request.method, path));
+  return runRoute(request, env, match);
+}
+
+/** What the log calls a route. It never has an address that the site doesn't know. */
+function nameOf(match: Match): string {
+  switch (match.kind) {
+    case 'found':
+      return match.route.path;
+    case 'wrong-method':
+      return match.path;
+    case 'unknown':
+      return 'unknown';
+  }
 }
 
 async function runRoute(request: Request, env: Env, match: Match): Promise<Outcome> {
-  if (match.kind === 'unknown') {
-    return { route: 'unknown', response: failure(404, 'not-found') };
-  }
+  const route = nameOf(match);
+  if (match.kind === 'unknown') return { route, response: failure(404, 'not-found') };
   if (match.kind === 'wrong-method') {
     const response = failure(405, 'method-not-allowed');
     response.headers.set('Allow', match.allowed.join(', '));
-    return { route: match.path, response };
+    return { route, response };
   }
 
-  const { path, handle } = match.route;
   try {
-    return { route: path, response: await handle(request, env) };
+    return { route, response: await match.route.handle(request, env) };
   } catch (error) {
-    return failedOutcome(path, error);
+    return failedOutcome(route, error);
   }
 }
 
