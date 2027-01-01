@@ -29,6 +29,7 @@ const saved = {
   bestScores: {},
   openedGalaxies: [],
   solvedProblems: ['mailing-batches'],
+  standing: 'read-only',
 };
 
 describe('a limited account', () => {

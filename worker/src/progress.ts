@@ -4,6 +4,7 @@ import {
   progressUpdateSchema,
   unknownIds,
   type ProgressUpdate,
+  type SyncAnswer,
 } from '../../shared/progress.ts';
 import type { Env } from './env.ts';
 import { refusal } from './handledError.ts';
@@ -16,11 +17,11 @@ export const syncProgress = playerRoute(
   ['active', 'read-only'],
   async (request, env, { player, standing }) => {
     const update = await readUpdate(request, env);
-    return Response.json(
+    const saved =
       standing === 'read-only'
         ? await readProgress(env.DB, player.id)
-        : await mergeProgress(env.DB, player.id, update),
-    );
+        : await mergeProgress(env.DB, player.id, update);
+    return Response.json({ ...saved, standing } satisfies SyncAnswer);
   },
 );
 

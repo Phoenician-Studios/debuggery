@@ -20,7 +20,7 @@ function fakeAccount() {
     catalog: async () => ({ levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] }),
     sync: async ({ lastResetId: seen, ...progress }) => {
       if (seen === null || seen === lastResetId) addProgress(store, progress);
-      return saved();
+      return { ...saved(), standing: 'active' };
     },
     reset: async (resetId) => {
       if (!resets.has(resetId)) {

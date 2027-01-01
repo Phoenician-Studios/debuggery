@@ -149,10 +149,15 @@ describe('A read-only account', () => {
       solvedProblems: ['chunk', 'unique'],
     });
     expect(answer.status).toBe(200);
-    expect(await answer.json()).toMatchObject({ playerId: 1, solvedProblems: ['chunk'] });
+    expect(await answer.json()).toMatchObject({
+      playerId: 1,
+      solvedProblems: ['chunk'],
+      standing: 'read-only',
+    });
     await setStanding('active');
     expect(await (await call('/api/progress', cookie, nothingNew)).json()).toMatchObject({
       solvedProblems: ['chunk'],
+      standing: 'active',
     });
   });
 

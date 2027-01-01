@@ -1,3 +1,4 @@
+import type { Standing } from '../../../shared/standing.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 import { addProgress, onlyKnown, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
@@ -5,13 +6,14 @@ import { isSameRecord, loadSyncRecord, saveSyncRecord, type AccountRef } from '.
 
 /**
  * Brings this browser and the player's account to the same progress. For each Level the higher
- * score wins, unless the player has reset since: then whatever came before the reset goes.
+ * score wins, unless the player has reset since: then whatever came before the reset goes. Answers
+ * what the account may do now, because an admin can have changed that.
  */
 export async function syncProgress(
   store: KeyValueStore,
   api: ProgressApi,
   account: AccountRef,
-): Promise<void> {
+): Promise<Standing> {
   const catalog = await api.catalog();
   const lastResetId = await sendPendingReset(store, api, account);
 
@@ -27,6 +29,7 @@ export async function syncProgress(
   if (lastResetId !== null && saved.lastResetId !== lastResetId) replaceProgress(store, saved);
   else addProgress(store, saved);
   rememberPlayer(store, account, saved.lastResetId);
+  return saved.standing;
 }
 
 /** Returns the last reset this browser knows of for the player, or null if it's never synced. */

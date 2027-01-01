@@ -72,11 +72,13 @@ export function useAccount(store: KeyValueStore): Account {
       work.current.isRunning = true;
       setSaveStatus('saving');
       try {
+        let standing;
         do {
           work.current.isWaiting = false;
-          await syncProgress(store, progressApi, player);
+          standing = await syncProgress(store, progressApi, player);
         } while (work.current.isWaiting);
-        setSaveStatus(player.standing === 'active' ? 'saved' : 'limited');
+        setSaveStatus(standing === 'active' ? 'saved' : 'limited');
+        if (standing !== player.standing) setSession(withPlayer({ standing }));
         setStoreVersion((version) => version + 1);
       } catch (error) {
         setSaveStatus(error instanceof BlockedError ? 'limited' : 'waiting');

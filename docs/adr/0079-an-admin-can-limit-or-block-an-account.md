@@ -35,4 +35,4 @@ We considered deciding it automatically, from the number of refused requests. A 
 - It slows somebody down and doesn't keep them out. The same person can have an account with GitHub and another with Google, or make a new one.
 - Once a provider's client secret changes, the site can't recognize the accounts that were deleted before. Whoever changes it has to know that those limits are gone. Accounts that weren't deleted keep theirs.
 - An account that nobody uses for two years is deleted by the daily clean-up, and its standing with it.
-- A page that was open when its account became read-only says so after the next load. Nothing is saved in the meantime.
+- A page that's open when the standing changes shows it with the next save, or when it's loaded again.
