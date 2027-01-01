@@ -364,7 +364,9 @@ Set it in Cloudflare, on that site's Worker, under Settings > Variables and Secr
 
 Every address under `/api/admin` is behind the same gate (`worker/src/adminGate.ts`), so a new route there needs no check of its own.
 
-`web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
+Every route of the API has a limit for one address, and everything that changes an account has one for that account ([0077](docs/adr/0077-every-call-to-the-api-has-a-limit.md)). The numbers are in `wrangler.jsonc`. In the Worker's logs, a request that was turned away has status 429, or the error `One address signed in too often`.
+
+`web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, browsers only open it over HTTPS, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own: it can run, and load nothing. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
 
 Files in `/assets` have a hash in their name, but browsers still ask whether they've changed. Don't tell browsers to keep them for good. For a moment after a release, Cloudflare can answer a request for a new file with the home page, and a browser would hold on to that too.
 

@@ -5,6 +5,7 @@ import type { Env } from './env.ts';
 import { github } from './github.ts';
 import { google } from './google.ts';
 import { HandledError } from './handledError.ts';
+import { isAddressOver } from './limits.ts';
 import { playerRoute, renew } from './playerRoute.ts';
 import type { OAuthApp, SignInProvider } from './provider.ts';
 import type { Handler } from './routes.ts';
@@ -51,6 +52,7 @@ export function beginSignIn(provider: SignInProvider): Handler {
     requireSameOrigin(request);
     const form = await request.formData().catch(() => null);
     const page = pageToReturnTo(form?.get('page'));
+    await limitSignIns(request, env, page);
     const app = oauthApp(provider, request, env);
     if (!app) return backToSite(failedAt(page));
 
@@ -74,6 +76,7 @@ export function finishSignIn(provider: SignInProvider): Handler {
       readCookie(request, cookieNames.signIn)?.split('.') ?? [];
     // The cookie can be edited by whoever holds it, so the address in it is checked again.
     const page = pageToReturnTo(pageParts.join('.'));
+    await limitSignIns(request, env, page);
     const app = oauthApp(provider, request, env);
 
     // The state proves this browser started the sign-in, so nobody can be signed in by a planted link.
@@ -113,6 +116,13 @@ export const deleteAccount = playerRoute(async (_request, env, player) => {
   await deletePlayer(env.DB, player.id);
   return signedOutResponse();
 });
+
+/** Slows down an address that keeps signing in, before we ask the provider anything. */
+async function limitSignIns(request: Request, env: Env, page: string): Promise<void> {
+  if (await isAddressOver(request, env.SIGN_IN_LIMIT)) {
+    throw new HandledError('One address signed in too often', backToSite(failedAt(page)));
+  }
+}
 
 function signedOutResponse(): Response {
   return new Response(null, {

@@ -1,15 +1,15 @@
 import { feedbackSchema } from '../../shared/feedback.ts';
-import { requireUnderLimit } from './addressLimit.ts';
 import type { Env } from './env.ts';
 import { saveFeedback } from './feedbackStore.ts';
 import { refusal } from './handledError.ts';
+import { limitAddress } from './limits.ts';
 import { readBody } from './readBody.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 
 /** Saves a visitor's message, unless they or the whole site have sent too many. */
 export async function receiveFeedback(request: Request, env: Env): Promise<Response> {
   requireSameOrigin(request);
-  await requireUnderLimit(request, env.FEEDBACK_LIMIT);
+  await limitAddress(request, env.FEEDBACK_LIMIT);
 
   const feedback = await readBody(request, feedbackSchema);
   if (!(await saveFeedback(env.DB, feedback, new Date()))) {

@@ -22,11 +22,16 @@
   // Cloudflare's own request logs hold IP addresses, which we promise not to store. Ours don't.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "vars": { "SITE": "production" },
-  // How often one address can send each of these. The namespaces are numbers of our own choosing.
+  // How often one address can send each of these, and ACCOUNT_LIMIT one account. Everyone in a class
+  // or an office can share an address, so its limits are high. The namespaces are numbers of our own
+  // choosing.
   "ratelimits": [
     { "name": "FEEDBACK_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "PLAYS_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
     { "name": "CRASHES_LIMIT", "namespace_id": "1005", "simple": { "limit": 10, "period": 60 } },
+    { "name": "API_LIMIT", "namespace_id": "1007", "simple": { "limit": 600, "period": 60 } },
+    { "name": "SIGN_IN_LIMIT", "namespace_id": "1009", "simple": { "limit": 120, "period": 60 } },
+    { "name": "ACCOUNT_LIMIT", "namespace_id": "1011", "simple": { "limit": 60, "period": 60 } },
   ],
   // Tells the owner about new messages. The address is the secret NOTICE_ADDRESS, not in this file.
   "send_email": [{ "name": "EMAIL" }],
@@ -58,6 +63,21 @@
           "name": "CRASHES_LIMIT",
           "namespace_id": "1006",
           "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "API_LIMIT",
+          "namespace_id": "1008",
+          "simple": { "limit": 600, "period": 60 },
+        },
+        {
+          "name": "SIGN_IN_LIMIT",
+          "namespace_id": "1010",
+          "simple": { "limit": 120, "period": 60 },
+        },
+        {
+          "name": "ACCOUNT_LIMIT",
+          "namespace_id": "1012",
+          "simple": { "limit": 60, "period": 60 },
         },
       ],
       // Dev has no NOTICE_ADDRESS, so it never sends one.

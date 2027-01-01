@@ -2,13 +2,16 @@ import { linesUnder } from './headersFile.ts';
 
 const rulePath = '/assets/worker-*';
 /** The first line drops the policy every page has, which would stop players' code from running. */
-const policy = ['! Content-Security-Policy', "Content-Security-Policy: connect-src 'none'"];
+const policy = [
+  '! Content-Security-Policy',
+  "Content-Security-Policy: default-src 'none'; script-src 'unsafe-eval'",
+];
 
 /** One Worker runs players' TypeScript, and the other one runs their SQL. */
 const workerCount = 2;
 
 /**
- * Finds out if a build would let players' code make requests as the site. The rule matches the
+ * Finds out if a build would let players' code load anything, or make requests as the site. The rule matches the
  * Workers' scripts by name, so renaming one would quietly switch its protection off.
  */
 export function playerCodePolicyProblems(headers: string, assetNames: readonly string[]): string[] {
