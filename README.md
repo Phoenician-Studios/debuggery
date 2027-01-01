@@ -1,6 +1,6 @@
 # Debuggery
 
-Practice for the parts of coding AI is wearing down: reading, debugging, designing and reviewing code. It's at [debuggery.io](https://debuggery.io), and you need no account.
+Practice for the parts of coding AI is wearing down: reading, debugging, designing and reviewing code. It's at [debuggery.io](https://debuggery.io), free, with a GitHub or Google account to play. The lessons are open to everyone.
 
 - **Bug Hunt**: find a real bug in a short program, on a map of stars.
 - **Incidents**: something breaks on a live service, and you work from its logs, data and deploys to the cause.
@@ -64,7 +64,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function or a query yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math, system design, software architecture and AI engineering. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function or a query yourself, and it runs against its tests in your browser. Lessons explain the ideas. With an account you can change and run the examples about JavaScript and TypeScript, debugging, math, system design, software architecture and AI engineering. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -198,7 +198,7 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
-`account.spec.ts` checks that a signed-in player's progress, name and avatar reach the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
+`account.spec.ts` checks that a signed-in player's progress, name and avatar reach the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. debuggery.io asks for an account before anything can be played, so the other tests answer `/api/session` themselves when `SITE_URL` is set. `account-to-play.spec.ts` checks what somebody without an account sees. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the artifacts of the run whose names start with `playwright-report`.
 
@@ -353,6 +353,12 @@ This works the same way, with a Google OAuth client for each site and a button t
 
 To try it on your own machine, make another client for `http://localhost:8787` and put the two names in `.dev.vars`.
 
+### Who can play
+
+Anything with code to run or something to solve takes an account, and lessons are there for everyone to read ([0080](docs/adr/0080-playing-takes-an-account.md)). `web/src/play-access/` decides it from what `/api/session` answers. A new page with something to play gets this from `Workspace`. Whatever else can be played goes in a `PlayArea`.
+
+`PLAY_NEEDS_ACCOUNT` in `wrangler.jsonc` is the switch for it. If sign-in ever breaks for longer, let everyone play: on the site's Worker in Cloudflare, open Settings > Variables and Secrets, change it to `no` and deploy. The next release puts back what's in `wrangler.jsonc`, so change it there too if it should stay off. A site without the keys for GitHub or Google never asks, so the local one doesn't. To see what a visitor sees there, put those keys and `PLAY_NEEDS_ACCOUNT=yes` in `.dev.vars`.
+
 ### Admin
 
 `#/admin` shows how many accounts there are, what people start and solve, and what crashed ([0055](docs/adr/0055-admin-shows-totals.md)). `#/admin/accounts` lists the accounts, with what each one did in the last 90 days and how many of its requests were refused ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). On an account's page you can make it read-only or block it, and lift that again ([0079](docs/adr/0079-an-admin-can-limit-or-block-an-account.md)). Admin opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
@@ -396,7 +402,7 @@ To try it on your own machine, put `NOTICE_ADDRESS` in `.dev.vars` and start `pn
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. When somebody is signed in, their account also keeps when they first started and solved it. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. Each account also keeps when it first started and solved it. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
 
 ```sql
 SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;

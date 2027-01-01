@@ -27,12 +27,12 @@ afterEach(() => {
 type Who = Pick<Account, 'session' | 'isLookingUp' | 'saveStatus'>;
 
 const signedOut: Who = {
-  session: { signInWith: ['github'], player: null },
+  session: { signInWith: ['github'], needsAccount: false, player: null },
   isLookingUp: false,
   saveStatus: 'saving',
 };
 const signedIn: Who = {
-  session: { signInWith: ['github'], player: { ...mira, chosenName: 'Mira' } },
+  session: { signInWith: ['github'], needsAccount: false, player: { ...mira, chosenName: 'Mira' } },
   isLookingUp: false,
   saveStatus: 'saved',
 };
@@ -246,7 +246,11 @@ describe('ContinueScreen', () => {
 
   it('has no way into something to solve for a blocked player', async () => {
     const blocked: Who = {
-      session: { signInWith: ['github'], player: { ...mira, standing: 'blocked' } },
+      session: {
+        signInWith: ['github'],
+        needsAccount: false,
+        player: { ...mira, standing: 'blocked' },
+      },
       isLookingUp: false,
       saveStatus: 'limited',
     };

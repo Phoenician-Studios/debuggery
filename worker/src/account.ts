@@ -30,8 +30,11 @@ const signInSeconds = 10 * 60;
 export async function showSession(request: Request, env: Env): Promise<Response> {
   const token = readCookie(request, cookieNames.session);
   const session = token ? await findSession(env.DB, token, new Date()) : null;
+  const signInWith = providers.filter((name) => oauthApp(signInProviders[name], request, env));
   const response = Response.json({
-    signInWith: providers.filter((name) => oauthApp(signInProviders[name], request, env)),
+    signInWith,
+    // Where nobody can get one, asking for it would only lock everyone out.
+    needsAccount: env.PLAY_NEEDS_ACCOUNT === 'yes' && signInWith.length > 0,
     player: session && {
       id: session.player.id,
       username: session.player.username,

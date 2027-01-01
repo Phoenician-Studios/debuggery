@@ -2,10 +2,13 @@ import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Session } from '../account/session.ts';
 import { App } from '../App.tsx';
-import { goTo } from './goTo.ts';
 import { mira } from './mira.ts';
 
-export const signedOut: Session = { signInWith: ['github'], player: null };
+export const signedOut: Session = {
+  signInWith: ['github'],
+  needsAccount: false,
+  player: null,
+};
 
 export const signedIn: Session = { ...signedOut, player: mira };
 
@@ -18,6 +21,6 @@ export function openSite(address: string, session: Session, answer: Answer) {
     const sent: unknown = typeof body === 'string' ? JSON.parse(body) : undefined;
     return answer(path, sent) ?? Response.json(session);
   });
-  goTo(address);
+  window.history.replaceState(null, '', address);
   return render(<App />);
 }

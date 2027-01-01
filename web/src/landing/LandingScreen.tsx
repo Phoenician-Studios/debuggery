@@ -60,7 +60,9 @@ function FirstStep({ isSignedIn }: { isSignedIn: boolean }) {
         Start with an easy bug →
       </a>
       <p className="landing__terms">
-        {isSignedIn ? 'It’s free.' : 'It’s free, and you don’t need an account.'}
+        {isSignedIn
+          ? 'It’s free.'
+          : 'It’s free. You sign in with GitHub or Google to play, and the lessons are open to everyone.'}
       </p>
     </>
   );

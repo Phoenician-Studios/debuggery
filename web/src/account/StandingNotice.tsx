@@ -34,8 +34,3 @@ export function StandingNotice({ player }: { player: Player }) {
     </section>
   );
 }
-
-/** Takes the place of the work on a page with something to solve. */
-export const BlockedSign = () => (
-  <p className="blocked-sign">You can’t play while your account is blocked.</p>
-);

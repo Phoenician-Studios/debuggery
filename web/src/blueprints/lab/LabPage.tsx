@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { use, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ClearableStore } from '../../storage/store.ts';
 import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { blueprintHref, labsHref } from '../../addresses/hrefs.ts';
+import { PlayAccessContext } from '../../play-access/playAccessContext.ts';
+import { PlayArea } from '../../play-access/PlayArea.tsx';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
 import { Step } from '../../system-design/StepSection.tsx';
 import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
@@ -55,6 +57,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
   const headingRef = usePageHeading(pageKind);
   useNextStepAhead();
+  const hasDesign = use(PlayAccessContext) === 'open';
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
   const [saved, dispatch] = useReducer(
@@ -154,20 +157,20 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         numbers={
           <>
             {lab.brief.facts}
-            <div style={controlStyle}>
+            <PlayArea style={controlStyle}>
               {/* Its fields start from the saved estimate, so it starts over once that's here. */}
               <EstimateForm
                 key={String(isTakenOver)}
                 estimate={estimate}
                 onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
               />
-            </div>
+            </PlayArea>
           </>
         }
         calls={lab.brief.calls}
-        onSkip={goToDesign}
+        onSkip={hasDesign ? goToDesign : undefined}
       />
-      <div className="blueprint__design" ref={designRef} tabIndex={-1}>
+      <PlayArea className="blueprint__design" ref={designRef} tabIndex={-1}>
         {/* Fixed during a run, so the results always belong to what's on screen. */}
         <fieldset className="blueprint__fields" disabled={!isTakenOver || status === 'running'}>
           <legend className="visually-hidden">Design and guess</legend>
@@ -210,7 +213,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             />
           </Step>
         </fieldset>
-      </div>
+      </PlayArea>
     </>
   );
 
@@ -352,7 +355,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         )}
       </Workspace>
 
-      <div className="run-bar">
+      <PlayArea className="run-bar">
         <p role="status" data-result={status === 'idle' && latest !== undefined}>
           {status === 'running'
             ? `The ${rushes.any} is running…`
@@ -376,7 +379,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         >
           {runButton(rush, rushes)}
         </button>
-      </div>
+      </PlayArea>
     </div>
   );
 }

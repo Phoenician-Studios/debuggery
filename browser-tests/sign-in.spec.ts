@@ -34,7 +34,7 @@ test('offers both ways to sign in from a dialog that works with the keyboard', a
   await offerBothWays(page);
   await page.goto('/lessons/java-arrays');
   const opener = page.getByRole('banner').getByRole('button', { name: 'Sign in' });
-  const dialog = page.getByRole('dialog', { name: 'Sign in' });
+  const dialog = page.getByRole('dialog', { name: 'Create an account or sign in' });
   const github = dialog.getByRole('button', { name: 'Continue with GitHub' });
   const google = dialog.getByRole('button', { name: 'Continue with Google' });
 

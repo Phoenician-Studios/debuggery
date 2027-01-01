@@ -8,10 +8,10 @@ interface SignInButtonProps {
 
 /** Opens the sign-in dialog. Shows nothing where that isn't possible. */
 export function SignInButton({ className, children }: SignInButtonProps) {
-  const openSignIn = use(SignInContext);
-  if (!openSignIn) return null;
+  const signIn = use(SignInContext);
+  if (!signIn) return null;
   return (
-    <button type="button" className={className} onClick={openSignIn}>
+    <button type="button" className={className} onClick={signIn.open}>
       {children}
     </button>
   );

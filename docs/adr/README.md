@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted, `production` branch replaced by 0065   |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
-| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, with 0043, 0054, 0055, 0077 and 0079   |
+| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, with 0043, 0054, 0055, 0077 to 0080    |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted, Problems changed by 0068               |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
@@ -31,7 +31,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0025](0025-visitors-can-send-feedback.md)                    | Visitors can send feedback without an account                                    | Accepted, reading replaced by 0056               |
 | [0026](0026-every-galaxy-is-open.md)                          | Every galaxy is open from the start                                              | Accepted                                         |
 | [0027](0027-learn-is-organized-by-category.md)                | Learn is organized by category                                                   | Accepted                                         |
-| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055 and 0078      |
+| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, changed by 0055, 0078 and 0080         |
 | [0029](0029-lessons-can-have-experiments.md)                  | A Lesson can have experiments that the reader changes                            | Accepted                                         |
 | [0030](0030-ordinary-names-first.md)                          | The site uses the names people use at work                                       | Accepted                                         |
 | [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted, PGlite on the site changed by 0070     |
@@ -63,7 +63,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted, with 0081                              |
 | [0059](0059-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
-| [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
+| [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted, point 6 replaced by 0080               |
 | [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted, returning players replaced by 0082     |
 | [0063](0063-a-profile-shows-what-a-player-has-done.md)        | A profile shows who the player is and what they have done                        | Accepted                                         |
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
@@ -78,8 +78,9 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0074](0074-versions-can-print-different-things.md)           | The versions of an example can print different things                            | Accepted                                         |
 | [0075](0075-a-path-goes-across-tracks-to-one-skill.md)        | A Path goes across Tracks to one skill                                           | Accepted, point 4 changed by 0076                |
 | [0076](0076-pages-follow-the-path-somebody-is-on.md)          | Pages follow the Path somebody is on                                             | Accepted                                         |
-| [0077](0077-every-call-to-the-api-has-a-limit.md)             | Every call to the API has a limit                                                | Accepted                                         |
+| [0077](0077-every-call-to-the-api-has-a-limit.md)             | Every call to the API has a limit                                                | Accepted, the limit for plays replaced by 0080   |
 | [0078](0078-admin-shows-what-an-account-does.md)              | Admin shows what an account does                                                 | Accepted                                         |
 | [0079](0079-an-admin-can-limit-or-block-an-account.md)        | An admin can limit or block an account                                           | Accepted                                         |
+| [0080](0080-playing-takes-an-account.md)                      | Playing takes an account                                                         | Accepted                                         |
 | [0081](0081-an-email-says-an-account-needs-a-look.md)         | An email says that an account needs a look                                       | Accepted                                         |
 | [0082](0082-the-home-page-is-the-same-for-everyone.md)        | The home page is the same for everyone, and Continue leads players back          | Accepted                                         |

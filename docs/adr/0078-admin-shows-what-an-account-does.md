@@ -1,6 +1,6 @@
 # 0078: Admin shows what an account does
 
-Status: Accepted (2026-12-31)
+Status: Accepted (2026-12-31). Visitors have no plays to count since [0080](0080-playing-takes-an-account.md).
 
 Replaces "Never one player" in [0055](0055-admin-shows-totals.md), and for signed-in players "What isn't kept" in [0028](0028-the-site-counts-plays.md).
 

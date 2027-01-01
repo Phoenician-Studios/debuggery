@@ -1,6 +1,6 @@
 # 0061: Every finished page has a next step
 
-Status: Accepted (2026-12-26)
+Status: Accepted (2026-12-26). Point 6, the invitation to sign in, is replaced by [0080](0080-playing-takes-an-account.md).
 
 Adds to [0045](0045-previous-and-next-follow-the-list.md), and replaces point 3 of [0033](0033-solved-bugs-lead-to-lessons.md).
 

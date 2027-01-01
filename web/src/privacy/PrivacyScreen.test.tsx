@@ -17,7 +17,7 @@ describe('PrivacyScreen', () => {
     const { container } = render(<PrivacyScreen />);
 
     expect(screen.getByRole('heading', { name: 'Privacy' })).toHaveFocus();
-    expect(screen.getByText(/then stay in your browser/)).toBeVisible();
+    expect(screen.getByText(/^You can read the lessons without an account\./)).toBeVisible();
     expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
     expect(screen.getByText(/what you start and solve with your account/)).toBeVisible();
     expect(screen.getByText(/limit or block the account/)).toHaveTextContent(/for a year/);

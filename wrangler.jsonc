@@ -21,13 +21,13 @@
   "triggers": { "crons": ["17 9 * * *", "43 * * * *"] },
   // Cloudflare's own request logs hold IP addresses, which we promise not to store. Ours don't.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
-  "vars": { "SITE": "production" },
+  // PLAY_NEEDS_ACCOUNT is the switch for ADR 0080. Any other word than yes lets everyone play.
+  "vars": { "SITE": "production", "PLAY_NEEDS_ACCOUNT": "yes" },
   // How often one address can send each of these, and ACCOUNT_LIMIT one account. Everyone in a class
   // or an office can share an address, so its limits are high. The namespaces are numbers of our own
   // choosing.
   "ratelimits": [
     { "name": "FEEDBACK_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
-    { "name": "PLAYS_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
     { "name": "CRASHES_LIMIT", "namespace_id": "1005", "simple": { "limit": 10, "period": 60 } },
     { "name": "API_LIMIT", "namespace_id": "1007", "simple": { "limit": 600, "period": 60 } },
     { "name": "SIGN_IN_LIMIT", "namespace_id": "1009", "simple": { "limit": 120, "period": 60 } },
@@ -48,17 +48,12 @@
     // The dev site, at dev.debuggery.io. It has a Worker and a database of its own.
     "dev": {
       "name": "debuggery-dev",
-      "vars": { "SITE": "dev" },
+      "vars": { "SITE": "dev", "PLAY_NEEDS_ACCOUNT": "no" },
       "ratelimits": [
         {
           "name": "FEEDBACK_LIMIT",
           "namespace_id": "1002",
           "simple": { "limit": 5, "period": 60 },
-        },
-        {
-          "name": "PLAYS_LIMIT",
-          "namespace_id": "1004",
-          "simple": { "limit": 20, "period": 60 },
         },
         {
           "name": "CRASHES_LIMIT",

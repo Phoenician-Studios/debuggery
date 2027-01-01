@@ -109,6 +109,7 @@ describe('coming back from GitHub', () => {
 
     expect(await (await sessionFor(token)).json()).toEqual({
       signInWith: ['github', 'google'],
+      needsAccount: false,
       player: {
         id: 42,
         username: 'mira-dev',
@@ -261,7 +262,11 @@ describe('GET /api/session', () => {
   it('sets no cookie for someone who never signed in', async () => {
     const response = await call('/api/session');
 
-    expect(await response.json()).toEqual({ signInWith: ['github', 'google'], player: null });
+    expect(await response.json()).toEqual({
+      signInWith: ['github', 'google'],
+      needsAccount: false,
+      player: null,
+    });
     expect(response.headers.has('Set-Cookie')).toBe(false);
   });
 
@@ -272,8 +277,24 @@ describe('GET /api/session', () => {
   ])('offers what the site is set up for: %s', async (_, missing, signInWith) => {
     const response = await worker.fetch(new Request(`${site}/api/session`), { ...env, ...missing });
 
-    expect(await response.json()).toEqual({ signInWith, player: null });
+    expect(await response.json()).toEqual({ signInWith, needsAccount: false, player: null });
   });
+
+  it.each([
+    ['yes', {}, true],
+    ['no', {}, false],
+    ['yes', { GITHUB_CLIENT_ID: '', GOOGLE_CLIENT_ID: '' }, false],
+  ])(
+    'says whether playing takes an account: %s with %o',
+    async (setting, missing, needsAccount) => {
+      const response = await worker.fetch(new Request(`${site}/api/session`), {
+        ...env,
+        ...missing,
+        PLAY_NEEDS_ACCOUNT: setting,
+      });
+      expect(await response.json()).toMatchObject({ needsAccount });
+    },
+  );
 
   it('clears a cookie that no session matches, such as one from another site', async () => {
     const response = await sessionFor('from-somewhere-else');

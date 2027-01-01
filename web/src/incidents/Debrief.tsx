@@ -9,7 +9,6 @@ import { loadBestScores } from '../best-scores/bestScores.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
-import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { incidents } from '../catalog/incidents.ts';
 import { LabLink } from './LabLink.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
@@ -129,7 +128,6 @@ export function Debrief({ incident, investigation, notes, store, isNew }: Debrie
       >
         <LateLessonLinks lessonIds={incident.lessons} />
         {incident.lab && <LabLink id={incident.lab} />}
-        <SaveInvitation store={store} currentId={`incident:${incident.id}`} />
       </NextStep>
 
       <CopyableText

@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -13,7 +14,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Progress, ProgressCatalog } from '../../../shared/progress.ts';
 import { App } from '../App.tsx';
 import { levels } from '../catalog/levels.ts';
-import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
   continueHref,
@@ -24,7 +24,6 @@ import {
   levelHref,
   levelListHref,
   privacyHref,
-  problemHref,
   problemsHref,
   progressHref,
   reviewsHref,
@@ -104,11 +103,13 @@ const javaLevel = required(
 const problem = required(problems[0], 'a Problem');
 const incident = required(incidents[0], 'an incident');
 const review = required(reviews[0], 'a code review');
-const signedOut: Session = { signInWith: ['github', 'google'], player: null };
+const signedOut: Session = { signInWith: ['github', 'google'], needsAccount: false, player: null };
 const signedIn: Session = {
   ...signedOut,
   player: mira,
 };
+
+const dialogName = 'Create an account or sign in';
 
 describe('signing in', () => {
   it('opens a dialog with each way to sign in, which come back to the page it’s on', async () => {
@@ -116,7 +117,7 @@ describe('signing in', () => {
     const { container } = openSite(learnHref, signedOut);
     await user.click(await screen.findByRole('button', { name: 'Sign in' }));
 
-    const dialog = within(screen.getByRole('dialog', { name: 'Sign in' }));
+    const dialog = within(screen.getByRole('dialog', { name: dialogName }));
     const github = dialog.getByRole('button', { name: 'Continue with GitHub' });
     expect(github).toHaveAttribute('formaction', '/api/sign-in');
     expect(dialog.getByRole('button', { name: 'Continue with Google' })).toHaveAttribute(
@@ -143,7 +144,7 @@ describe('signing in', () => {
     const page = within(screen.getByRole('main'));
     await user.click(await page.findByRole('button', { name }));
 
-    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: dialogName })).toBeInTheDocument();
     expect(page.queryByRole('button', { name: /GitHub/ })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -162,7 +163,7 @@ describe('signing in', () => {
     const user = userEvent.setup();
     const { container } = openSite(`/?sign-in=failed${learnHref.slice(1)}`, signedOut);
 
-    const dialog = await screen.findByRole('dialog', { name: 'Sign in' });
+    const dialog = await screen.findByRole('dialog', { name: dialogName });
     expect(dialog).toHaveAccessibleDescription(/^Signing in didn’t work\./);
     expect(currentAddress()).toBe(learnHref);
     expect(window.location.search).toBe('');
@@ -172,23 +173,6 @@ describe('signing in', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(screen.queryByText(/^Signing in didn’t work\./)).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ['on a bug that isn’t solved yet', levelHref(level.id), {}, true],
-    ['on a bug that’s solved', levelHref(level.id), { [level.id]: 80 }, false],
-    ['on a page that keeps what’s half done', problemHref(problem.id), {}, false],
-  ])('says what starts over: %s', async (_, address, bestScores, startsOver) => {
-    const user = userEvent.setup();
-    const { container } = openSite(address, signedOut);
-    const opener = await screen.findByRole('button', { name: 'Sign in' });
-    persistBestScores(window.localStorage, bestScores);
-    await user.click(opener);
-
-    const dialog = within(screen.getByRole('dialog', { name: 'Sign in' }));
-    const warning = dialog.queryByText(/^This bug starts over when you come back\./);
-    expect(warning !== null).toBe(startsOver);
-    await expectNoAxeViolations(container);
   });
 
   it.each([
@@ -209,7 +193,7 @@ describe('signing in', () => {
   });
 
   it.each<[string, Session | null]>([
-    ['the site has no way to', { signInWith: [], player: null }],
+    ['the site has no way to', { signInWith: [], needsAccount: false, player: null }],
     ['the API can’t be reached', null],
   ])('isn’t offered when %s', async (_, session) => {
     openSite(learnHref, session);
@@ -244,6 +228,8 @@ describe('the menu under the player’s name', () => {
     const user = userEvent.setup();
     const { container } = openSite(address, signedIn);
     await screen.findByRole('button', { name: 'Signed in as mira-dev' });
+    // A page takes the focus to its heading when it arrives.
+    await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
     openMenu();
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
