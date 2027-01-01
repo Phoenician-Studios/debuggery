@@ -208,6 +208,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
           storeVersion={account.storeVersion}
           onProgress={account.save}
           onReset={account.reset}
+          canReset={account.session?.player?.standing !== 'blocked'}
         />
       );
     case 'incidents':

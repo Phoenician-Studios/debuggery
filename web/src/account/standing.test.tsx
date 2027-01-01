@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
-import { cleanup, configure, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { feedbackHref, levelHref, privacyHref, progressHref } from '../addresses/hrefs.ts';
+import {
+  feedbackHref,
+  levelHref,
+  privacyHref,
+  progressHref,
+  universeHref,
+} from '../addresses/hrefs.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { loadSolved } from '../problem-notebook/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
@@ -76,6 +83,15 @@ describe('a blocked account', () => {
     expect(paths).not.toContain('/api/progress');
     expect(paths).not.toContain('/api/plays');
     await expectNoAxeViolations(container);
+  });
+
+  it('isn’t offered a reset with the bugs, because the account wouldn’t be cleared', async () => {
+    persistBestScores(window.localStorage, { 'cart-map-json': 80 });
+    openAs('blocked', universeHref);
+    expect(await screen.findByRole('region', { name: 'Your account is blocked' })).toBeVisible();
+    await import('../bug-hunt/ResetProgress.tsx');
+    await act(async () => undefined);
+    expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
   });
 
   it('finds out on a page that was open already', async () => {

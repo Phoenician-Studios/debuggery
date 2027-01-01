@@ -43,6 +43,8 @@ interface BugHuntProps {
   onProgress?: () => void;
   /** Called once the player's progress is cleared from the store. */
   onReset?: () => void;
+  /** Off for an account that a reset wouldn't clear. */
+  canReset?: boolean;
 }
 
 export function BugHunt({
@@ -51,6 +53,7 @@ export function BugHunt({
   storeVersion = 0,
   onProgress,
   onReset,
+  canReset = true,
 }: BugHuntProps) {
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
@@ -120,7 +123,7 @@ export function BugHunt({
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
         onLand={setLandedLevelId}
-        reset={<LateResetProgress store={store} onReset={showReset} />}
+        reset={canReset && <LateResetProgress store={store} onReset={showReset} />}
       />
     );
   }
