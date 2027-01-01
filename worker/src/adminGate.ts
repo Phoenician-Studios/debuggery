@@ -1,9 +1,8 @@
 import { readAdminList } from './adminList.ts';
-import { cookieNames, readCookie } from './cookies.ts';
+import { findCurrentSession } from './currentSession.ts';
 import type { Env } from './env.ts';
 import { refusal } from './handledError.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
-import { findSession } from './sessions.ts';
 
 export const adminPath = '/api/admin';
 
@@ -14,8 +13,7 @@ export async function requireAdmin(request: Request, env: Env): Promise<void> {
   const list = readAdminList(env.ADMINS);
   if ('problem' in list) throw notFound(list.problem);
 
-  const token = readCookie(request, cookieNames.session);
-  const session = token ? await findSession(env.DB, token, new Date()) : null;
+  const session = await findCurrentSession(request, env);
   if (!session) throw notFound('The request had no live session');
 
   if (!list.accounts.includes(`${session.provider}:${session.accountId}`)) {

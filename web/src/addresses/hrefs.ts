@@ -25,6 +25,10 @@ export const profileHref = addressOf({ screen: 'profile' });
 export const settingsHref = addressOf({ screen: 'settings' });
 export const privacyHref = addressOf({ screen: 'privacy' });
 export const adminHref = addressOf({ screen: 'admin' });
+/** Who has an account, and what each one did. */
+export const adminAccountsHref = addressOf({ screen: 'admin-accounts' });
+export const adminAccountHref = (accountId: string) =>
+  addressOf({ screen: 'admin-account', accountId });
 /** The messages visitors sent, for an admin to read. */
 export const adminFeedbackHref = addressOf({ screen: 'admin-feedback' });
 

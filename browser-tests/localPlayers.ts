@@ -111,8 +111,8 @@ export async function savedProblems(db: LocalDatabase, githubId: number): Promis
 
 /** How many rows are left about a player, in the tables that name them. */
 export async function rowsAbout(db: LocalDatabase, githubId: number): Promise<number> {
-  const count = (table: string) => `SELECT COUNT(*) FROM ${table} WHERE github_id = ?1`;
-  const tables = ['players', 'sessions', 'best_scores', 'solved_problems'];
-  const rows = await db(tables.map(count).join(' UNION ALL '), githubId);
-  return rows.reduce((total, [left]) => total + Number(left), 0);
+  const count = (table: string) => `(SELECT COUNT(*) FROM ${table} WHERE github_id = ?1)`;
+  const tables = ['players', 'sessions', 'best_scores', 'solved_problems', 'activity', 'refusals'];
+  const [row] = await db(`SELECT ${tables.map(count).join(' + ')}`, githubId);
+  return Number(row?.[0]);
 }

@@ -21,11 +21,11 @@ export function PrivacyDetails() {
       </p>
       <p>
         We count how many accounts there are, how many were used in the last week and month, and how
-        many people signed up each day. We only look at the totals.
+        many people signed up each day.
       </p>
       <p>
         We count how many times each bug, incident, code review, problem and lab is started and
-        solved each day.
+        solved each day. Without an account, we can’t tell who it was.
       </p>
       {collectsCrashes && (
         <p>
@@ -60,6 +60,11 @@ export function PrivacyDetails() {
         is used to track you.
       </p>
       <p>We delete your account when you ask, or after two years without playing.</p>
+
+      <p>
+        We can look at the list of accounts, and at what each one started and solved. That’s how we
+        find out who it is when somebody misuses the site.
+      </p>
 
       <h2>Feedback</h2>
       <p>

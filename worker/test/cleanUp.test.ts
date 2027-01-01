@@ -47,6 +47,8 @@ it('deletes players unused for two years, with their progress, and old sessions'
     deletedSessions: 2,
     deletedFeedback: 0,
     deletedCrashes: 0,
+    deletedActivity: 0,
+    deletedRefusals: 0,
     durationMs: expect.any(Number),
   });
 });
@@ -71,6 +73,29 @@ it('deletes crash counts after 90 days', async () => {
   const { results } = await env.DB.prepare('SELECT day FROM crashes').all();
   expect(results).toEqual([{ day: '2028-12-10' }]);
   expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedCrashes: 1 });
+});
+
+it('deletes what an account did after 90 days, and keeps the account', async () => {
+  await signIn(1, '2029-03-09T00:00:00Z');
+  await env.DB.exec(
+    "INSERT INTO activity VALUES (1, 'old', 'start', '2028-12-10T03:59:00.000Z'), (1, 'recent', 'start', '2028-12-10T04:01:00.000Z')",
+  );
+  await env.DB.exec(
+    "INSERT INTO refusals VALUES (1, '2028-12-09', 'too-many', 3), (1, '2028-12-10', 'too-many', 3)",
+  );
+  await runCleanUp();
+
+  expect((await env.DB.prepare('SELECT item FROM activity').all()).results).toEqual([
+    { item: 'recent' },
+  ]);
+  expect((await env.DB.prepare('SELECT day FROM refusals').all()).results).toEqual([
+    { day: '2028-12-10' },
+  ]);
+  expect(await ids('players')).toEqual([1]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({
+    deletedActivity: 1,
+    deletedRefusals: 1,
+  });
 });
 
 it('logs the failure and lets Cloudflare see it when the database is broken', async () => {

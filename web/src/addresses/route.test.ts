@@ -11,6 +11,10 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/bug-hunt/every-other-coupon', { screen: 'level', levelId: 'coupon-regex-global' }],
   ['/#/bug-hunt/welcome-again', { screen: 'level', levelId: 'welcome-again' }],
   ['/#/admin', { screen: 'admin' }],
+  ['/#/admin/accounts', { screen: 'admin-accounts' }],
+  ['/#/admin/accounts/42', { screen: 'admin-account', accountId: '42' }],
+  // The id of somebody who signed in with Google.
+  ['/#/admin/accounts/-7', { screen: 'admin-account', accountId: '-7' }],
   ['/#/admin/feedback', { screen: 'admin-feedback' }],
   ['/#/incidents', { screen: 'incidents' }],
   ['/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],

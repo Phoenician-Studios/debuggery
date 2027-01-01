@@ -19,6 +19,8 @@ describe('PrivacyScreen', () => {
     expect(screen.getByRole('heading', { name: 'Privacy' })).toHaveFocus();
     expect(screen.getByText(/then stay in your browser/)).toBeVisible();
     expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
+    expect(screen.getByText(/what you start and solve with your account/)).toBeVisible();
+    expect(screen.getByText(/^Changed on January 1, 2027/)).toBeVisible();
     expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/#/settings');
     for (const { what } of storedData) expect(screen.getByText(what)).not.toBeVisible();

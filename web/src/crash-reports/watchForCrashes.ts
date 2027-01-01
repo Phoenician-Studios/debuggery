@@ -40,7 +40,8 @@ export function crashReporter(): (thrown: unknown) => void {
       const key = `${crash.place} ${crash.name} ${crash.message}`;
       if (sent.has(key)) return;
       sent.add(key);
-      void sendQuietly('/api/crashes', crash);
+      // A crash isn't about anyone, so the API doesn't get to see who is signed in.
+      void sendQuietly('/api/crashes', crash, 'omit');
     } catch {
       // An error in here would be reported too, and around it goes.
     }

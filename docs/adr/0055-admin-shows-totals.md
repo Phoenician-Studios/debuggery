@@ -1,6 +1,6 @@
 # 0055: Admin shows totals, never one player
 
-Status: Accepted (2026-12-26)
+Status: Accepted (2026-12-26). "Never one player" is replaced by [0078](0078-admin-shows-what-an-account-does.md).
 
 ## Context
 

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { AdminTotals } from '../../../shared/adminTotals.ts';
 import { formatCount } from './formats.ts';
+import { PageCell } from './PageCell.tsx';
 import { playReport, type PlayReport, type PlayRow } from './playReport.ts';
 import { TotalsTable } from './TotalsTable.tsx';
 
@@ -37,13 +38,10 @@ export function PlayTotals({ plays }: Pick<AdminTotals, 'plays'>) {
   );
 }
 
-function Row({ title, section, href, starts, solves, percentSolved }: PlayRow) {
+function Row({ starts, solves, percentSolved, ...page }: PlayRow) {
   return (
     <tr>
-      <th scope="row">
-        {href ? <a href={href}>{title}</a> : title}{' '}
-        <span className="play-totals__section">{section ?? 'No longer on the site'}</span>
-      </th>
+      <PageCell {...page} />
       <td className="totals-table__number">{formatCount(starts)}</td>
       <td className="totals-table__number">{formatCount(solves)}</td>
       <td>{percentSolved === null ? '–' : <ShareSolved percent={percentSolved} />}</td>

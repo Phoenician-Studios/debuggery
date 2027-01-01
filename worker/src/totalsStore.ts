@@ -1,7 +1,5 @@
 import { adminTotalsSchema, maxCrashesShown, type AdminTotals } from '../../shared/adminTotals.ts';
-
-const daysBefore = (now: Date, days: number) =>
-  new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+import { daysBefore } from './days.ts';
 
 /** Adds up what the database knows about how the site is used. It never reads who anyone is. */
 export async function readTotals(db: D1Database, now: Date): Promise<AdminTotals> {

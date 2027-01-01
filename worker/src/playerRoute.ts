@@ -2,6 +2,7 @@ import { cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
 import { refusal } from './handledError.ts';
 import { limitAccount } from './limits.ts';
+import { notingRefusals } from './notingRefusals.ts';
 import type { Handler } from './routes.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 import { findSession, renewSession, sessionSeconds, type Player } from './sessions.ts';
@@ -17,10 +18,12 @@ export function playerRoute(handle: PlayerHandler): Handler {
     if (!token || !session) {
       throw refusal(401, 'signed-out', 'The request had no live session');
     }
-    await limitAccount(session.player.id, env.ACCOUNT_LIMIT);
-    const response = await handle(request, env, session.player);
-    if (session.isDueRenewal) await renew(env, token, response);
-    return response;
+    return notingRefusals(env, session.player.id, async () => {
+      await limitAccount(session.player.id, env.ACCOUNT_LIMIT);
+      const response = await handle(request, env, session.player);
+      if (session.isDueRenewal) await renew(env, token, response);
+      return response;
+    });
   };
 }
 

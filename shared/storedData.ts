@@ -14,6 +14,8 @@ export const storedData = [
       'best_scores.github_id',
       'opened_galaxies.github_id',
       'solved_problems.github_id',
+      'activity.github_id',
+      'refusals.github_id',
     ],
   },
   {
@@ -35,6 +37,16 @@ export const storedData = [
       'opened_galaxies.galaxy_id',
       'solved_problems.problem_id',
     ],
+  },
+  {
+    what: 'Which bugs, incidents, code reviews, problems and labs you start and solve, and when, for 90 days',
+    why: 'To see how the site is used, and to act when somebody misuses it.',
+    columns: ['activity.item', 'activity.event', 'activity.at'],
+  },
+  {
+    what: 'How many of your requests we refused each day, and why, for 90 days',
+    why: 'To notice when an account is used to attack the site. We refuse what’s too much, too large or not something our pages send.',
+    columns: ['refusals.day', 'refusals.reason', 'refusals.count'],
   },
   {
     what: 'A random id for each time you’ve reset your progress',

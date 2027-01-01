@@ -1,14 +1,11 @@
 import type { AdminTotals } from '../../../shared/adminTotals.ts';
-import { practiceSections, type Section } from '../progress/sections.ts';
+import { practiceSections } from '../progress/sections.ts';
+import { sitePages, type ListedSection, type SitePage } from './sitePages.ts';
 
 type Play = AdminTotals['plays'][number];
 
-export interface PlayRow {
+export interface PlayRow extends SitePage {
   id: string;
-  title: string;
-  /** Null for something that has left the site, which has no page to link to either. */
-  section: string | null;
-  href: string | null;
   starts: number;
   solves: number;
   /** Null without a start to compare the solves with. */
@@ -21,8 +18,6 @@ export interface PlayReport {
   notStarted: { section: string; items: { id: string; title: string; href: string }[] }[];
 }
 
-type ListedSection = Pick<Section, 'title' | 'items' | 'hrefOf'>;
-
 /** Puts names to the counts, and finds what nobody has started. */
 export function playReport(
   plays: readonly Play[],
@@ -32,14 +27,10 @@ export function playReport(
     section,
     items: items.map(({ id, title }) => ({ id, title, href: hrefOf(id) })),
   }));
-  const pages = new Map(
-    listed.flatMap(({ section, items }) =>
-      items.map(({ id, title, href }) => [id, { title, section, href }] as const),
-    ),
-  );
+  const pageOf = sitePages(sections);
   const played = plays.map(({ item: id, starts, solves }) => ({
     id,
-    ...(pages.get(id) ?? { title: id, section: null, href: null }),
+    ...pageOf(id),
     starts,
     solves,
     percentSolved: starts > 0 ? Math.round((100 * solves) / starts) : null,
