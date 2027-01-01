@@ -200,7 +200,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
 
   switch (route.screen) {
     case 'home':
-      return <LandingScreen store={store} />;
+      return <LandingScreen store={store} player={account.session?.player ?? null} />;
     case 'continue':
       return <ContinueScreen store={store} account={account} />;
     case 'map':

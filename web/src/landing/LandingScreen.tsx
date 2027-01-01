@@ -1,15 +1,22 @@
 import { useEffect, useRef } from 'react';
+import type { Player } from '../account/session.ts';
 import { firstLevelId } from '../catalog/levels.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { continueHref, levelHref } from '../addresses/hrefs.ts';
-import { hasPlayed } from '../continue/hasPlayed.ts';
 import { HeroPage } from '../hero-page/HeroPage.tsx';
 import { usePageTitle } from '../pageTitle.ts';
 import { TryABug } from './TryABug.tsx';
+import { visitorOf } from './visitor.ts';
 import './landing.css';
 
+interface LandingScreenProps {
+  store: ClearableStore;
+  player: Player | null;
+}
+
 /** The home page: what the site is, one way to start or go on, and a tiny bug to try. */
-export function LandingScreen({ store }: { store: ClearableStore }) {
+export function LandingScreen({ store, player }: LandingScreenProps) {
+  const visitor = visitorOf(store, player);
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageTitle();
   useEffect(() => {
@@ -28,16 +35,15 @@ export function LandingScreen({ store }: { store: ClearableStore }) {
             Practice finding bugs, investigating production incidents and reviewing code, for your
             job or your next interview.
           </p>
-          {hasPlayed(store) ? (
+          {visitor === 'new' && <FirstStep isSignedIn={player !== null} />}
+          {visitor === 'returning' && (
             <a className="button landing__start" href={continueHref}>
               Continue where you left off →
             </a>
-          ) : (
-            <FirstStep />
           )}
         </>
       }
-      beside={<TryABug />}
+      beside={<TryABug visitor={visitor} />}
     >
       <p className="landing__small-print">
         The people and companies are made up. The logs, values and results are what came out when we
@@ -47,13 +53,15 @@ export function LandingScreen({ store }: { store: ClearableStore }) {
   );
 }
 
-function FirstStep() {
+function FirstStep({ isSignedIn }: { isSignedIn: boolean }) {
   return (
     <>
       <a className="button landing__start" href={levelHref(firstLevelId)}>
         Start with an easy bug →
       </a>
-      <p className="landing__terms">It’s free, and you don’t need an account.</p>
+      <p className="landing__terms">
+        {isSignedIn ? 'It’s free.' : 'It’s free, and you don’t need an account.'}
+      </p>
     </>
   );
 }

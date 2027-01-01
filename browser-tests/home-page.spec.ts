@@ -29,7 +29,7 @@ test('leads somebody back to the incident they had open', async ({ page }) => {
   await onward.click();
 
   await expect(page).toHaveURL(/\/#\/continue$/);
-  await expect(heading).toHaveText('Pick up where you left off.');
+  await expect(heading).toHaveText('Continue');
   await expect(heading).toBeFocused();
   const back = page.getByRole('link', { name: title });
   await expect(back).toBeInViewport({ ratio: 1 });
@@ -39,7 +39,7 @@ test('leads somebody back to the incident they had open', async ({ page }) => {
   await page.getByRole('link', { name: 'Debuggery' }).click();
   await expect(heading).toHaveText('Think like an engineer.');
   await page.goBack();
-  await expect(heading).toHaveText('Pick up where you left off.');
+  await expect(heading).toHaveText('Continue');
   await page.goBack();
   await expect(heading).toHaveText('Think like an engineer.');
   await page.goForward();

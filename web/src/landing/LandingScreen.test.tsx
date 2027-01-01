@@ -10,6 +10,7 @@ import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
+import { mira } from '../test/mira.ts';
 import { LandingScreen } from './LandingScreen.tsx';
 
 window.scrollTo = vi.fn();
@@ -28,7 +29,7 @@ function returningStore() {
 
 describe('LandingScreen', () => {
   it('says what this is, and has one button to start with for a newcomer', async () => {
-    const { container } = render(<LandingScreen store={inMemoryStore()} />);
+    const { container } = render(<LandingScreen store={inMemoryStore()} player={null} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(document.title).toBe('Debuggery');
     expect(screen.getByText(/you don’t need an account/)).toBeInTheDocument();
@@ -43,7 +44,7 @@ describe('LandingScreen', () => {
 
   it('lets a visitor solve a bug, with a reply to every click', async () => {
     const user = userEvent.setup();
-    const { container } = render(<LandingScreen store={inMemoryStore()} />);
+    const { container } = render(<LandingScreen store={inMemoryStore()} player={null} />);
     const reply = screen.getByRole('status');
     expect(screen.getByText('Select the line that’s wrong.')).toBeInTheDocument();
 
@@ -67,7 +68,7 @@ describe('LandingScreen', () => {
   });
 
   it('stays the same for somebody who has played, and its button leads to what they were doing', async () => {
-    const { container } = render(<LandingScreen store={returningStore()} />);
+    const { container } = render(<LandingScreen store={returningStore()} player={mira} />);
     expect(
       screen.getByRole('heading', { level: 1, name: 'Think like an engineer.' }),
     ).toHaveFocus();
@@ -76,20 +77,55 @@ describe('LandingScreen', () => {
       continueHref,
     );
     expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Or try a small one here' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Try a small bug here' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('leads somebody who has played on from the tiny bug to what they were doing', async () => {
+    const user = userEvent.setup();
+    render(<LandingScreen store={returningStore()} player={null} />);
+    await guessLine(user, line(3));
+    const answer = screen.getByRole('region', { name: 'Try a small bug here' });
+    expect(
+      within(answer).getByRole('link', { name: 'Continue where you left off →' }),
+    ).toHaveAttribute('href', continueHref);
+    expect(screen.queryByText(/It takes about/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Next: a bug/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['who has played', returningStore],
+    ['who hasn’t started', inMemoryStore],
+  ])('has no way into something to solve for a blocked player %s', async (_, makeStore) => {
+    const user = userEvent.setup();
+    const blocked = { ...mira, standing: 'blocked' as const };
+    const { container } = render(<LandingScreen store={makeStore()} player={blocked} />);
+    const waysOn = { name: /^(Start with|Continue where|Next: a bug)/ };
+    expect(screen.queryByRole('link', waysOn)).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Try a small bug here' })).toBeInTheDocument();
+
+    await guessLine(user, line(3));
+    expect(screen.getByText('You found it.')).toHaveFocus();
+    expect(screen.queryByRole('link', waysOn)).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('doesn’t tell a new player who is signed in that they don’t need an account', () => {
+    render(<LandingScreen store={inMemoryStore()} player={mira} />);
+    expect(screen.getByRole('link', { name: 'Start with an easy bug →' })).toBeInTheDocument();
+    expect(screen.getByText('It’s free.')).toBeInTheDocument();
   });
 
   it('keeps up when another tab or the account adds a solved bug', () => {
     const store = inMemoryStore();
-    const { rerender } = render(<LandingScreen store={store} />);
+    const { rerender } = render(<LandingScreen store={store} player={null} />);
     persistBestScores(store, { [firstLevelId]: 80 });
-    rerender(<LandingScreen store={store} />);
+    rerender(<LandingScreen store={store} player={null} />);
     expect(screen.getByRole('link', { name: /^Continue where/ })).toBeInTheDocument();
   });
 
   it('leads to every section, in the menu’s order', () => {
-    render(<LandingScreen store={inMemoryStore()} />);
+    render(<LandingScreen store={inMemoryStore()} player={null} />);
     const ways = screen.getByRole('navigation', { name: 'What else you can do here' });
     const [learn, interviews] = menuSections;
     const expected = [...practiceSections, learn, interviews];

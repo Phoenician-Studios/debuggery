@@ -12,7 +12,7 @@ import { usePageTitle } from '../pageTitle.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { ContinueCard } from './ContinueCard.tsx';
-import { greetingFor } from './greeting.ts';
+import { greetingFor, pageName } from './greeting.ts';
 import { hasPlayed } from './hasPlayed.ts';
 import { pickUpsFor, type PickUp } from './pickUp.ts';
 import './continue.css';
@@ -61,8 +61,10 @@ interface ArrivalProps extends ContinueScreenProps {
 function Arrival({ store, account: { session, saveStatus }, pickUps, isNew }: ArrivalProps) {
   const headingRef = usePageHeading();
   // The greeting has the player's name in it, which isn't for the tab or the browser's history.
-  usePageTitle('Continue');
+  usePageTitle(pageName);
   const player = session?.player;
+  // The heading has the focus, so news that comes late doesn't change it. Signing out does.
+  const [greeting] = useState(() => greetingFor(player, isNew));
   const isBlocked = player?.standing === 'blocked';
   const isUnsaved = player && saveStatus !== 'saved' && saveStatus !== 'saving';
   return (
@@ -70,7 +72,7 @@ function Arrival({ store, account: { session, saveStatus }, pickUps, isNew }: Ar
       words={
         <>
           <h1 ref={headingRef} tabIndex={-1}>
-            {greetingFor(session, isNew)}
+            {player ? greeting : pageName}
           </h1>
           {isNew && !isBlocked ? <FirstTime /> : <SoFar store={store} />}
           {isNew && isUnsaved && <p>{saveStatusText[saveStatus]}</p>}

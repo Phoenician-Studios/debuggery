@@ -68,7 +68,7 @@ describe('ContinueScreen', () => {
 
   it('leads somebody who’s signed out back too, without a greeting', async () => {
     const { container } = render(<ContinueScreen store={returningStore()} account={signedOut} />);
-    expect(heading()).toHaveTextContent('Pick up where you left off.');
+    expect(heading()).toHaveTextContent(/^Continue$/);
     expect(heading()).toHaveFocus();
     expect(screen.queryByText(/welcome/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: `Continue: ${firstLevelTitle} →` })).toHaveAttribute(
@@ -76,6 +76,13 @@ describe('ContinueScreen', () => {
       levelHref(firstLevelId),
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('drops the name once the player signs out', () => {
+    const store = returningStore();
+    const { rerender } = render(<ContinueScreen store={store} account={signedIn} />);
+    rerender(<ContinueScreen store={store} account={signedOut} />);
+    expect(heading()).toHaveTextContent(/^Continue$/);
   });
 
   it('puts an interview plan first, with what they had open under it', async () => {
@@ -126,9 +133,9 @@ describe('ContinueScreen', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('says that there’s nothing to continue to somebody who’s new and signed out', async () => {
+  it('says what the page is for to somebody who’s new and signed out', async () => {
     const { container } = render(<ContinueScreen store={inMemoryStore()} account={signedOut} />);
-    expect(heading()).toHaveTextContent('Nothing to continue yet.');
+    expect(heading()).toHaveTextContent(/^Continue$/);
     expect(screen.getByText(/this page leads you back to it/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'See your progress' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: `Start: ${firstLevelTitle} →` })).toBeInTheDocument();
@@ -139,7 +146,7 @@ describe('ContinueScreen', () => {
     const store = inMemoryStore();
     saveLastOpened(store, { kind: 'lesson', id: lesson.id });
     render(<ContinueScreen store={store} account={signedOut} />);
-    expect(heading()).toHaveTextContent('Pick up where you left off.');
+    expect(heading()).toHaveTextContent(/^Continue$/);
     expect(screen.getByText('Where you left off in Lessons')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: lesson.title })).toBeInTheDocument();
   });
@@ -182,7 +189,7 @@ describe('ContinueScreen', () => {
       render(
         <ContinueScreen store={returningStore()} account={{ ...lookingUp, isLookingUp: false }} />,
       );
-      expect(heading()).toHaveTextContent('Pick up where you left off.');
+      expect(heading()).toHaveTextContent(/^Continue$/);
       expect(heading()).toHaveFocus();
     });
 
@@ -192,7 +199,38 @@ describe('ContinueScreen', () => {
       act(() => vi.advanceTimersByTime(4_900));
       expect(screen.queryByRole('heading')).not.toBeInTheDocument();
       act(() => vi.advanceTimersByTime(200));
-      expect(heading()).toHaveTextContent('Pick up where you left off.');
+      expect(heading()).toHaveTextContent(/^Continue$/);
+      expect(heading()).toHaveFocus();
+    });
+
+    it('keeps its heading when the API answers late, and updates what’s under it', () => {
+      vi.useFakeTimers();
+      const store = inMemoryStore();
+      const { rerender } = render(<ContinueScreen store={store} account={lookingUp} />);
+      act(() => vi.advanceTimersByTime(5_100));
+      const opened = heading();
+      expect(opened).toHaveTextContent(/^Continue$/);
+
+      rerender(<ContinueScreen store={store} account={catchingUp} />);
+      persistBestScores(store, { [firstLevelId]: 80 });
+      rerender(<ContinueScreen store={store} account={signedIn} />);
+      expect(heading()).toBe(opened);
+      expect(opened).toHaveTextContent(/^Continue$/);
+      expect(opened).toHaveFocus();
+      expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
+      expect(screen.getByText('Next in Bug Hunt')).toBeInTheDocument();
+    });
+
+    it('keeps its greeting when a player’s progress arrives late', () => {
+      vi.useFakeTimers();
+      const store = inMemoryStore();
+      const { rerender } = render(<ContinueScreen store={store} account={catchingUp} />);
+      act(() => vi.advanceTimersByTime(5_100));
+      expect(heading()).toHaveTextContent('Welcome, Mira.');
+
+      persistBestScores(store, { [firstLevelId]: 80 });
+      rerender(<ContinueScreen store={store} account={signedIn} />);
+      expect(heading()).toHaveTextContent('Welcome, Mira.');
       expect(heading()).toHaveFocus();
     });
 
