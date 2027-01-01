@@ -1,7 +1,9 @@
+import { refusalReason } from '../../shared/adminAccounts.ts';
 import { cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
-import { refusal } from './handledError.ts';
+import { HandledError, refusal } from './handledError.ts';
 import { limitAccount } from './limits.ts';
+import { addRefusal } from './refusalStore.ts';
 import type { Handler } from './routes.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 import { findSession, renewSession, sessionSeconds, type Player } from './sessions.ts';
@@ -17,11 +19,22 @@ export function playerRoute(handle: PlayerHandler): Handler {
     if (!token || !session) {
       throw refusal(401, 'signed-out', 'The request had no live session');
     }
-    await limitAccount(session.player.id, env.ACCOUNT_LIMIT);
-    const response = await handle(request, env, session.player);
-    if (session.isDueRenewal) await renew(env, token, response);
-    return response;
+    try {
+      await limitAccount(session.player.id, env.ACCOUNT_LIMIT);
+      const response = await handle(request, env, session.player);
+      if (session.isDueRenewal) await renew(env, token, response);
+      return response;
+    } catch (error) {
+      await noteRefusal(env, session.player, error);
+      throw error;
+    }
   };
+}
+
+/** Keeps count of what we refuse an account, so that an admin can see who keeps trying. */
+async function noteRefusal(env: Env, { id }: Player, error: unknown): Promise<void> {
+  const reason = error instanceof HandledError ? refusalReason(error.code) : null;
+  if (reason) await addRefusal(env.DB, id, reason, new Date());
 }
 
 /** Moves the session's expiry, and the cookie's with it so that neither runs out first. */

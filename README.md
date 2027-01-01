@@ -351,7 +351,7 @@ To try it on your own machine, make another client for `http://localhost:8787` a
 
 ### Admin
 
-`#/admin` shows how many accounts there are, what people start and solve, and what crashed. [0055](docs/adr/0055-admin-shows-totals.md) says why it's only totals. It opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
+`#/admin` shows how many accounts there are, what people start and solve, and what crashed ([0055](docs/adr/0055-admin-shows-totals.md)). `#/admin/accounts` lists the accounts, with what each one did in the last 90 days and how many of its requests were refused ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). Admin opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
 
 ```
 github:1234, google:109876543210987654321
@@ -392,7 +392,7 @@ To try it on your own machine, put `NOTICE_ADDRESS` in `.dev.vars` and start `pn
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. When somebody is signed in, their account also keeps when they first started and solved it. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
 
 ```sql
 SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;

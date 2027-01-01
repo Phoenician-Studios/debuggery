@@ -84,3 +84,35 @@ test('shows an admin a message, and hides it once it’s been handled', async ({
   await db('DELETE FROM feedback WHERE id = ?', id);
   await removePlayer(db, adminId);
 });
+
+test('shows an admin what an account did', async ({ page, baseURL }, { project }) => {
+  const db = await openLocalDatabase(baseURL ?? '');
+  const adminId = localAdminId(project.name);
+  const playerId = adminId + 1000;
+  const name = `test-player-${playerId}`;
+  await Promise.all([adminId, playerId].map((id) => removePlayer(db, id)));
+  await addPlayer(db, adminId);
+  await addPlayer(db, playerId);
+  await signIn(page.context(), db, adminId);
+  const now = new Date().toISOString();
+  await db("INSERT INTO activity VALUES (?, 'mailing-batches', 'start', ?)", playerId, now);
+  await db("INSERT INTO refusals VALUES (?, ?, 'invalid-body', 1000)", playerId, now.slice(0, 10));
+
+  await page.goto('/#/admin');
+  await page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: 'Accounts' })
+    .click();
+  await expect(page.getByRole('row').filter({ hasText: name })).toContainText('1,000');
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await page.getByRole('link', { name }).click();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Refused requests by day' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Split a mailing into batches' })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await Promise.all([adminId, playerId].map((id) => removePlayer(db, id)));
+});

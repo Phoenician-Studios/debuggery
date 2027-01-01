@@ -1,6 +1,6 @@
 # 0028: The site counts how often things are started and solved
 
-Status: Accepted (2026-12-23). How to read the counts is replaced by [0055](0055-admin-shows-totals.md).
+Status: Accepted (2026-12-23). How to read the counts is replaced by [0055](0055-admin-shows-totals.md). For signed-in players, [0078](0078-admin-shows-what-an-account-does.md) keeps more.
 
 ## Context
 

@@ -255,6 +255,10 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <SettingsScreen store={store} account={account} />;
     case 'admin':
       return <AdminSection page="totals" account={account} />;
+    case 'admin-accounts':
+      return <AdminSection page="accounts" account={account} />;
+    case 'admin-account':
+      return <AdminSection page="accounts" accountId={route.accountId} account={account} />;
     case 'admin-feedback':
       return <AdminSection page="feedback" account={account} />;
     case 'privacy':

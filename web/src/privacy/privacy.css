@@ -9,6 +9,10 @@
   font-size: 1.35rem;
 }
 
+.privacy__changed {
+  color: var(--ink-soft);
+}
+
 .privacy__details {
   margin-top: 2.25rem;
 }

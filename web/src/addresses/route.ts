@@ -12,6 +12,9 @@ export type Route =
   | { screen: 'list' }
   | { screen: 'level'; levelId: string }
   | { screen: 'admin' }
+  | { screen: 'admin-accounts' }
+  /** The id is the player's, which is negative for a Google account. */
+  | { screen: 'admin-account'; accountId: string }
   /** The messages visitors sent. The form they wrote them in is `feedback`. */
   | { screen: 'admin-feedback' }
   | { screen: 'incidents' }
@@ -58,6 +61,8 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/galaxy/*', (galaxyId) => ({ screen: 'map', galaxyId })],
   ['/#/bugs', () => ({ screen: 'list' })],
   ['/#/admin', () => ({ screen: 'admin' })],
+  ['/#/admin/accounts', () => ({ screen: 'admin-accounts' })],
+  ['/#/admin/accounts/*', (accountId) => ({ screen: 'admin-account', accountId })],
   ['/#/admin/feedback', () => ({ screen: 'admin-feedback' })],
   ['/#/incidents', () => ({ screen: 'incidents' })],
   ['/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
@@ -208,6 +213,10 @@ export function addressOf(route: PageRoute): string {
       return inLanguage(`/${route.subject}/${route.topicId}`, route.language);
     case 'feedback':
       return `${feedbackAddress}${route.page ?? ''}`;
+    case 'admin-accounts':
+      return '/#/admin/accounts';
+    case 'admin-account':
+      return `/#/admin/accounts/${route.accountId}`;
     case 'admin-feedback':
       return '/#/admin/feedback';
     case 'admin':

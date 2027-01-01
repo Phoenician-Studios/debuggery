@@ -31,7 +31,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0025](0025-visitors-can-send-feedback.md)                    | Visitors can send feedback without an account                                    | Accepted, reading replaced by 0056               |
 | [0026](0026-every-galaxy-is-open.md)                          | Every galaxy is open from the start                                              | Accepted                                         |
 | [0027](0027-learn-is-organized-by-category.md)                | Learn is organized by category                                                   | Accepted                                         |
-| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055               |
+| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055 and 0078      |
 | [0029](0029-lessons-can-have-experiments.md)                  | A Lesson can have experiments that the reader changes                            | Accepted                                         |
 | [0030](0030-ordinary-names-first.md)                          | The site uses the names people use at work                                       | Accepted                                         |
 | [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted, PGlite on the site changed by 0070     |
@@ -58,7 +58,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0052](0052-progress-leads-with-what-to-do-next.md)           | Progress leads with what to do next, and counts in bars                          | Accepted                                         |
 | [0053](0053-only-listed-accounts-open-admin.md)               | Only the accounts on a list can open admin                                       | Accepted                                         |
 | [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
-| [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
+| [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted, partly replaced by 0078                |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
 | [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
 | [0059](0059-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |
@@ -79,3 +79,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0075](0075-a-path-goes-across-tracks-to-one-skill.md)        | A Path goes across Tracks to one skill                                           | Accepted, point 4 changed by 0076                |
 | [0076](0076-pages-follow-the-path-somebody-is-on.md)          | Pages follow the Path somebody is on                                             | Accepted                                         |
 | [0077](0077-every-call-to-the-api-has-a-limit.md)             | Every call to the API has a limit                                                | Accepted                                         |
+| [0078](0078-admin-shows-what-an-account-does.md)              | Admin shows what an account does                                                 | Accepted                                         |

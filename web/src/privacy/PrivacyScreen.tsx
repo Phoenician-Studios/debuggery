@@ -27,8 +27,15 @@ export default function PrivacyScreen() {
         name there, any name and avatar you choose here, and your progress. You can delete it all in{' '}
         <a href={settingsHref}>Settings</a>.
       </p>
+      <p>
+        For 90 days we also keep what you start and solve with your account, when, and any requests
+        we refused, so that we can act when somebody misuses the site.
+      </p>
       <p>Feedback is anonymous.</p>
       <p>We don’t sell anything about you.</p>
+      <p className="privacy__changed">
+        Changed on January 1, 2027. Before then, we didn’t keep what an account starts and solves.
+      </p>
 
       <details className="privacy__details">
         <summary>All the details</summary>

@@ -30,13 +30,13 @@ describe('counting plays', () => {
     expect(plays.map(({ event }) => event)).toEqual(['start', 'solve']);
   });
 
-  it('leaves the cookies out, and survives the page being closed', () => {
+  it('lets the account of whoever is signed in keep it, and survives the page being closed', () => {
     const fetch = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
     vi.stubGlobal('fetch', fetch);
     countStart(inMemoryStore(), 'pagination-gap');
     expect(fetch).toHaveBeenCalledWith(
       '/api/plays',
-      expect.objectContaining({ method: 'POST', credentials: 'omit', keepalive: true }),
+      expect.objectContaining({ method: 'POST', credentials: 'same-origin', keepalive: true }),
     );
   });
 

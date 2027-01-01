@@ -1,4 +1,10 @@
 import {
+  accountDetailsSchema,
+  accountListSchema,
+  type AccountDetails,
+  type AdminAccount,
+} from '../../../shared/adminAccounts.ts';
+import {
   feedbackListSchema,
   type FeedbackMessage,
   type HandledMark,
@@ -15,6 +21,16 @@ export async function askIsAdmin(): Promise<boolean> {
 
 export async function fetchTotals(): Promise<AdminTotals> {
   return adminTotalsSchema.parse(await fetchJson('/api/admin/totals'));
+}
+
+export async function fetchAccounts(): Promise<AdminAccount[]> {
+  return accountListSchema.parse(await fetchJson('/api/admin/accounts')).accounts;
+}
+
+/** What an account did, or null once it has been deleted. */
+export async function fetchAccount(accountId: string): Promise<AccountDetails | null> {
+  const response = await fetch(`/api/admin/account?id=${encodeURIComponent(accountId)}`);
+  return response.status === 410 ? null : accountDetailsSchema.parse(await jsonOf(response));
 }
 
 export async function fetchFeedback(): Promise<FeedbackMessage[]> {
@@ -34,8 +50,9 @@ export async function saveMark(mark: HandledMark): Promise<boolean> {
   }
 }
 
-async function fetchJson(path: string): Promise<unknown> {
-  const response = await fetch(path);
+const fetchJson = async (path: string) => jsonOf(await fetch(path));
+
+async function jsonOf(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`The API answered ${response.status}`);
   return response.json();
 }
