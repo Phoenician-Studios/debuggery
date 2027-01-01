@@ -184,6 +184,18 @@ describe('requests that were refused', () => {
     ]);
   });
 
+  it('count for plays too, and only for whoever is signed in', async () => {
+    const cookie = await signIn(mira);
+    expect((await play(cookie, 'made-up', 'start')).status).toBe(400);
+    expect((await call('/api/plays', cookie, {})).status).toBe(400);
+    expect((await play('', 'made-up', 'start')).status).toBe(400);
+
+    expect((await openAccount(1)).refusals).toEqual([
+      { day: '2027-01-05', reason: 'invalid-body', count: 1 },
+      { day: '2027-01-05', reason: 'unknown-id', count: 1 },
+    ]);
+  });
+
   it('from the last 7 days put an account at the top of the list', async () => {
     const wrongShape = (cookie: string) => call('/api/account/profile', cookie, {});
     const samsCookie = await signIn(sam, dayBefore);
