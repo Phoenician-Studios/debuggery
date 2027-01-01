@@ -10,7 +10,7 @@ import {
   keymap,
   lineNumbers,
 } from '@codemirror/view';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import { FileTab } from '../code/FileTab.tsx';
 import { languageSupport } from '../code/languages.ts';
 import { editorKeys } from './editorKeys.ts';
@@ -40,6 +40,13 @@ export interface CodeEditorProps {
   marks?: readonly CodeMark[] | undefined;
   /** A line, 1-based, to tint and bring into view when the editor opens. */
   markedLine?: number | undefined;
+  /** A bar that can cover the last lines on the screen. The cursor stays clear of it. */
+  barRef?: RefObject<HTMLElement | null>;
+}
+
+/** How much of the window's lower edge a bar takes up. On a phone it stays below the code. */
+function coveredBy(bar: HTMLElement | null | undefined): number {
+  return bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
 }
 
 /**
@@ -55,6 +62,7 @@ export function CodeEditor({
   onRun,
   marks,
   markedLine: lineToMark,
+  barRef,
 }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -94,6 +102,7 @@ export function CodeEditor({
           // A long line wraps rather than running off the side of a phone, out of sight.
           wrappedLines,
           initial.current.lineToMark ? markedLine(initial.current.lineToMark) : [],
+          EditorView.scrollMargins.of(() => ({ bottom: coveredBy(barRef?.current) })),
           editorTheme,
           EditorView.contentAttributes.of({
             'aria-label': initial.current.label,
@@ -110,7 +119,7 @@ export function CodeEditor({
     viewRef.current = view;
     if (initial.current.lineToMark) scrollToLine(view, initial.current.lineToMark);
     return () => view.destroy();
-  }, [noteId]);
+  }, [noteId, barRef]);
 
   useEffect(() => {
     const view = viewRef.current;
