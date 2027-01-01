@@ -11,6 +11,11 @@ export class SignedOutError extends Error {
   override name = 'SignedOutError';
 }
 
+/** An admin has blocked the account since this page found out who is signed in. */
+export class BlockedError extends Error {
+  override name = 'BlockedError';
+}
+
 export interface ProgressApi {
   catalog: () => Promise<ProgressCatalog>;
   sync: (update: ProgressUpdate) => Promise<SavedProgress>;
@@ -32,6 +37,7 @@ export const progressApi: ProgressApi = {
 async function readJson(path: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(path, init);
   if (response.status === 401) throw new SignedOutError('The session has ended');
+  if (response.status === 403) throw new BlockedError('The account is blocked');
   if (!response.ok) throw new Error(`${path} answered ${response.status}`);
   return response.json();
 }

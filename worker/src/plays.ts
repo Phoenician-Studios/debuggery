@@ -7,6 +7,7 @@ import { limitAddress } from './limits.ts';
 import { notingRefusals } from './notingRefusals.ts';
 import { addPlay } from './playStore.ts';
 import { readBody } from './readBody.ts';
+import { requireStanding } from './requireStanding.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 
 /**
@@ -23,6 +24,7 @@ export async function countPlay(request: Request, env: Env): Promise<Response> {
   if (!session) {
     await addPlay(env.DB, await readPlay(request, env), now);
   } else {
+    requireStanding(session, ['active', 'read-only']);
     const { id } = session.player;
     const play = await notingRefusals(env, id, () => readPlay(request, env));
     await addPlay(env.DB, play, now);

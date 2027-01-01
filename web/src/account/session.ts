@@ -1,6 +1,7 @@
 import { z } from 'zod/mini';
 import type { Profile } from '../../../shared/profile.ts';
 import { providers } from '../../../shared/signIn.ts';
+import { standingSchema } from '../../../shared/standing.ts';
 
 const playerSchema = z.object({
   id: z.number(),
@@ -14,6 +15,8 @@ const playerSchema = z.object({
   provider: z.enum(providers),
   /** Tells a new account from one the same player has deleted. */
   signedUpAt: z.string(),
+  /** What an admin lets the account do. */
+  standing: z._default(standingSchema, 'active'),
 });
 
 const sessionSchema = z.object({

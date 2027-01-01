@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, configure, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   maxAccountsShown,
   type AccountDetails,
   type AdminAccount,
 } from '../../../shared/adminAccounts.ts';
+import { standingChangeSchema } from '../../../shared/standing.ts';
 import { adminAccountHref, adminAccountsHref, levelHref, problemHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
@@ -31,6 +33,7 @@ const mira: AdminAccount = {
   provider: 'github',
   signedUpAt: '2026-12-20T12:00:00.000Z',
   lastPlayedAt: '2027-01-05T12:00:00.000Z',
+  standing: 'active',
   started: 12,
   solved: 9,
   refused: 0,
@@ -40,6 +43,7 @@ const sam: AdminAccount = {
   id: -7,
   username: 'Sam',
   provider: 'google',
+  standing: 'read-only',
   refused: 1200,
 };
 
@@ -74,7 +78,7 @@ describe('the accounts in admin', () => {
 
     expect(document.title).toBe('Accounts · Admin · Debuggery');
     expect(rowsOf('Accounts')).toEqual([
-      ['Sam Google', '1,200', '12', '9', 'Jan 5, 2027', 'Dec 20, 2026'],
+      ['Sam Google, read-only', '1,200', '12', '9', 'Jan 5, 2027', 'Dec 20, 2026'],
       ['mira-dev GitHub', '0', '12', '9', 'Jan 5, 2027', 'Dec 20, 2026'],
     ]);
     expect(screen.getByRole('link', { name: 'Sam' })).toHaveAttribute(
@@ -92,7 +96,12 @@ describe('the accounts in admin', () => {
 });
 
 describe('one account in admin', () => {
-  const details: AccountDetails = { account: mira, activity: [], refusals: [] };
+  const details: AccountDetails = {
+    account: mira,
+    standingChange: null,
+    activity: [],
+    refusals: [],
+  };
 
   async function openAccount(answer: Partial<AccountDetails>) {
     const site = openAdmin(adminAccountHref('42'), {
@@ -161,5 +170,63 @@ describe('one account in admin', () => {
       adminAccountsHref,
     );
     await expectNoAxeViolations(container);
+  });
+
+  describe('what it may do', () => {
+    const standingOf = () =>
+      within(screen.getByRole('group', { name: 'What it may do' })).getByRole('radio', {
+        checked: true,
+      });
+
+    /** An admin's page for an account, and what the page asks the API to change. */
+    async function openWithChanges(respond: () => Response) {
+      const changes: unknown[] = [];
+      let current = details;
+      openSite(adminAccountHref('42'), signedIn, (path, body) => {
+        if (path === '/api/admin') return new Response(null, { status: 204 });
+        if (path === '/api/admin/account?id=42') return Response.json(current);
+        if (path !== '/api/admin/account/standing') return undefined;
+        changes.push(body);
+        const response = respond();
+        if (response.ok) {
+          current = {
+            ...details,
+            account: { ...mira, standing: standingChangeSchema.parse(body).standing },
+            standingChange: { at: '2027-01-05T12:00:00.000Z', by: 'the-admin' },
+          };
+        }
+        return response;
+      });
+      await hasFocus('mira-dev');
+      return changes;
+    }
+
+    it('changes when an admin saves another choice', async () => {
+      const user = userEvent.setup();
+      const changes = await openWithChanges(() => new Response(null, { status: 204 }));
+      expect(standingOf()).toHaveAccessibleName(/^Active/);
+
+      await user.click(screen.getByRole('radio', { name: /^Blocked/ }));
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+      expect(
+        await screen.findByText('Blocked since Jan 5, 2027, 12:00 PM, set by the-admin.'),
+      ).toBeVisible();
+      expect(screen.getByText('Saved. It counts from the account’s next request.')).toBeVisible();
+      expect(changes).toEqual([{ id: 42, standing: 'blocked' }]);
+      await expectNoAxeViolations(document.body);
+    });
+
+    it.each([
+      [409, 'This account is on the list of admins, so it can’t be limited.'],
+      [410, 'This account has been deleted.'],
+      [500, 'That didn’t save. Reload the page and try again.'],
+    ])('says why when the API answers %i', async (status, text) => {
+      const user = userEvent.setup();
+      await openWithChanges(() => Response.json({}, { status }));
+      await user.click(screen.getByRole('radio', { name: /^Read-only/ }));
+      await user.click(screen.getByRole('button', { name: 'Save' }));
+      expect(await screen.findByText(text)).toBeVisible();
+      expect(standingOf()).toHaveAccessibleName(/^Read-only/);
+    });
   });
 });

@@ -116,6 +116,7 @@ describe('coming back from GitHub', () => {
         avatar: 'planet',
         provider: 'github',
         signedUpAt: expect.any(String),
+        standing: 'active',
       },
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
@@ -129,6 +130,9 @@ describe('coming back from GitHub', () => {
         last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),
+        standing: 'active',
+        standing_since: null,
+        standing_set_by: null,
       },
     ]);
   });

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react';
 import { SignInProvider } from './account/SignInProvider.tsx';
+import { BlockedSign, StandingNotice } from './account/StandingNotice.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './practice/FallbackBoundary.tsx';
 import { findLevel } from './catalog/levels.ts';
@@ -25,6 +26,7 @@ import { useAccount, type Account } from './account/useAccount.ts';
 import { tellOthers, useSaved } from './storage/useSaved.ts';
 import { suggester } from './suggestions/suggester.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
+import { ClosedWorkContext } from './workspace/closedWorkContext.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
 const BugHunt = lazy(() =>
@@ -107,6 +109,7 @@ export function App({ builtPage }: AppProps) {
 function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | undefined }) {
   const [store] = useState(browserStore);
   const account = useAccount(store);
+  const player = account.session?.player ?? null;
   const isTakenOver = useIsTakenOver();
   const route = routeAt(address);
   const openView = viewOf(route);
@@ -145,22 +148,25 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
           hasPlan={hasPlan}
         />
       </FallbackBoundary>
+      {player && <StandingNotice player={player} />}
       <main>
         <SuggesterContext value={suggester}>
-          <LoadBoundary page={address}>
-            <Suspense fallback={<Loading {...loadingAt(route)} />}>
-              {builtPage && isAt(builtPage, address) ? (
-                builtPage.render({ store, route, onProgress: account.save })
-              ) : (
-                <Page
-                  route={route}
-                  address={address}
-                  store={store}
-                  account={{ ...account, reset }}
-                />
-              )}
-            </Suspense>
-          </LoadBoundary>
+          <ClosedWorkContext value={player?.standing === 'blocked' ? <BlockedSign /> : null}>
+            <LoadBoundary page={address}>
+              <Suspense fallback={<Loading {...loadingAt(route)} />}>
+                {builtPage && isAt(builtPage, address) ? (
+                  builtPage.render({ store, route, onProgress: account.save })
+                ) : (
+                  <Page
+                    route={route}
+                    address={address}
+                    store={store}
+                    account={{ ...account, reset }}
+                  />
+                )}
+              </Suspense>
+            </LoadBoundary>
+          </ClosedWorkContext>
         </SuggesterContext>
       </main>
       <FallbackBoundary fallback={null}>

@@ -10,7 +10,7 @@ import {
   signOutEverywhere,
 } from './account.ts';
 import { openAdmin, showTotals } from './admin.ts';
-import { showAccount, showAccounts } from './adminAccounts.ts';
+import { setStanding, showAccount, showAccounts } from './adminAccounts.ts';
 import { setHandled, showFeedback } from './adminFeedback.ts';
 import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
@@ -51,6 +51,7 @@ export const routes: Route[] = [
   { method: 'GET', path: '/api/admin/totals', handle: showTotals },
   { method: 'GET', path: '/api/admin/accounts', handle: showAccounts },
   { method: 'GET', path: '/api/admin/account', handle: showAccount },
+  { method: 'POST', path: '/api/admin/account/standing', handle: setStanding },
   { method: 'GET', path: '/api/admin/feedback', handle: showFeedback },
   { method: 'POST', path: '/api/admin/feedback/handled', handle: setHandled },
 ];

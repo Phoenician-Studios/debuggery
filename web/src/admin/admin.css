@@ -214,6 +214,36 @@
   order: 1;
 }
 
+.standing-form {
+  margin-top: 1.5rem;
+}
+
+.standing-form fieldset {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.standing-form legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.standing-form label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+.standing-form__outcome {
+  margin-left: 1rem;
+}
+
 @media (width < 40rem) {
   .admin-figures {
     gap: 1.25rem 2rem;

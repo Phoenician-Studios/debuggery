@@ -31,10 +31,16 @@ export default function PrivacyScreen() {
         For 90 days we also keep what you start and solve with your account, when, and any requests
         we refused, so that we can act when somebody misuses the site.
       </p>
+      <p>
+        If somebody does misuse it, we can limit or block the account. We remember that for a year
+        after the account is deleted, under a code that lets us recognize it only when it signs in
+        again.
+      </p>
       <p>Feedback is anonymous.</p>
       <p>We don’t sell anything about you.</p>
       <p className="privacy__changed">
-        Changed on January 1, 2027. Before then, we didn’t keep what an account starts and solves.
+        Changed on January 1, 2027. Before then, we didn’t keep what an account starts and solves,
+        and couldn’t limit or block one.
       </p>
 
       <details className="privacy__details">

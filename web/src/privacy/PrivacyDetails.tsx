@@ -59,7 +59,10 @@ export function PrivacyDetails() {
         ten minutes while you’re signing in, and remembers which page to bring you back to. Neither
         is used to track you.
       </p>
-      <p>We delete your account when you ask, or after two years without playing.</p>
+      <p>
+        We delete your account when you ask, or after two years without playing. Only a limit or a
+        block stays, for a year after you delete it, as the list says.
+      </p>
 
       <p>
         We can look at the list of accounts, and at what each one started and solved. That’s how we

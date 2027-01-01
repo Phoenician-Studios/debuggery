@@ -1,5 +1,6 @@
 import { returnAddressSchema } from '../../shared/returnAddress.ts';
 import { providers, type Provider } from '../../shared/signIn.ts';
+import { standings } from '../../shared/standing.ts';
 import { clearCookie, cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
 import { github } from './github.ts';
@@ -18,6 +19,7 @@ import {
   sessionSeconds,
   startSession,
 } from './sessions.ts';
+import { restoreStanding, standingKey } from './standingStore.ts';
 import { randomToken } from './tokens.ts';
 
 export const signInProviders: Record<Provider, SignInProvider> = { github, google };
@@ -36,6 +38,7 @@ export async function showSession(request: Request, env: Env): Promise<Response>
       ...session.profile,
       provider: session.provider,
       signedUpAt: session.signedUpAt,
+      standing: session.standing,
     },
   });
   if (token && !session) {
@@ -90,6 +93,8 @@ export function finishSignIn(provider: SignInProvider): Handler {
     try {
       const identity = await provider.fetchIdentity(app, code, codeVerifier);
       const token = await startSession(env.DB, identity, new Date());
+      // Before the browser gets its cookie, so that deleting the account never lifts a limit.
+      await restoreStanding(env.DB, identity, await standingKey(app.clientSecret, identity));
       const response = backToSite(page);
       response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
       return response;
@@ -107,13 +112,17 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
   return signedOutResponse();
 }
 
-export const signOutEverywhere = playerRoute(async (_request, env, player) => {
+export const signOutEverywhere = playerRoute(standings, async (_request, env, { player }) => {
   await endAllSessions(env.DB, player.id);
   return signedOutResponse();
 });
 
-export const deleteAccount = playerRoute(async (_request, env, player) => {
-  await deletePlayer(env.DB, player.id);
+export const deleteAccount = playerRoute(standings, async (_request, env, session) => {
+  const { player, provider, accountId: id } = session;
+  const { clientSecret } = signInProviders[provider].credentials(env);
+  // Without the secret, nobody can come back through this provider either.
+  const key = clientSecret ? await standingKey(clientSecret, { provider, id }) : null;
+  await deletePlayer(env.DB, player.id, key, new Date());
   return signedOutResponse();
 });
 

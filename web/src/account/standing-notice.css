@@ -1,0 +1,25 @@
+/* Across the top of every page, above the home page's picture, which starts behind the header. */
+.standing-notice {
+  position: relative;
+  z-index: 1;
+  padding: 1rem var(--edge);
+  border-block: 1px solid var(--bad);
+  background: var(--bad-shade);
+}
+
+.standing-notice p {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.standing-notice .standing-notice__title {
+  margin-bottom: 0.25rem;
+  font-weight: 650;
+}
+
+.blocked-sign {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}

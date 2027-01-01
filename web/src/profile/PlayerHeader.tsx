@@ -8,7 +8,7 @@ const monthAndYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'nu
 interface PlayerHeaderProps {
   player: Player;
   editRef: RefObject<HTMLButtonElement | null>;
-  /** Left out while they're already changing it. */
+  /** Left out while they're already changing it, or can't. */
   onEdit?: (() => void) | undefined;
 }
 

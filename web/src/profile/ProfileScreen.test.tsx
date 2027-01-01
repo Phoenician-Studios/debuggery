@@ -68,6 +68,13 @@ describe('who the player is', () => {
     await expectNoAxeViolations(container);
   });
 
+  it.each(['read-only', 'blocked'] as const)('offers no changes to a %s account', (standing) => {
+    const session = { signInWith: ['github' as const], player: { ...mira, standing } };
+    render(<ProfileScreen store={inMemoryStore()} account={{ ...signedIn, session }} />);
+    expect(screen.getByText('mira-dev')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /name and avatar$/ })).not.toBeInTheDocument();
+  });
+
   it('saves a new name, then puts the form away', async () => {
     const saveProfile = vi.fn(async () => true);
     const { container } = render(

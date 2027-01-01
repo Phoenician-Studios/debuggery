@@ -116,3 +116,50 @@ test('shows an admin what an account did', async ({ page, baseURL }, { project }
 
   await Promise.all([adminId, playerId].map((id) => removePlayer(db, id)));
 });
+
+test('lets an admin block an account, which shows in that player’s browser', async ({
+  page,
+  browser,
+  baseURL,
+}, { project }) => {
+  const db = await openLocalDatabase(baseURL ?? '');
+  const adminId = localAdminId(project.name);
+  const playerId = adminId + 1000;
+  await Promise.all([adminId, playerId].map((id) => removePlayer(db, id)));
+  await addPlayer(db, adminId);
+  await addPlayer(db, playerId);
+  await signIn(page.context(), db, adminId);
+  const theirs = await browser.newContext({ ...(baseURL && { baseURL }) });
+  await signIn(theirs, db, playerId);
+  const player = await theirs.newPage();
+  const run = player.getByRole('button', { name: 'Run the tests' });
+  const notice = player.getByRole('region', { name: 'Your account is blocked' });
+  await player.goto('/problems/mailing-batches/');
+  await expect(player.getByRole('button', { name: /^Signed in as/ })).toBeVisible();
+  await expect(run).toBeVisible();
+
+  await page.goto(`/#/admin/accounts/${playerId}`);
+  const choices = page.getByRole('group', { name: 'What it may do' });
+  await choices.getByRole('radio', { name: /^Blocked/ }).check();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/^Blocked since .* set by test-player-/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await player.reload();
+  await expect(notice).toBeVisible();
+  await expect(player.getByText('You can’t play while your account is blocked.')).toBeVisible();
+  await expect(run).toBeHidden();
+  await expectNoSidewaysScroll(player);
+  await expectNoAxeViolations(player);
+
+  await choices.getByRole('radio', { name: /^Active/ }).check();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText(/^Active since/)).toBeVisible();
+  await player.reload();
+  await expect(run).toBeVisible();
+  await expect(notice).toBeHidden();
+
+  await theirs.close();
+  await Promise.all([adminId, playerId].map((id) => removePlayer(db, id)));
+});

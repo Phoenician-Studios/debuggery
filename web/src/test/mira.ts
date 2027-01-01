@@ -8,4 +8,5 @@ export const mira: Player = {
   avatar: 'planet',
   provider: 'github',
   signedUpAt: '2026-12-01T12:00:00.000Z',
+  standing: 'active',
 };

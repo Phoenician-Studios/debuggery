@@ -1,14 +1,17 @@
+import { useState } from 'react';
 import type { AccountDetails, RefusalReason } from '../../../shared/adminAccounts.ts';
 import { providerNames } from '../../../shared/signIn.ts';
+import type { StandingChange } from '../../../shared/standing.ts';
 import { adminAccountsHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { accountActivity } from './accountActivity.ts';
-import { fetchAccount } from './adminApi.ts';
+import { fetchAccount, saveStanding, type ChangeOutcome } from './adminApi.ts';
 import { AdminNav } from './AdminNav.tsx';
 import { formatCount, formatDate, formatDay, formatMoment } from './formats.ts';
 import { LoadingAdmin } from './LoadingAdmin.tsx';
 import { PageCell } from './PageCell.tsx';
+import { StandingForm } from './StandingForm.tsx';
 import { TotalsTable } from './TotalsTable.tsx';
 import './admin.css';
 
@@ -16,11 +19,23 @@ import './admin.css';
 export function AccountScreen({ accountId }: { accountId: string }) {
   const details = useLoaded(() => fetchAccount(accountId));
   if (details === undefined) return <LoadingAdmin page="accounts" title="Account" />;
-  return details ? <AccountPage details={details} /> : <DeletedAccount />;
+  return details ? <AccountPage loaded={details} /> : <DeletedAccount />;
 }
 
-function AccountPage({ details: { account, activity, refusals } }: { details: AccountDetails }) {
+function AccountPage({ loaded }: { loaded: AccountDetails }) {
   const headingRef = usePageHeading('Admin');
+  const [details, setDetails] = useState(loaded);
+  const { account, standingChange, activity, refusals } = details;
+
+  async function changeStanding(change: StandingChange): Promise<ChangeOutcome> {
+    const outcome = await saveStanding(change);
+    if (outcome !== 'saved') return outcome;
+    // Without an answer, what's here is only missing who did it and when.
+    const changed = await fetchAccount(String(account.id)).catch(() => null);
+    if (changed) setDetails(changed);
+    return outcome;
+  }
+
   return (
     <div className="admin-page">
       <AdminNav page="accounts" />
@@ -32,6 +47,7 @@ function AccountPage({ details: { account, activity, refusals } }: { details: Ac
         {providerNames[account.provider]}. Signed up {formatDate(account.signedUpAt)}, last used{' '}
         {formatDate(account.lastPlayedAt)}.
       </p>
+      <StandingForm account={account} standingChange={standingChange} onChange={changeStanding} />
       <Refusals refusals={refusals} />
       <Activity activity={activity} />
     </div>

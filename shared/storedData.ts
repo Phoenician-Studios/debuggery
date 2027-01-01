@@ -49,6 +49,22 @@ export const storedData = [
     columns: ['refusals.day', 'refusals.reason', 'refusals.count'],
   },
   {
+    what: 'If we’ve limited or blocked your account: which, since when, and who of us did it',
+    why: 'To stop an account that’s used to misuse the site.',
+    columns: ['players.standing', 'players.standing_since', 'players.standing_set_by'],
+  },
+  {
+    what: 'If you delete an account that we’ve limited or blocked: the same, for a year, under a code made from the account’s id',
+    why: 'So that deleting the account and signing in again doesn’t lift it. Nobody can read from the code whose account it was.',
+    columns: [
+      'kept_standings.account_key',
+      'kept_standings.standing',
+      'kept_standings.since',
+      'kept_standings.set_by',
+      'kept_standings.deleted_at',
+    ],
+  },
+  {
     what: 'A random id for each time you’ve reset your progress',
     why: 'So a device that missed a reset doesn’t bring your old scores back.',
     columns: ['players.last_reset_id', 'resets.reset_id'],

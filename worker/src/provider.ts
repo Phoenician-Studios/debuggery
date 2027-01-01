@@ -1,3 +1,4 @@
+import type { Provider } from '../../shared/signIn.ts';
 import type { Env } from './env.ts';
 
 export interface OAuthApp {
@@ -10,6 +11,9 @@ export interface OAuthApp {
 export type Identity =
   | { provider: 'github'; id: number; username: string }
   | { provider: 'google'; id: string; username: string };
+
+/** Where the players table keeps the id that each provider gives an account. */
+export const idColumns: Record<Provider, string> = { github: 'github_id', google: 'google_id' };
 
 /** A company that can say who a player is, through OAuth 2.0. */
 export interface SignInProvider {

@@ -49,6 +49,7 @@ it('deletes players unused for two years, with their progress, and old sessions'
     deletedCrashes: 0,
     deletedActivity: 0,
     deletedRefusals: 0,
+    deletedStandings: 0,
     durationMs: expect.any(Number),
   });
 });
@@ -96,6 +97,20 @@ it('deletes what an account did after 90 days, and keeps the account', async () 
     deletedActivity: 1,
     deletedRefusals: 1,
   });
+});
+
+it('forgets the limit on a deleted account after a year', async () => {
+  const keep = (key: string, deletedAt: string) =>
+    env.DB.prepare("INSERT INTO kept_standings VALUES (?, 'blocked', '2027-01-01', 1, ?)")
+      .bind(key, deletedAt)
+      .run();
+  await keep('old', '2028-03-10T03:59:00.000Z');
+  await keep('recent', '2028-03-10T04:01:00.000Z');
+  await runCleanUp();
+
+  const { results } = await env.DB.prepare('SELECT account_key FROM kept_standings').all();
+  expect(results).toEqual([{ account_key: 'recent' }]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedStandings: 1 });
 });
 
 it('logs the failure and lets Cloudflare see it when the database is broken', async () => {

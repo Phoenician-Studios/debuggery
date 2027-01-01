@@ -1,6 +1,8 @@
 import { avatarOrDefault, type Profile } from '../../shared/profile.ts';
 import type { Provider } from '../../shared/signIn.ts';
-import type { Identity } from './provider.ts';
+import type { Standing } from '../../shared/standing.ts';
+import { idColumns, type Identity } from './provider.ts';
+import { keepStanding } from './standingStore.ts';
 import { randomToken, sha256 } from './tokens.ts';
 
 const daysToSeconds = (days: number) => days * 24 * 60 * 60;
@@ -23,6 +25,8 @@ export interface Session {
   /** The id their provider gives the account. Google's are too long for a number. */
   accountId: string;
   signedUpAt: string;
+  /** What an admin lets the account do. */
+  standing: Standing;
   /** True once the session has been used on a new day. */
   isDueRenewal: boolean;
 }
@@ -37,7 +41,7 @@ export async function startSession(
   now: Date,
 ): Promise<string> {
   const token = randomToken();
-  const idColumn = provider === 'google' ? 'google_id' : 'github_id';
+  const idColumn = idColumns[provider];
   const playerId = provider === 'google' ? madeUpPlayerId() : id;
   const googleId = provider === 'google' ? id : null;
   const today = now.toISOString();
@@ -81,7 +85,7 @@ export async function findSession(
   const row = await db
     .prepare(
       `SELECT players.github_id, players.google_id, players.username, players.chosen_name,
-              players.avatar, players.signed_up_at, sessions.expires_at
+              players.avatar, players.signed_up_at, players.standing, sessions.expires_at
        FROM sessions JOIN players USING (github_id)
        WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     )
@@ -93,6 +97,7 @@ export async function findSession(
       chosen_name: string | null;
       avatar: string | null;
       signed_up_at: string;
+      standing: Standing;
       expires_at: string;
     }>();
   if (!row) return null;
@@ -103,6 +108,7 @@ export async function findSession(
     provider: row.google_id === null ? 'github' : 'google',
     accountId: row.google_id ?? String(row.github_id),
     signedUpAt: row.signed_up_at,
+    standing: row.standing,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
   };
 }
@@ -136,10 +142,21 @@ export async function saveProfile(
     .run();
 }
 
-/** Deletes the player and everything saved about them, which signs them out everywhere. */
-export async function deletePlayer(db: D1Database, playerId: number): Promise<void> {
-  // Their sessions and progress go too: every other table deletes along with this row.
-  await db.prepare('DELETE FROM players WHERE github_id = ?').bind(playerId).run();
+/**
+ * Deletes the player and everything saved about them, which signs them out everywhere. Only a limit
+ * that an admin set stays, under a key that doesn't say whose it is. Without a key it goes as well.
+ */
+export async function deletePlayer(
+  db: D1Database,
+  playerId: number,
+  standingKey: string | null,
+  now: Date,
+): Promise<void> {
+  await db.batch([
+    ...(standingKey === null ? [] : [keepStanding(db, playerId, standingKey, now)]),
+    // Their sessions and progress go too: every other table deletes along with this row.
+    db.prepare('DELETE FROM players WHERE github_id = ?').bind(playerId),
+  ]);
 }
 
 /** Signs the player out in every browser. Their account and progress stay. */

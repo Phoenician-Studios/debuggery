@@ -3,13 +3,17 @@ import { findCurrentSession } from './currentSession.ts';
 import type { Env } from './env.ts';
 import { refusal } from './handledError.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
+import type { Player } from './sessions.ts';
 
 export const adminPath = '/api/admin';
 
 export const isAdminPath = (path: string) => path === adminPath || path.startsWith(`${adminPath}/`);
 
-/** Turns everyone who isn't an admin away, with the answer that an unknown address gets. */
-export async function requireAdmin(request: Request, env: Env): Promise<void> {
+/**
+ * Turns everyone who isn't an admin away, with the answer that an unknown address gets. Otherwise
+ * answers who the admin is.
+ */
+export async function requireAdmin(request: Request, env: Env): Promise<Player> {
   const list = readAdminList(env.ADMINS);
   if ('problem' in list) throw notFound(list.problem);
 
@@ -22,6 +26,7 @@ export async function requireAdmin(request: Request, env: Env): Promise<void> {
 
   // Browsers don't send where a GET came from, and a GET changes nothing. ADR 0053
   if (request.method !== 'GET') requireSameOrigin(request);
+  return session.player;
 }
 
 /** The reason only goes to the log. */
