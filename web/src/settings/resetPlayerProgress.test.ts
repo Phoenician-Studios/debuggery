@@ -8,7 +8,6 @@ import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { saveChosenDepth } from '../learn/chosenDepth.ts';
 import { saveLastView } from '../view-switch/lastView.ts';
-import { saveDeclined } from '../account/invitation.ts';
 import { countSolve } from '../play-counts/countPlay.ts';
 import { saveSyncRecord } from '../progress-sync/syncRecord.ts';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -27,7 +26,6 @@ it('deletes everything but settings and bookkeeping', () => {
   saveChosenDepth(store, 'basics');
   saveChosenSubjects(store, ['java']);
   saveBriefWidth(store, 24);
-  saveDeclined(store);
   countSolve(store, 'pagination-gap');
   saveSyncRecord(store, {
     playerId: 42,

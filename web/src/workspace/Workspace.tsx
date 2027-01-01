@@ -6,6 +6,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { ClosedWork } from '../play-access/ClosedWork.tsx';
+import { PlayAccessContext } from '../play-access/playAccessContext.ts';
 import { browserStore, type KeyValueStore } from '../storage/store.ts';
 import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import {
@@ -15,7 +17,6 @@ import {
   widthAfterKey,
   withinLimits,
 } from './briefWidth.ts';
-import { ClosedWorkContext } from './closedWorkContext.ts';
 import './workspace.css';
 
 interface WorkspaceProps {
@@ -47,7 +48,7 @@ export function Workspace({
   store: givenStore,
 }: WorkspaceProps) {
   const [store] = useState(() => givenStore ?? browserStore());
-  const closedSign = use(ClosedWorkContext);
+  const access = use(PlayAccessContext);
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
   const [width, setWidth] = useState(() => loadBriefWidth(store));
@@ -64,7 +65,7 @@ export function Workspace({
     resize(withinLimits((event.clientX - briefRef.current.getBoundingClientRect().left) / rem));
   }
 
-  const shownDesk = closedSign ? undefined : desk;
+  const shownDesk = access === 'open' ? desk : undefined;
   return (
     <article
       className={`workspace ${className}`}
@@ -100,7 +101,9 @@ export function Workspace({
         onPointerMove={drag}
         onDoubleClick={() => resize(briefWidths.usual)}
       />
-      <div className="workspace__work">{closedSign ?? children}</div>
+      <div className="workspace__work">
+        {access === 'open' ? children : <ClosedWork reason={access} store={store} />}
+      </div>
     </article>
   );
 }

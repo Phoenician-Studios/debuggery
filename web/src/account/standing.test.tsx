@@ -78,6 +78,8 @@ describe('a blocked account', () => {
     expect(
       await screen.findByRole('heading', { name: 'The cart that emptied itself' }),
     ).toBeVisible();
+    // While a bug loads, its stand-in says the same.
+    await waitFor(() => expect(screen.queryByText('Loading…')).not.toBeInTheDocument());
     expect(await screen.findByText('You can’t play while your account is blocked.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Run/ })).not.toBeInTheDocument();
     expect(paths).not.toContain('/api/progress');

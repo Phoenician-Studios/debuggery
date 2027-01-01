@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ColoredLine } from '../code/coloredLine.ts';
-import { CodeViewer } from '../code/CodeViewer.tsx';
-import { FileTab } from '../code/FileTab.tsx';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import type { CodeEditor, CodeEditorProps } from './CodeEditor.tsx';
-import { editorKeys } from './editorKeys.ts';
+import { CodeWithNote } from './CodeWithNote.tsx';
 
 type LoadEditor = () => Promise<{ CodeEditor: typeof CodeEditor }>;
 
@@ -75,31 +73,18 @@ export function EditorWhenLoaded({
       {Editor ? (
         <Editor key={copy} {...editorProps} />
       ) : (
-        <div className="editor">
-          <div className="editor__code">
-            <FileTab name={editorProps.fileName} />
-            <CodeViewer label={editorProps.label} lines={colored} />
-          </div>
+        <CodeWithNote label={editorProps.label} fileName={editorProps.fileName} lines={colored}>
           {hasFailed ? (
             <p className="editor__note editor__note--failed">
               The editor didn’t load, so you can’t change this code. You can still run it.
             </p>
           ) : (
-            <div className="editor__notes">
-              {/* It isn't true of a page that the build wrote until the app is there. */}
-              <p
-                className="editor__note"
-                style={isTakenOver ? undefined : { visibility: 'hidden' }}
-              >
-                The editor is still loading. You can already run this code.
-              </p>
-              {/* The editor's own note can take more lines, and it has to fit in the same room. */}
-              <p className="editor__note" style={{ visibility: 'hidden' }}>
-                {editorKeys}
-              </p>
-            </div>
+            // It isn't true of a page that the build wrote until the app is there.
+            <p className="editor__note" style={isTakenOver ? undefined : { visibility: 'hidden' }}>
+              The editor is still loading. You can already run this code.
+            </p>
           )}
-        </div>
+        </CodeWithNote>
       )}
     </div>
   );

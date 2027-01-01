@@ -9,6 +9,7 @@ type PanelAccount = Parameters<typeof AccountPanel>[0]['account'];
 
 const session: PanelAccount['session'] = {
   signInWith: ['github'],
+  needsAccount: false,
   player: mira,
 };
 

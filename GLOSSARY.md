@@ -18,7 +18,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Admin**: an account that can open the site's own pages at `#/admin`, because it's on the list in the site's settings ([0053](docs/adr/0053-only-listed-accounts-open-admin.md)). The pages are called admin too. _Avoid:_ owner, superuser, moderator.
 
-**Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. We keep daily totals, and when somebody is signed in, when their account first did it ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). _Avoid:_ event, session, conversion.
+**Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. It takes an account ([0080](docs/adr/0080-playing-takes-an-account.md)). We keep daily totals, and when each account first did it ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). _Avoid:_ event, session, conversion.
 
 **Refused request**: a request from an account that the API turned down because it was one too many, too large, or not something our pages send. Admin shows how many there were each day. _Avoid:_ attack, violation (most need a look before they're called that), error.
 

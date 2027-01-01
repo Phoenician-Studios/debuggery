@@ -1,6 +1,6 @@
 # 0077: Every call to the API has a limit
 
-Status: Accepted (2026-12-31)
+Status: Accepted (2026-12-31). Plays have the account's limit since [0080](0080-playing-takes-an-account.md), and none of their own.
 
 Adds to [0006](0006-players-save-progress-with-github.md), and replaces its policy for the script that runs players' code.
 

@@ -69,7 +69,9 @@ function Pitch() {
       <a className="button landing__start" href={levelHref(firstLevelId)}>
         Start with an easy bug →
       </a>
-      <p className="landing__terms">It’s free, and you don’t need an account.</p>
+      <p className="landing__terms">
+        It’s free. You sign in with GitHub or Google to play, and the lessons are open to everyone.
+      </p>
     </>
   );
 }

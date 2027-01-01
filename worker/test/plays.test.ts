@@ -2,23 +2,26 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index.ts';
 import { maxPlaysPerDay } from '../src/playStore.ts';
+import { startSession } from '../src/sessions.ts';
 
 const site = 'https://debuggery.test';
 const catalog = { levels: ['pagination-gap'], problems: ['chunk'], blueprints: ['ticket-sale'] };
 // The real file only exists after a build.
 const assets = { fetch: async () => Response.json(catalog) } as unknown as Fetcher;
 
-let visitors = 0;
-/** Each call comes from an address of its own, unless the test names one. */
+let cookie: string;
 const send = (body: unknown, headers: Record<string, string> = {}) =>
   worker.fetch(
     new Request(`${site}/api/plays`, {
       method: 'POST',
-      headers: { Origin: site, 'CF-Connecting-IP': `203.0.113.${(visitors += 1)}`, ...headers },
+      headers: { Origin: site, Cookie: cookie, ...headers },
       body: JSON.stringify(body),
     }),
     { ...env, ASSETS: assets },
   );
+
+const signIn = async (id: number) =>
+  `__Host-session=${await startSession(env.DB, { provider: 'github', id, username: 'mira-dev' }, new Date())}`;
 
 const rowsOf = async (table: 'play_counts' | 'play_totals') =>
   (await env.DB.prepare(`SELECT * FROM ${table}`).all()).results;
@@ -28,7 +31,11 @@ let errors: ReturnType<typeof vi.spyOn>;
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: new Date('2027-01-05T23:59:00Z'), toFake: ['Date'] });
-  await env.DB.prepare('DELETE FROM play_counts').run();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM play_counts'),
+    env.DB.prepare('DELETE FROM players'),
+  ]);
+  cookie = await signIn(1);
   info = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -96,15 +103,10 @@ describe('POST /api/plays', () => {
     expect(await rowsOf('play_counts')).toEqual([]);
   });
 
-  it('stops one address that keeps sending, and nobody else', async () => {
-    const play = { item: 'chunk', event: 'start' };
-    const flooder = { 'CF-Connecting-IP': '198.51.100.8' };
-    const statuses = [];
-    for (let sent = 0; sent < 21; sent += 1) statuses.push((await send(play, flooder)).status);
-
-    expect(statuses.filter((status) => status === 204)).toHaveLength(20);
-    expect(statuses.at(-1)).toBe(429);
-    expect((await send(play)).status).toBe(204);
+  it('takes none from a visitor without an account', async () => {
+    const answer = await send({ item: 'chunk', event: 'start' }, { Cookie: '' });
+    expect(answer.status).toBe(401);
+    expect(await rowsOf('play_counts')).toEqual([]);
   });
 
   it('stops counting an item once its day is full', async () => {

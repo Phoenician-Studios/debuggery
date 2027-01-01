@@ -41,7 +41,7 @@ describe('LandingScreen', () => {
     const { container } = render(<LandingScreen store={inMemoryStore()} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(document.title).toBe('Debuggery');
-    expect(screen.getByText(/you don’t need an account/)).toBeInTheDocument();
+    expect(screen.getByText(/^It’s free\. You sign in .* to play/)).toBeInTheDocument();
     const start = screen.getByRole('link', { name: 'Start with an easy bug →' });
     expect(start).toHaveAttribute('href', levelHref(firstLevelId));
     expect(screen.getByRole('region', { name: 'Or try a small one here' })).toBeInTheDocument();

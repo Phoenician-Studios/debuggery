@@ -22,8 +22,12 @@ export function SignedOutProfile({ session }: { session: Session | null }) {
   }
   return (
     <>
-      <p>You can play everything without an account. With one, you get:</p>
+      <p>An account is free, and the first time you sign in creates it. With one, you get:</p>
       <ul className="profile-reasons">
+        <li>
+          <strong>Everything there is to play.</strong> The bugs, incidents, code reviews, problems
+          and labs, and the examples you can run in the lessons.
+        </li>
         <li>
           <strong>Your progress on any device.</strong> What you’ve already solved in this browser
           is added when you sign in.

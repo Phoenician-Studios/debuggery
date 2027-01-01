@@ -21,6 +21,8 @@ export type SaveStatus = 'saving' | 'saved' | 'waiting' | 'limited';
 export interface Account {
   /** Null until the API answers, and for as long as it can't be reached. */
   session: Session | null;
+  /** Until the API has answered for the first time, or couldn't be reached. */
+  isLookingUp: boolean;
   saveStatus: SaveStatus;
   /** Goes up each time the account or another tab has changed the progress in the store. */
   storeVersion: number;
@@ -45,6 +47,7 @@ const withPlayer = (change: Partial<Player>) => (session: Session | null) =>
 /** Who is signed in, and keeping their progress the same here as in their account. */
 export function useAccount(store: KeyValueStore): Account {
   const [session, setSession] = useState<Session | null>(null);
+  const [isLookingUp, setIsLookingUp] = useState(true);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
   const [storeVersion, setStoreVersion] = useState(0);
   /** One sync at a time. Anything that comes up during one is left for a second. */
@@ -94,6 +97,7 @@ export function useAccount(store: KeyValueStore): Account {
   useEffect(() => {
     const catchUp = () =>
       void fetchSession().then((found) => {
+        setIsLookingUp(false);
         if (!found) return;
         setSession(found);
         if (found.player) void sync(found.player);
@@ -139,6 +143,7 @@ export function useAccount(store: KeyValueStore): Account {
 
   return {
     session,
+    isLookingUp,
     saveStatus,
     storeVersion,
     save,

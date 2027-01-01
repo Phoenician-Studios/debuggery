@@ -1,6 +1,6 @@
 # 0062: The home page has one first step
 
-Status: Accepted (2026-12-26)
+Status: Accepted (2026-12-26). The first bug takes an account since [0080](0080-playing-takes-an-account.md), and the tiny one doesn't.
 
 Replaces what [0014](0014-a-home-page-before-the-map.md) says about returning players, and what [0019](0019-the-home-page-shows-the-work.md) says about the contents of the home page. That there is one, where it is, and the tiny bug on it stay.
 

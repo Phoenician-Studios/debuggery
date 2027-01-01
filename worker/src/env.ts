@@ -11,6 +11,8 @@ export interface Env {
   /** The site's Google OAuth client, which works the same way. */
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** With `yes`, the site asks for an account before anything can be played. */
+  PLAY_NEEDS_ACCOUNT?: string;
   /** Who can open admin, such as `github:1234, google:5678`. Without it, nobody can. */
   ADMINS?: string;
   /** Sends email, on Cloudflare's free plan only to addresses that have been confirmed there. */
@@ -25,8 +27,6 @@ export interface Env {
   ACCOUNT_LIMIT: RateLimit;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
-  /** Slows down one address that keeps counting plays. */
-  PLAYS_LIMIT: RateLimit;
   /** Slows down one address that keeps reporting crashes. */
   CRASHES_LIMIT: RateLimit;
 }

@@ -1,6 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { isUnsolvedLevel } from '../best-scores/isUnsolvedLevel.ts';
-import type { KeyValueStore } from '../storage/store.ts';
 import type { Session } from './session.ts';
 import { isFailedSignIn } from './isFailedSignIn.ts';
 import { SignInContext } from './signInContext.ts';
@@ -10,12 +8,11 @@ interface SignInProviderProps {
   /** The page to come back to. */
   address: string;
   session: Session | null;
-  store: KeyValueStore;
   children: ReactNode;
 }
 
 /** Holds the one sign-in dialog, which any `SignInButton` inside can open. */
-export function SignInProvider({ address, session, store, children }: SignInProviderProps) {
+export function SignInProvider({ address, session, children }: SignInProviderProps) {
   // The build writes lessons without a browser, and nobody has tried to sign in there.
   const [dialog, setDialog] = useState<'closed' | 'open' | 'open after failing'>(() =>
     typeof window !== 'undefined' && isFailedSignIn(window.location.search)
@@ -33,13 +30,16 @@ export function SignInProvider({ address, session, store, children }: SignInProv
   }, []);
 
   return (
-    <SignInContext value={isOffered ? () => setDialog('open') : null}>
+    <SignInContext
+      value={
+        isOffered ? { open: () => setDialog('open'), providers: session.signInWith, address } : null
+      }
+    >
       {children}
       {isOffered && dialog !== 'closed' && (
         <SignInDialog
           providers={session.signInWith}
           address={address}
-          startsOver={isUnsolvedLevel(address, store)}
           hasFailed={dialog === 'open after failing'}
           onClose={() => setDialog('closed')}
         />

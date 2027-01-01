@@ -12,7 +12,6 @@ import { lessonsIn } from '../catalog/lessons.ts';
 import { inReadersLanguage } from '../catalog/inLanguage.ts';
 import { LessonLinks } from '../lesson-links/LessonLinks.tsx';
 import { NextStep } from '../next-step/NextStep.tsx';
-import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { problemHref } from '../addresses/hrefs.ts';
@@ -208,7 +207,6 @@ export function ProblemScreen({
             )}
             store={store}
           />
-          <SaveInvitation store={store} currentId={`problem:${problem.id}`} />
         </NextStep>
       )}
       <div className="problem__extras">
