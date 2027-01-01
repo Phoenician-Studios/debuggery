@@ -96,7 +96,11 @@ test('shows an admin what an account did', async ({ page, baseURL }, { project }
   await signIn(page.context(), db, adminId);
   const now = new Date().toISOString();
   await db("INSERT INTO activity VALUES (?, 'mailing-batches', 'start', ?)", playerId, now);
-  await db("INSERT INTO refusals VALUES (?, ?, 'invalid-body', 1000)", playerId, now.slice(0, 10));
+  await db(
+    "INSERT INTO refusals (github_id, day, reason, count) VALUES (?, ?, 'invalid-body', 1000)",
+    playerId,
+    now.slice(0, 10),
+  );
 
   await page.goto('/#/admin');
   await page

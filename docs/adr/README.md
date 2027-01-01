@@ -60,7 +60,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted, partly replaced by 0078                |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
-| [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
+| [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted, with 0081                              |
 | [0059](0059-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
 | [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted, point 6 replaced by 0080               |
@@ -82,3 +82,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0078](0078-admin-shows-what-an-account-does.md)              | Admin shows what an account does                                                 | Accepted                                         |
 | [0079](0079-an-admin-can-limit-or-block-an-account.md)        | An admin can limit or block an account                                           | Accepted                                         |
 | [0080](0080-playing-takes-an-account.md)                      | Playing takes an account                                                         | Accepted                                         |
+| [0081](0081-an-email-says-an-account-needs-a-look.md)         | An email says that an account needs a look                                       | Accepted                                         |

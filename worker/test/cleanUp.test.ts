@@ -82,7 +82,7 @@ it('deletes what an account did after 90 days, and keeps the account', async () 
     "INSERT INTO activity VALUES (1, 'old', 'start', '2028-12-10T03:59:00.000Z'), (1, 'recent', 'start', '2028-12-10T04:01:00.000Z')",
   );
   await env.DB.exec(
-    "INSERT INTO refusals VALUES (1, '2028-12-09', 'too-many', 3), (1, '2028-12-10', 'too-many', 3)",
+    "INSERT INTO refusals (github_id, day, reason, count) VALUES (1, '2028-12-09', 'too-many', 3), (1, '2028-12-10', 'too-many', 3)",
   );
   await runCleanUp();
 

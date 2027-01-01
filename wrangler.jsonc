@@ -17,7 +17,7 @@
     "run_worker_first": ["/api/*"],
   },
   // In UTC. worker/src/schedule.ts says what each one runs: a daily clean-up, and an hourly look for
-  // new messages.
+  // what the owner should hear about.
   "triggers": { "crons": ["17 9 * * *", "43 * * * *"] },
   // Cloudflare's own request logs hold IP addresses, which we promise not to store. Ours don't.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
@@ -33,7 +33,8 @@
     { "name": "SIGN_IN_LIMIT", "namespace_id": "1009", "simple": { "limit": 120, "period": 60 } },
     { "name": "ACCOUNT_LIMIT", "namespace_id": "1011", "simple": { "limit": 60, "period": 60 } },
   ],
-  // Tells the owner about new messages. The address is the secret NOTICE_ADDRESS, not in this file.
+  // Tells the owner about new messages and accounts that need a look. The address is the secret
+  // NOTICE_ADDRESS, not in this file.
   "send_email": [{ "name": "EMAIL" }],
   "d1_databases": [
     {
