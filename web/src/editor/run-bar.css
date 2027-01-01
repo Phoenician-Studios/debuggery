@@ -1,0 +1,38 @@
+.run-bar__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.run-bar__status {
+  min-height: 1.5rem;
+  margin: 1rem 0;
+  font-weight: 650;
+}
+
+/* Not when the page is zoomed in so far that the bar would take most of the code's room. */
+@media (min-width: 64rem) and (min-height: 30rem) {
+  .run-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: start;
+    gap: 1.25rem;
+    /* Wider than the editor, to cover the outline it has while it's in use. */
+    margin: 0 -0.5rem 0.5rem;
+    padding: 0.75rem 0.5rem;
+    background: var(--space);
+  }
+
+  .run-bar__buttons {
+    flex: none;
+  }
+
+  /* As high as a button, so the buttons hold still when the result comes in. */
+  .run-bar__status {
+    align-content: center;
+    min-height: 3rem;
+    margin: 0;
+  }
+}

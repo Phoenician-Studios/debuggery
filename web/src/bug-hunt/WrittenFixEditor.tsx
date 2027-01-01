@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
+import { RunBar } from '../editor/RunBar.tsx';
 import type { LevelProject } from '../levels/recording.ts';
 import '../practice/practice.css';
 import { TestResults } from '../problems/TestResults.tsx';
@@ -47,6 +48,7 @@ export default function WrittenFixEditor({
   const { run, clear } = useProjectRunner(startRun);
   /** Counts runs, so one that was overtaken or thrown away doesn't report. */
   const latestRun = useRef(0);
+  const barRef = useRef<HTMLDivElement>(null);
 
   function edit(newCode: string) {
     setCode(newCode);
@@ -93,6 +95,7 @@ export default function WrittenFixEditor({
     <div className="written-fix">
       <CodeEditor
         key={editorKey}
+        barRef={barRef}
         label={`Your fix for ${file}`}
         fileName={file}
         initialCode={code}
@@ -101,7 +104,7 @@ export default function WrittenFixEditor({
         // Only on the code as it came. In the player's own version the line may have moved.
         markedLine={code === original ? faultLine : undefined}
       />
-      <div className="problem__actions">
+      <RunBar ref={barRef} status={isTesting ? 'Running…' : testRun && describeTestRun(testRun)}>
         <button type="button" className="button" onClick={() => void runTests()}>
           Run the tests
         </button>
@@ -119,10 +122,7 @@ export default function WrittenFixEditor({
             Undo start over
           </button>
         )}
-      </div>
-      <p role="status" className="problem__status">
-        {isTesting ? 'Running…' : testRun && describeTestRun(testRun)}
-      </p>
+      </RunBar>
       {!isTesting && testRun && <TestRunReport testRun={testRun} />}
     </div>
   );

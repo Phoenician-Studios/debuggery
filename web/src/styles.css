@@ -1411,14 +1411,14 @@ main {
   min-width: 0;
 }
 
-/* One shrinkable column, so a long line of code scrolls inside the editor, not the page. */
+/* Not a grid, where the bar couldn't leave its own row to stay in view. */
 .written-fix {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
-.written-fix .problem__status,
+.written-fix .run-bar__status,
 .written-fix .test-results {
   margin: 0;
 }

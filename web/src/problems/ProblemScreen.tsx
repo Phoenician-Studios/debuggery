@@ -6,6 +6,7 @@ import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../code/colorCode.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
+import { RunBar } from '../editor/RunBar.tsx';
 import type { LanguageId } from '../languages/languages.ts';
 import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { lessonsIn } from '../catalog/lessons.ts';
@@ -60,6 +61,7 @@ export function ProblemScreen({
   const headingRef = usePageHeading(pageKindOf(problem));
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
+  const barRef = useRef<HTMLDivElement>(null);
   const [language] = useSavedLanguage(store);
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** What's in the editor right now. `code` is only up to date once React has drawn the page again. */
@@ -100,6 +102,7 @@ export function ProblemScreen({
   }
 
   const editorProps = {
+    barRef,
     copy: restarts,
     label: 'Your code',
     initialCode: code,
@@ -156,7 +159,22 @@ export function ProblemScreen({
           startTypeChecker={startTypeChecker}
         />
       )}
-      <div className="problem__actions" style={controlStyle}>
+      <RunBar
+        ref={barRef}
+        style={controlStyle}
+        status={
+          <>
+            {isRunning && (waitsFor ? `Waiting for ${waitsFor}…` : 'Running…')}
+            {!isRunning && result && (
+              <>
+                {!isSolved && getsThePhrase(failedRuns) && <MissPhrase />}
+                <span>{summarize(result)}</span>{' '}
+                <span className="problem__next-step">{nextStep(result)}</span>
+              </>
+            )}
+          </>
+        }
+      >
         <button type="button" className="button" onClick={() => void runTests()}>
           Run the tests
         </button>
@@ -168,18 +186,7 @@ export function ProblemScreen({
         >
           Start over
         </button>
-      </div>
-
-      <p role="status" className="problem__status">
-        {isRunning && (waitsFor ? `Waiting for ${waitsFor}…` : 'Running…')}
-        {!isRunning && result && (
-          <>
-            {!isSolved && getsThePhrase(failedRuns) && <MissPhrase />}
-            <span>{summarize(result)}</span>{' '}
-            <span className="problem__next-step">{nextStep(result)}</span>
-          </>
-        )}
-      </p>
+      </RunBar>
       {!isRunning && result && (
         <>
           <StoppedEarly outcome={result.outcome} {...(isSql && { suspects: suspectsInSql })} />
