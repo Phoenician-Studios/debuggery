@@ -34,5 +34,5 @@ We didn't call the page Home, because that's `#/`. It isn't a dashboard either: 
 ## Consequences
 
 - Somebody who opens debuggery.io to go on with something clicks twice where it was once. They can bookmark `#/continue`.
-- Somebody who has played without an account can go on without signing in. Once playing takes an account (DEB-455), they can still see what they were doing, and have to sign in to go on with it.
-- The landing page still has to know who is signed in, for a blocked account and for its line about not needing one.
+- Playing takes an account ([0080](0080-playing-takes-an-account.md)). Somebody who has played without one still sees what they were doing, and the card has the ways to sign in, which lead straight back to it. Lessons, interviews and an interview plan need no account, so the card leads to them as before.
+- The landing page still has to know who is signed in, for a blocked account and for its line about signing in.

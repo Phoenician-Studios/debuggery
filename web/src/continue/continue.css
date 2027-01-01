@@ -39,6 +39,10 @@
   color: var(--accent);
 }
 
+.continue__sign-in {
+  justify-self: stretch;
+}
+
 .continue__second {
   color: var(--ink-soft);
 }

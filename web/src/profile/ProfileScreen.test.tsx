@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SignInContext } from '../account/signInContext.ts';
-import { problemHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
+import { problemHref, profileHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
 import { routeAt } from '../addresses/route.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { levels } from '../catalog/levels.ts';
@@ -23,13 +23,13 @@ window.scrollTo = vi.fn();
 afterEach(cleanup);
 
 const signedIn: ScreenAccount = {
-  session: { signInWith: ['github'], player: mira },
+  session: { signInWith: ['github'], needsAccount: false, player: mira },
   saveStatus: 'saved',
   saveProfile: async () => true,
 };
 const signedOut: ScreenAccount = {
   ...signedIn,
-  session: { signInWith: ['github'], player: null },
+  session: { signInWith: ['github'], needsAccount: false, player: null },
 };
 const problem = required(problems[0], 'a problem');
 
@@ -48,7 +48,7 @@ describe('who the player is', () => {
     const { container } = render(
       <ProfileScreen
         store={inMemoryStore()}
-        account={{ ...signedIn, session: { signInWith: ['github'], player } }}
+        account={{ ...signedIn, session: { signInWith: ['github'], needsAccount: false, player } }}
       />,
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toHaveFocus();
@@ -69,7 +69,11 @@ describe('who the player is', () => {
   });
 
   it.each(['read-only', 'blocked'] as const)('offers no changes to a %s account', (standing) => {
-    const session = { signInWith: ['github' as const], player: { ...mira, standing } };
+    const session = {
+      signInWith: ['github' as const],
+      needsAccount: false,
+      player: { ...mira, standing },
+    };
     render(<ProfileScreen store={inMemoryStore()} account={{ ...signedIn, session }} />);
     expect(screen.getByText('mira-dev')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /name and avatar$/ })).not.toBeInTheDocument();
@@ -231,7 +235,7 @@ describe('signed out', () => {
   it('says what an account is for, and offers to sign in', async () => {
     const openSignIn = vi.fn();
     const { container } = render(
-      <SignInContext value={openSignIn}>
+      <SignInContext value={{ open: openSignIn, providers: ['github'], address: profileHref }}>
         <ProfileScreen store={inMemoryStore()} account={signedOut} />
       </SignInContext>,
     );
@@ -243,7 +247,11 @@ describe('signed out', () => {
   });
 
   it.each<[string, ScreenAccount['session'], RegExp]>([
-    ['nobody can sign in', { signInWith: [], player: null }, /^Nobody can sign in on this site\./],
+    [
+      'nobody can sign in',
+      { signInWith: [], needsAccount: false, player: null },
+      /^Nobody can sign in on this site\./,
+    ],
     ['the API hasn’t answered', null, /^Looking up your account/],
   ])('explains itself when %s', async (_, session, text) => {
     const { container } = render(

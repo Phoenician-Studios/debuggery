@@ -15,7 +15,10 @@ export default function PrivacyScreen() {
       <h1 ref={headingRef} tabIndex={-1}>
         Privacy
       </h1>
-      <p>You can play without an account. Your scores, code and notes then stay in your browser.</p>
+      <p>
+        You can read the lessons without an account. To play, you need one, and your scores are
+        saved to it. Your code and notes stay in your browser.
+      </p>
       <p>
         {collectsCrashes
           ? 'We count visits, accounts, plays and crashes.'
@@ -23,9 +26,9 @@ export default function PrivacyScreen() {
         The counts don’t say who you are.
       </p>
       <p>
-        If you sign in with GitHub or Google, we keep the id of that account, your username or first
-        name there, any name and avatar you choose here, and your progress. You can delete it all in{' '}
-        <a href={settingsHref}>Settings</a>.
+        When you sign in with GitHub or Google, we keep the id of that account, your username or
+        first name there, any name and avatar you choose here, and your progress. You can delete it
+        all in <a href={settingsHref}>Settings</a>.
       </p>
       <p>
         For 90 days we also keep what you start and solve with your account, when, and any requests
@@ -39,8 +42,8 @@ export default function PrivacyScreen() {
       <p>Feedback is anonymous.</p>
       <p>We don’t sell anything about you.</p>
       <p className="privacy__changed">
-        Changed on January 1, 2027. Before then, we didn’t keep what an account starts and solves,
-        and couldn’t limit or block one.
+        Changed on January 1, 2027. Before then, playing didn’t take an account, we didn’t keep what
+        an account starts and solves, and we couldn’t limit or block one.
       </p>
 
       <details className="privacy__details">

@@ -5,11 +5,10 @@ import { storedData } from '../../../shared/storedData.ts';
 export function PrivacyDetails() {
   return (
     <>
-      <h2>Without an account</h2>
+      <h2>What stays in your browser</h2>
       <p>
-        Your scores, solved problems, code, notes, lab runs, interview plan and answers, the
-        learning path you’re on, and the lessons you’ve read stay in your browser. We don’t set any
-        cookies.
+        Your code, notes, lab runs, interview plan and answers, the learning path you’re on, and the
+        lessons you’ve read. Without an account we don’t set any cookies.
       </p>
 
       <h2>What we count</h2>
@@ -25,7 +24,7 @@ export function PrivacyDetails() {
       </p>
       <p>
         We count how many times each bug, incident, code review, problem and lab is started and
-        solved each day. Without an account, we can’t tell who it was.
+        solved each day. These totals don’t say who it was.
       </p>
       {collectsCrashes && (
         <p>

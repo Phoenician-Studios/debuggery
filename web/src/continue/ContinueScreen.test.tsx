@@ -1,14 +1,22 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SignInContext } from '../account/signInContext.ts';
 import type { Account } from '../account/useAccount.ts';
-import { interviewPlanHref, levelHref, progressHref, universeHref } from '../addresses/hrefs.ts';
+import {
+  continueHref,
+  interviewPlanHref,
+  levelHref,
+  progressHref,
+  universeHref,
+} from '../addresses/hrefs.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { firstLevelId, levels } from '../catalog/levels.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
+import { PlayAccessContext } from '../play-access/playAccessContext.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
-import { inMemoryStore } from '../storage/store.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { mira } from '../test/mira.ts';
 import { required } from '../test/required.ts';
@@ -27,12 +35,12 @@ afterEach(() => {
 type Who = Pick<Account, 'session' | 'isLookingUp' | 'saveStatus'>;
 
 const signedOut: Who = {
-  session: { signInWith: ['github'], player: null },
+  session: { signInWith: ['github'], needsAccount: false, player: null },
   isLookingUp: false,
   saveStatus: 'saving',
 };
 const signedIn: Who = {
-  session: { signInWith: ['github'], player: { ...mira, chosenName: 'Mira' } },
+  session: { signInWith: ['github'], needsAccount: false, player: { ...mira, chosenName: 'Mira' } },
   isLookingUp: false,
   saveStatus: 'saved',
 };
@@ -244,9 +252,63 @@ describe('ContinueScreen', () => {
     });
   });
 
+  describe('when playing takes an account', () => {
+    const openSignedOut = (store: ClearableStore) =>
+      render(
+        <SignInContext
+          value={{ open: vi.fn(), providers: ['github', 'google'], address: continueHref }}
+        >
+          <PlayAccessContext value="sign-in">
+            <ContinueScreen store={store} account={signedOut} />
+          </PlayAccessContext>
+        </SignInContext>,
+      );
+
+    it.each([
+      ['left off', returningStore, 'Where you left off in Bug Hunt', /^Sign in to go on\./],
+      ['start', inMemoryStore, 'Start here', /^Sign in to start\./],
+    ])(
+      'asks for it on the card, and signing in leads to where they %s',
+      async (_, makeStore, label, invitation) => {
+        const { container } = openSignedOut(makeStore());
+        expect(heading()).toHaveTextContent(/^Continue$/);
+        const card = within(screen.getByRole('region', { name: firstLevelTitle }));
+        expect(card.getByText(label)).toBeInTheDocument();
+        expect(card.getByText(invitation)).toBeInTheDocument();
+        expect(card.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
+        const github = card.getByRole<HTMLButtonElement>('button', {
+          name: 'Continue with GitHub',
+        });
+        expect(new FormData(github.form ?? undefined).get('page')).toBe(levelHref(firstLevelId));
+        expect(card.queryByRole('link')).not.toBeInTheDocument();
+        await expectNoAxeViolations(container);
+      },
+    );
+
+    it('still leads back to a lesson, and to an interview plan', () => {
+      const store = inMemoryStore();
+      saveLastOpened(store, { kind: 'lesson', id: lesson.id });
+      const { unmount } = openSignedOut(store);
+      expect(screen.getByRole('link', { name: `Continue: ${lesson.title} →` })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Continue with/ })).not.toBeInTheDocument();
+      unmount();
+
+      saveChoice(store, firstChoice);
+      openSignedOut(store);
+      expect(
+        screen.getByRole('link', { name: /^Continue: Backend with Java/ }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Continue with/ })).not.toBeInTheDocument();
+    });
+  });
+
   it('has no way into something to solve for a blocked player', async () => {
     const blocked: Who = {
-      session: { signInWith: ['github'], player: { ...mira, standing: 'blocked' } },
+      session: {
+        signInWith: ['github'],
+        needsAccount: false,
+        player: { ...mira, standing: 'blocked' },
+      },
       isLookingUp: false,
       saveStatus: 'limited',
     };

@@ -14,12 +14,15 @@ import SettingsScreen from './SettingsScreen.tsx';
 type ScreenAccount = ComponentProps<typeof SettingsScreen>['account'];
 
 const signedOut: ScreenAccount = {
-  session: { signInWith: ['github'], player: null },
+  session: { signInWith: ['github'], needsAccount: false, player: null },
   reset: () => undefined,
   signOutEverywhere: async () => true,
   deleteAccount: async () => true,
 };
-const signedIn: ScreenAccount = { ...signedOut, session: { signInWith: ['github'], player: mira } };
+const signedIn: ScreenAccount = {
+  ...signedOut,
+  session: { signInWith: ['github'], needsAccount: false, player: mira },
+};
 
 afterEach(cleanup);
 
@@ -111,6 +114,7 @@ describe('resetting progress', () => {
     markRead(store, 'closures', true);
     const session = {
       signInWith: ['github' as const],
+      needsAccount: false,
       player: { ...mira, standing: 'blocked' as const },
     };
     const { container } = render(

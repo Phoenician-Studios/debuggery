@@ -22,6 +22,8 @@ const playerSchema = z.object({
 const sessionSchema = z.object({
   /** What this site can sign people in with. Empty when it can't. */
   signInWith: z.array(z.enum(providers)),
+  /** Whether playing takes an account here. */
+  needsAccount: z._default(z.boolean(), false),
   player: z.nullable(playerSchema),
 });
 

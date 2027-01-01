@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react';
 import { SignInProvider } from './account/SignInProvider.tsx';
-import { BlockedSign, StandingNotice } from './account/StandingNotice.tsx';
+import { StandingNotice } from './account/StandingNotice.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './practice/FallbackBoundary.tsx';
 import { findLevel } from './catalog/levels.ts';
@@ -21,12 +21,13 @@ import { LostScreen } from './page-loading/LostScreen.tsx';
 import { MovedPage } from './page-loading/MovedPage.tsx';
 import { SuggesterContext } from './next-step/suggesterContext.ts';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
+import { PlayAccessContext } from './play-access/playAccessContext.ts';
+import { usePlayAccess } from './play-access/usePlayAccess.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './account/useAccount.ts';
 import { tellOthers, useSaved } from './storage/useSaved.ts';
 import { suggester } from './suggestions/suggester.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
-import { ClosedWorkContext } from './workspace/closedWorkContext.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
 const BugHunt = lazy(() =>
@@ -113,6 +114,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const player = account.session?.player ?? null;
+  const access = usePlayAccess(address, account);
   const isTakenOver = useIsTakenOver();
   const route = routeAt(address);
   const openView = viewOf(route);
@@ -142,7 +144,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   }, [isLanding]);
 
   return (
-    <SignInProvider address={address} session={account.session} store={store}>
+    <SignInProvider address={address} session={account.session}>
       <FallbackBoundary fallback={<PlainHeader />}>
         <SiteHeader
           address={address}
@@ -154,7 +156,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       {player && <StandingNotice player={player} />}
       <main>
         <SuggesterContext value={suggester}>
-          <ClosedWorkContext value={player?.standing === 'blocked' ? <BlockedSign /> : null}>
+          <PlayAccessContext value={access}>
             <LoadBoundary page={address}>
               <Suspense fallback={<Loading {...loadingAt(route)} />}>
                 {builtPage && isAt(builtPage, address) ? (
@@ -169,7 +171,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
                 )}
               </Suspense>
             </LoadBoundary>
-          </ClosedWorkContext>
+          </PlayAccessContext>
         </SuggesterContext>
       </main>
       <FallbackBoundary fallback={null}>

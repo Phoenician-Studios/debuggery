@@ -15,7 +15,7 @@ interface NextStepProps {
   inList: Suggestion | undefined;
   /** What to say when there's nothing left in that list. */
   finished: string;
-  /** What builds on it, such as the lesson behind it. Anything an account keeps also gets a `SaveInvitation`. */
+  /** What builds on it, such as the lesson behind it. */
   children?: ReactNode;
 }
 

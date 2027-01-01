@@ -9,7 +9,6 @@ import { Prose } from '../parts/Prose.tsx';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import type { ClearableStore } from '../storage/store.ts';
-import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import type { Suggestion } from '../next-step/suggestion.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
 import { WholePathLink } from '../next-step/WholePathLink.tsx';
@@ -112,7 +111,6 @@ export function SolvedPanel({
           copiedMessage="Copied. It doesn’t give away the answer."
         />
       )}
-      <SaveInvitation store={store} currentId={`level:${level.id}`} />
       <a className="solved__aside" href={feedbackHref(levelHref(level.id))}>
         Something wrong with this one?
       </a>

@@ -32,7 +32,6 @@ function call(path: string, cookie: string, body?: unknown) {
       ADMINS: `github:${adminId}`,
       ASSETS: assets,
       API_LIMIT: countingLimit(Infinity),
-      PLAYS_LIMIT: countingLimit(Infinity),
     },
   );
 }

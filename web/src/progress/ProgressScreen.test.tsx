@@ -8,7 +8,13 @@ import { persistBestScores } from '../best-scores/bestScores.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
 import type { Session } from '../account/session.ts';
 import { SignInContext } from '../account/signInContext.ts';
-import { levelHref, problemHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';
+import {
+  levelHref,
+  problemHref,
+  problemsHref,
+  progressHref,
+  reviewsHref,
+} from '../addresses/hrefs.ts';
 import { blueprints } from '../catalog/blueprints.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { levels } from '../catalog/levels.ts';
@@ -26,7 +32,7 @@ window.scrollTo = vi.fn();
 afterEach(cleanup);
 
 const signedOut: ComponentProps<typeof ProgressScreen>['account'] = {
-  session: { signInWith: ['github'], player: null },
+  session: { signInWith: ['github'], needsAccount: false, player: null },
   saveStatus: 'saved',
 };
 
@@ -209,7 +215,7 @@ it('says the same before the account has answered', async () => {
 it('offers to sign in where that is possible', async () => {
   const openSignIn = vi.fn();
   const { container } = render(
-    <SignInContext value={openSignIn}>
+    <SignInContext value={{ open: openSignIn, providers: ['github'], address: progressHref }}>
       <ProgressScreen store={inMemoryStore()} account={signedOut} />
     </SignInContext>,
   );
@@ -219,7 +225,7 @@ it('offers to sign in where that is possible', async () => {
 });
 
 it('tells a signed-in player what their account keeps and what it doesn’t', async () => {
-  const session: Session = { signInWith: ['github'], player: mira };
+  const session: Session = { signInWith: ['github'], needsAccount: false, player: mira };
   const { container } = render(
     <ProgressScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
   );

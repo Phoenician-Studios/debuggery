@@ -1,0 +1,21 @@
+.closed-work {
+  max-width: 34rem;
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.closed-work h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.closed-work p {
+  text-wrap: pretty;
+}
+
+.closed-work .closed-work__end {
+  margin: 1.25rem 0 0;
+}

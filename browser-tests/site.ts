@@ -9,7 +9,7 @@ const axeSource = readFileSync(
 );
 
 /** A test that also fails on an error nobody caught, or on anything `_headers` made the browser block. */
-export const test = base.extend<{ pageErrors: string[] }>({
+export const test = base.extend<{ pageErrors: string[]; canPlay: boolean }>({
   pageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
@@ -19,6 +19,18 @@ export const test = base.extend<{ pageErrors: string[] }>({
       });
       await use(errors);
       expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+  canPlay: [
+    async ({ page }, use) => {
+      // debuggery.io asks for an account, and no test ever signs in there.
+      if (process.env['SITE_URL']) {
+        await page.route('/api/session', (route) =>
+          route.fulfill({ json: { signInWith: [], player: null } }),
+        );
+      }
+      await use(true);
     },
     { auto: true },
   ],

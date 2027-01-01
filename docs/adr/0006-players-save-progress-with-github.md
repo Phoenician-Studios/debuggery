@@ -1,6 +1,6 @@
 # 0006: Players can sign in with GitHub to save their progress
 
-Status: Accepted (2026-12-22). The policy for the script that runs players' code is replaced by [0077](0077-every-call-to-the-api-has-a-limit.md), and what stays of a deleted account is changed by [0079](0079-an-admin-can-limit-or-block-an-account.md).
+Status: Accepted (2026-12-22). The policy for the script that runs players' code is replaced by [0077](0077-every-call-to-the-api-has-a-limit.md), what stays of a deleted account is changed by [0079](0079-an-admin-can-limit-or-block-an-account.md), and playing takes an account since [0080](0080-playing-takes-an-account.md).
 
 ## Context
 
