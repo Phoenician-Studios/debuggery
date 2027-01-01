@@ -210,6 +210,19 @@ describe('an API that can’t be asked', () => {
     await screen.findByRole('button', { name: 'Sign in' });
     expect(await findRun()).toBeVisible();
   });
+
+  it('lets a visitor play who was asked to sign in while it still worked', async () => {
+    let isDown = false;
+    openSite(problemHref(problem.id), visitor, () =>
+      isDown ? new Response(null, { status: 503 }) : undefined,
+    );
+    expect(await invitation()).toBeVisible();
+
+    isDown = true;
+    await act(async () => void window.dispatchEvent(new Event('online')));
+    expect(await findRun()).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+  });
 });
 
 describe('with an account', () => {

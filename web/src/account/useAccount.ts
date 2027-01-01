@@ -19,7 +19,10 @@ import {
 export type SaveStatus = 'saving' | 'saved' | 'waiting' | 'limited';
 
 export interface Account {
-  /** Null until the API answers, and for as long as it can't be reached. */
+  /**
+   * Null until the API answers, and while it can't be reached. Somebody who was signed in before
+   * that stays signed in.
+   */
   session: Session | null;
   /** Until the API has answered for the first time, or couldn't be reached. */
   isLookingUp: boolean;
@@ -98,8 +101,9 @@ export function useAccount(store: KeyValueStore): Account {
     const catchUp = () =>
       void fetchSession().then((found) => {
         setIsLookingUp(false);
+        // Without an answer, a player stays signed in. Nobody else is asked to sign in until it's back.
+        setSession((current) => found ?? (current?.player ? current : null));
         if (!found) return;
-        setSession(found);
         if (found.player) void sync(found.player);
         else updateSyncRecord(store, { isSignedIn: false });
       });
