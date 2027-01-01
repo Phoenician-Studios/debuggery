@@ -1,0 +1,44 @@
+.hero-page__words .text-button {
+  /* Part of a sentence, so it takes no more room than a link would. */
+  padding: 0;
+  color: inherit;
+}
+
+.continue__so-far a {
+  white-space: nowrap;
+}
+
+.continue {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  align-self: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.55);
+}
+
+.hero-page .continue h2 {
+  font-size: 1.75rem;
+}
+
+.continue__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.continue__label .section-icon {
+  flex: none;
+  width: 1.5rem;
+  color: var(--accent);
+}
+
+.continue__second {
+  color: var(--ink-soft);
+}

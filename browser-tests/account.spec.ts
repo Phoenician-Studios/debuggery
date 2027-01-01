@@ -237,6 +237,34 @@ test('shows who is signed in while a bug is open', async ({ page, db, playerId }
   await expectNoSidewaysScroll(page);
 });
 
+test('greets a player from the menu under their name, with what they did in another browser', async ({
+  page,
+  otherPage,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await solve(page, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+
+  await otherPage.goto('/');
+  const heading = otherPage.getByRole('heading', { level: 1 });
+  await expect(heading).toHaveText('Think like an engineer.');
+  const banner = otherPage.getByRole('banner');
+  await banner.getByRole('button', { name: /^Signed in as/ }).click();
+  await banner.getByRole('link', { name: 'Continue' }).click();
+  await expect(heading).toHaveText(`Welcome back, test-player-${playerId}.`);
+  await expect(heading).toBeFocused();
+  await expect(otherPage.getByText('Next in Bug Hunt')).toBeInViewport();
+  await expectNoSidewaysScroll(otherPage);
+  await expectNoAxeViolations(otherPage);
+
+  // Nothing is in this browser yet, so the greeting has to wait for the account.
+  await otherPage.evaluate(() => localStorage.clear());
+  await otherPage.reload();
+  await expect(heading).toHaveText(`Welcome back, test-player-${playerId}.`);
+});
+
 test('signs out from the menu in the header, which works with the keyboard', async ({
   page,
   db,
@@ -258,6 +286,8 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await expect(opener).toBeFocused();
 
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(banner.getByRole('link', { name: 'Continue' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Profile' })).toBeFocused();
   await page.keyboard.press('Tab');

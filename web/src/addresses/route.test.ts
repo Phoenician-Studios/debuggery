@@ -48,6 +48,7 @@ const pages: [address: string, route: PageRoute][] = [
     '/big-o/memory#python',
     { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
   ],
+  ['/#/continue', { screen: 'continue' }],
   ['/#/progress', { screen: 'progress' }],
   ['/#/profile', { screen: 'profile' }],
   ['/#/settings', { screen: 'settings' }],

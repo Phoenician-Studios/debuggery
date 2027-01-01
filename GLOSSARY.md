@@ -32,6 +32,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Setting**: a choice about how the site works for a player, such as the map or the list, that counts beyond the page it's made on. It stays in the browser, and a reset leaves it alone ([0059](docs/adr/0059-settings-have-one-page.md)). _Avoid:_ preference, option (that's a Fix option).
 
+**Continue**: the page that leads somebody back to what they were doing, at `#/continue`. It has one card: an interview plan if there is one, or else what was open last or what comes next. A signed-in player is greeted by name there, and nobody else is ([0082](docs/adr/0082-the-home-page-is-the-same-for-everyone.md)). _Avoid:_ home, account home (the home page is the landing page, for everyone), dashboard.
+
 **Profile**: the signed-in player's own page: their name and avatar, and how much of everything they've finished. Only they can open it ([0063](docs/adr/0063-a-profile-shows-what-a-player-has-done.md)). In code, a `Profile` is only the name and avatar that get saved. _Avoid:_ account page, dashboard.
 
 **Avatar**: the small picture beside a player's name, picked from our own set. _Avoid:_ photo, profile picture, icon.

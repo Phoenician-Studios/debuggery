@@ -1,0 +1,163 @@
+.hero-page {
+  --gutter: max(var(--edge), calc((100vw - 76rem) / 2));
+
+  /* The galaxy reaches up behind the header. */
+  margin-top: calc(-1 * var(--header-height));
+  overflow-x: clip;
+}
+
+.hero-page h2,
+.hero-page h3,
+.hero-page p {
+  margin: 0;
+}
+
+.hero-page p {
+  text-wrap: pretty;
+}
+
+.hero-page h2 {
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+}
+
+.hero-page__top {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  padding: calc(var(--header-height) + 1rem) var(--gutter) 3rem;
+}
+
+.hero-page__top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./galaxy.webp') 60% 0 / auto 48rem no-repeat;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 40%, transparent 48rem);
+}
+
+.hero-page__words {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+}
+
+.hero-page h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 1.8rem + 3.6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.hero-page__words p {
+  max-width: 34rem;
+  font-size: 1.15rem;
+}
+
+/* The other sections */
+
+.ways {
+  padding: 3rem var(--gutter);
+}
+
+.ways ul {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways li {
+  border-top: 1px solid var(--line);
+}
+
+.ways li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.ways a {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 1.1rem 0.25rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ways a:hover {
+  background: var(--panel);
+}
+
+.ways .section-icon {
+  align-self: center;
+  width: 1.75rem;
+  color: var(--ink-soft);
+}
+
+.ways a:hover .section-icon {
+  color: var(--accent);
+}
+
+.ways__name {
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.ways__amount {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.ways__about,
+.ways__example {
+  grid-column: 2 / -1;
+}
+
+.ways__amount,
+.ways__example {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 60rem) {
+  .ways a {
+    grid-template-columns: 1.75rem 9rem minmax(0, 1.5fr) minmax(0, 1fr) 13rem;
+    gap: 1.25rem;
+  }
+
+  .ways__about,
+  .ways__example,
+  .ways__amount {
+    grid-row: 1;
+  }
+
+  .ways__about {
+    grid-column: 3;
+  }
+
+  .ways__example {
+    grid-column: 4;
+  }
+
+  .ways__amount {
+    grid-column: 5;
+    text-align: end;
+  }
+
+  .hero-page__top {
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    align-items: center;
+    gap: 4rem;
+    min-height: min(86svh, 52rem);
+  }
+
+  .hero-page__top::before {
+    background-position: calc(50vw - 30rem) 40%;
+    /* Always reaches the right side, however tall the hero is. */
+    background-size: max(50vw + 36rem, 76rem) auto;
+    opacity: 1;
+    mask-image:
+      linear-gradient(#000 65%, transparent), linear-gradient(90deg, transparent 30%, #000 62%);
+    mask-composite: intersect;
+  }
+}

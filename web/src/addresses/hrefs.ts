@@ -19,6 +19,8 @@ export const problemsHref = addressOf({ screen: 'problems' });
 export const interviewPracticeHref = addressOf({ screen: 'interview-practice' });
 /** What to do each day until the interview. */
 export const interviewPlanHref = addressOf({ screen: 'interview-plan' });
+/** What the player goes on with: what they had open last, or what comes next. */
+export const continueHref = addressOf({ screen: 'continue' });
 export const progressHref = addressOf({ screen: 'progress' });
 /** The player's own page. It has no id in it, so nobody can open anybody else's. */
 export const profileHref = addressOf({ screen: 'profile' });

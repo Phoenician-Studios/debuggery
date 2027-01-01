@@ -16,6 +16,7 @@ import { levels } from '../catalog/levels.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
+  continueHref,
   profileHref,
   galaxyHref,
   incidentsHref,
@@ -45,6 +46,7 @@ configure({ asyncUtilTimeout: 5_000 });
 beforeAll(async () => {
   await Promise.all([
     import('../bug-hunt/BugHunt.tsx'),
+    import('../continue/ContinueScreen.tsx'),
     import('../incidents/IncidentsScreen.tsx'),
     import('../learn/LearnSection.tsx'),
     import('../privacy/PrivacyScreen.tsx'),
@@ -133,6 +135,7 @@ describe('signing in', () => {
 
   it.each([
     ['Progress', progressHref, 'Sign in to play on any device'],
+    ['Continue', continueHref, 'Sign in'],
     ['Profile', profileHref, 'Sign in'],
   ])('opens the same dialog from %s', async (_, address, name) => {
     const user = userEvent.setup();
@@ -225,6 +228,7 @@ describe('the menu under the player’s name', () => {
     expect(opener).toHaveAttribute('popovertarget', menu.id);
     const links = within(menu).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Continue', continueHref],
       ['Profile', profileHref],
       ['Progress', progressHref],
       ['Settings', settingsHref],

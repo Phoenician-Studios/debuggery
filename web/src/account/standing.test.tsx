@@ -75,10 +75,11 @@ describe('a blocked account', () => {
       },
     );
     expect(await screen.findByRole('region', { name: 'Your account is blocked' })).toBeVisible();
-    expect(
-      await screen.findByRole('heading', { name: 'The cart that emptied itself' }),
-    ).toBeVisible();
-    expect(await screen.findByText('You can’t play while your account is blocked.')).toBeVisible();
+    // The page shows the title and the sign while the bug still loads, so the report comes first.
+    const report = await screen.findByRole('region', { name: 'Bug report' });
+    expect(within(report).getByText(/their cart empties/)).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'The cart that emptied itself' })).toBeVisible();
+    expect(screen.getByText('You can’t play while your account is blocked.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Run/ })).not.toBeInTheDocument();
     expect(paths).not.toContain('/api/progress');
     expect(paths).not.toContain('/api/plays');

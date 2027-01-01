@@ -15,7 +15,11 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 ## The home page
 
-`web/src/landing/` is what a visitor sees at `#/`: a button to the first bug beside a tiny one to try, or for somebody who has played before, what they were doing (`pickUp.ts`), and then a list of the sections. The map is at `#/bug-hunt`. [ADR 0062](docs/adr/0062-the-home-page-has-one-first-step.md) says what belongs on the page, and [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) why it isn't the map. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+`web/src/landing/` is what everyone sees at `#/`: a button to the first bug beside a tiny one to try, and then a list of the sections. The map is at `#/bug-hunt`. [ADR 0062](docs/adr/0062-the-home-page-has-one-first-step.md) says what belongs on the page, and [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) why it isn't the map.
+
+`web/src/continue/` is the page at `#/continue` that leads a player back to what they were doing (`pickUp.ts`), and greets them when they're signed in ([ADR 0082](docs/adr/0082-the-home-page-is-the-same-for-everyone.md)). Once `hasPlayed.ts` finds something in the browser, the button on the home page leads there.
+
+Both are a `HeroPage` from `web/src/hero-page/`. Its `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 `tools/site-images/social-card.html` is the picture that a link to the site shows in a chat or a post. Open it in a browser to work on it. `pnpm images:draw` then writes it to `web/public/`, along with the icons, which come from `favicon.svg`.
 

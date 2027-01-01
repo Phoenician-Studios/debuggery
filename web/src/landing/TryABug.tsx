@@ -4,17 +4,18 @@ import { CodeFile } from '../line-hunt/CodeFile.tsx';
 import { ConfirmLine } from '../line-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../line-hunt/line.ts';
 import { findLevel, firstLevelId } from '../catalog/levels.ts';
-import { levelHref } from '../addresses/hrefs.ts';
+import { continueHref, levelHref } from '../addresses/hrefs.ts';
 import { useLineSelection } from '../line-hunt/useLineSelection.ts';
 import { ColoredText } from '../code/ColoredText.tsx';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import { sampleBug } from './sampleBug.ts';
+import type { Visitor } from './visitor.ts';
 
 const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
 const { file, fault, innocent, tenthStamp } = sampleBug;
 
 /** A bug small enough to solve on the home page. It works like a Level, without the score. */
-export function TryABug() {
+export function TryABug({ visitor }: { visitor: Visitor }) {
   const [wrongLines, setWrongLines] = useState<readonly LineRef[]>([]);
   const [isFound, setIsFound] = useState(false);
   const selection = useLineSelection();
@@ -35,7 +36,10 @@ export function TryABug() {
 
   return (
     <section className="try" aria-labelledby="try-heading">
-      <h2 id="try-heading">Or try a small one here</h2>
+      <h2 id="try-heading">
+        {/* For a newcomer it comes after a button that leads to an easy bug. */}
+        {visitor === 'new' ? 'Or try a small one here' : 'Try a small bug here'}
+      </h2>
       <blockquote>{sampleBug.report}</blockquote>
       <CodeFile
         file={file}
@@ -52,10 +56,19 @@ export function TryABug() {
           <code className="try__fix">
             <ColoredText line={sampleBug.fix} />
           </code>
-          <a className="button" href={levelHref(firstLevelId)}>
-            Next: a bug in a real program →
-          </a>
-          <p className="try__next">It takes about {firstLevelMinutes} minutes.</p>
+          {visitor === 'new' && (
+            <>
+              <a className="button" href={levelHref(firstLevelId)}>
+                Next: a bug in a real program →
+              </a>
+              <p className="try__next">It takes about {firstLevelMinutes} minutes.</p>
+            </>
+          )}
+          {visitor === 'returning' && (
+            <a className="button" href={continueHref}>
+              Continue where you left off →
+            </a>
+          )}
         </div>
       ) : (
         <>

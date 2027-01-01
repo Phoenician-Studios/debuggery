@@ -1,6 +1,6 @@
 # 0062: The home page has one first step
 
-Status: Accepted (2026-12-26)
+Status: Accepted (2026-12-26). What it says about returning players is replaced by [0082](0082-the-home-page-is-the-same-for-everyone.md).
 
 Replaces what [0014](0014-a-home-page-before-the-map.md) says about returning players, and what [0019](0019-the-home-page-shows-the-work.md) says about the contents of the home page. That there is one, where it is, and the tiny bug on it stay.
 

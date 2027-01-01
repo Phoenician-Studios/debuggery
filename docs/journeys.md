@@ -17,10 +17,11 @@ A link to a lesson in search results starts at `/lessons/<lesson>` instead. The 
 
 Somebody solved a few things last week, in this browser or signed in.
 
-1. **Home page**, `#/`. The one button continues what they had open last, in any section, or what follows it.
-2. Or **Progress**, `#/progress`, one click away in the menu. Its first row is whatever was left half done, in any section.
-3. **What they were doing**, where they left it.
-4. When it's solved, they go on to the next one in the same list. After the last one, the page suggests something in another section.
+1. **Home page**, `#/`. It's the same page as on a first visit, and its one button now says that it continues where they left off.
+2. **Continue**, `#/continue`. It greets a signed-in player by name. Its card has what they had open last, in any section, or what follows it. Somebody who's signed in can also open it from the menu under their name, on any page.
+3. Or **Progress**, `#/progress`, one click away in the menu. Its first row is whatever was left half done, in any section.
+4. **What they were doing**, where they left it.
+5. When it's solved, they go on to the next one in the same list. After the last one, the page suggests something in another section.
 
 ## Preparing for an interview
 
@@ -39,9 +40,8 @@ _Still missing:_ nothing.
 Somebody wants to keep their progress.
 
 1. **Sign in**, in the header of any page, or in the invitation under the next step once they've solved three things. GitHub or Google asks for permission.
-2. **The page they were on.** Their avatar and name are in the header now, and what they did in this browser is added to the account.
-3. **The menu under their name**, which leads to the page with their name and avatar. That's Profile. Until they have chosen either, it asks them to.
-4. **Progress**, or back to what they were doing.
+2. **The page they were on.** Their avatar and name are in the header now, and what they did in this browser is added to the account. From the home page they come to **Continue** instead, which has what to do next.
+3. **The menu under their name.** Continue is the first link in it, and leads back to what they were doing. Profile has their name and avatar, and asks them to choose both until they have.
 
 _Still missing:_ nothing.
 
