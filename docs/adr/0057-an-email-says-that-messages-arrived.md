@@ -1,6 +1,6 @@
 # 0057: An email says that messages have arrived
 
-Status: Accepted (2026-12-26)
+Status: Accepted (2026-12-26). [0081](0081-an-email-says-an-account-needs-a-look.md) adds accounts that need a look to the email.
 
 ## Context
 

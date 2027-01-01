@@ -15,7 +15,7 @@ export interface Env {
   ADMINS?: string;
   /** Sends email, on Cloudflare's free plan only to addresses that have been confirmed there. */
   EMAIL: SendEmail;
-  /** Who hears about new messages. Without it, nobody does. */
+  /** Who hears about new messages and accounts that need a look. Without it, nobody does. */
   NOTICE_ADDRESS?: string;
   /** Slows down one address that keeps calling the API, whatever it asks for. */
   API_LIMIT: RateLimit;

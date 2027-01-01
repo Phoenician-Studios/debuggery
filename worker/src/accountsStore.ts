@@ -3,7 +3,7 @@ import {
   type AccountDetails,
   type AdminAccount,
 } from '../../shared/adminAccounts.ts';
-import { daysBefore } from './days.ts';
+import { firstOf7Days } from './days.ts';
 
 interface AccountRow extends Omit<AdminAccount, 'provider'> {
   googleId: string | null;
@@ -19,9 +19,6 @@ const accountColumns = `
    WHERE activity.github_id = players.github_id AND event = 'solve') AS solved,
   (SELECT COALESCE(SUM(count), 0) FROM refusals
    WHERE refusals.github_id = players.github_id AND day >= ?1) AS refused`;
-
-/** Today is one of them. */
-const firstOf7Days = (now: Date) => daysBefore(now, 6).slice(0, 10);
 
 const toAccount = ({ googleId, ...account }: AccountRow): AdminAccount => ({
   ...account,
