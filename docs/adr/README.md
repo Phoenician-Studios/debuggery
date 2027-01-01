@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted, `production` branch replaced by 0065   |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
-| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043, 0054, 0055 and 0077  |
+| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, with 0043, 0054, 0055, 0077 and 0079   |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted, Problems changed by 0068               |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
@@ -80,3 +80,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0076](0076-pages-follow-the-path-somebody-is-on.md)          | Pages follow the Path somebody is on                                             | Accepted                                         |
 | [0077](0077-every-call-to-the-api-has-a-limit.md)             | Every call to the API has a limit                                                | Accepted                                         |
 | [0078](0078-admin-shows-what-an-account-does.md)              | Admin shows what an account does                                                 | Accepted                                         |
+| [0079](0079-an-admin-can-limit-or-block-an-account.md)        | An admin can limit or block an account                                           | Accepted                                         |

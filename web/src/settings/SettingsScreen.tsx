@@ -15,7 +15,6 @@ interface SettingsScreenProps {
 /** How the site works for this player, and the ways to start over or leave. */
 export default function SettingsScreen({ store, account }: SettingsScreenProps) {
   const headingRef = usePageHeading();
-  const isSignedIn = Boolean(account.session?.player);
   return (
     <div className="settings">
       <h1 ref={headingRef} tabIndex={-1}>
@@ -32,7 +31,11 @@ export default function SettingsScreen({ store, account }: SettingsScreenProps) 
           </div>
         </section>
       ))}
-      <ResetSection store={store} isSignedIn={isSignedIn} onReset={account.reset} />
+      <ResetSection
+        store={store}
+        player={account.session?.player ?? null}
+        onReset={account.reset}
+      />
       {/* Last, because it arrives after the rest of the page and would push that down. */}
       <AccountActions account={account} />
     </div>

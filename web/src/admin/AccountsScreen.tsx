@@ -50,7 +50,10 @@ function AccountsPage({ accounts }: { accounts: AdminAccount[] }) {
           <tr key={account.id}>
             <th scope="row">
               <a href={adminAccountHref(String(account.id))}>{account.username}</a>{' '}
-              <span className="totals-table__detail">{providerNames[account.provider]}</span>
+              <span className="totals-table__detail">
+                {providerNames[account.provider]}
+                {account.standing !== 'active' && `, ${account.standing}`}
+              </span>
             </th>
             <td className="totals-table__number">{formatCount(account.refused)}</td>
             <td className="totals-table__number">{formatCount(account.started)}</td>

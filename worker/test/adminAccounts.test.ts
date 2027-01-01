@@ -84,6 +84,7 @@ describe('GET /api/admin/accounts', () => {
         signedUpAt: '2026-12-28T09:00:00.000Z',
         // Choosing a name counts as using the account. Nobody else gets to see the name.
         lastPlayedAt: noon.toISOString(),
+        standing: 'active',
         started: 0,
         solved: 0,
         refused: 0,
@@ -94,6 +95,7 @@ describe('GET /api/admin/accounts', () => {
         provider: 'google',
         signedUpAt: '2027-01-04T10:00:00.000Z',
         lastPlayedAt: '2027-01-04T10:00:00.000Z',
+        standing: 'active',
         started: 0,
         solved: 0,
         refused: 0,
@@ -132,10 +134,12 @@ describe('GET /api/admin/account', () => {
         provider: 'github',
         signedUpAt: noon.toISOString(),
         lastPlayedAt: noon.toISOString(),
+        standing: 'active',
         started: 1,
         solved: 1,
         refused: 0,
       },
+      standingChange: null,
       activity: [
         { item: 'chunk', event: 'solve', at: '2027-01-05T12:20:00.000Z' },
         { item: 'chunk', event: 'start', at: '2027-01-05T12:00:00.000Z' },

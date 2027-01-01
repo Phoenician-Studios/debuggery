@@ -63,6 +63,11 @@ export async function resetProgress(
   return toSavedProgress(playerId, results.slice(5));
 }
 
+/** Everything saved for a player. */
+export async function readProgress(db: D1Database, playerId: number): Promise<SavedProgress> {
+  return toSavedProgress(playerId, await db.batch(selectProgress(db, playerId)));
+}
+
 function selectProgress(db: D1Database, playerId: number): D1PreparedStatement[] {
   return [
     'SELECT last_reset_id AS id FROM players WHERE github_id = ?',

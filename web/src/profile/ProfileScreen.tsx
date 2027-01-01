@@ -28,6 +28,7 @@ export default function ProfileScreen({ store, account }: ProfileScreenProps) {
   const editRef = useRef<HTMLButtonElement>(null);
   const { session, saveStatus, saveProfile } = account;
   const player = session?.player;
+  const canEdit = player?.standing === 'active' && !isEditing;
 
   function handleSave(profile: Profile) {
     void run(async () => {
@@ -55,7 +56,7 @@ export default function ProfileScreen({ store, account }: ProfileScreenProps) {
           <PlayerHeader
             player={player}
             editRef={editRef}
-            onEdit={isEditing ? undefined : () => setIsEditing(true)}
+            onEdit={canEdit ? () => setIsEditing(true) : undefined}
           />
           {isEditing && (
             <NameAndAvatarForm

@@ -20,6 +20,7 @@ describe('PrivacyScreen', () => {
     expect(screen.getByText(/then stay in your browser/)).toBeVisible();
     expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
     expect(screen.getByText(/what you start and solve with your account/)).toBeVisible();
+    expect(screen.getByText(/limit or block the account/)).toHaveTextContent(/for a year/);
     expect(screen.getByText(/^Changed on January 1, 2027/)).toBeVisible();
     expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/#/settings');
@@ -40,6 +41,9 @@ describe('PrivacyScreen', () => {
     expect(screen.getByText(/^We count how many accounts there are/)).toBeVisible();
     expect(screen.getByText(/we may copy it to our task list in Jira/)).toBeVisible();
     expect(screen.getByText(/whether we’ve dealt with it/)).toBeVisible();
+    expect(screen.getByText(/^We delete your account when you ask/)).toHaveTextContent(
+      /Only a limit or a block stays/,
+    );
     expect(screen.getByText(/^To stop floods/)).toHaveTextContent(/We don’t store the address\.$/);
   });
 

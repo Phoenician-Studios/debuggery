@@ -26,6 +26,7 @@ function fakeSite({ isSignedIn = true } = {}) {
     resetCount: 0,
     lastResetId: 'first',
     signedUpAt: '2026-12-01',
+    standing: 'active',
     calls: [] as string[],
     fetch: async (path: string, init?: RequestInit) => {
       site.calls.push(path);
@@ -54,6 +55,7 @@ function fakeSite({ isSignedIn = true } = {}) {
         ...readProgress(account),
         playerId: 42,
         lastResetId: site.lastResetId,
+        standing: site.standing,
       });
     },
   };
@@ -112,6 +114,41 @@ describe('useAccount', () => {
     act(() => game.current.save());
 
     await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 60, b: 70 }));
+  });
+
+  it.each([
+    [
+      'our own API, about the page’s address',
+      () => Response.json({ error: 'wrong-origin' }, { status: 403 }),
+    ],
+    [
+      'something in between, with a page of its own',
+      () => new Response('<h1>Hi</h1>', { status: 403 }),
+    ],
+  ])('doesn’t take a refusal for a block when it comes from %s', async (_, refuse) => {
+    const site = fakeSite();
+    const game = await openGame();
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
+      path === '/api/progress' ? refuse() : site.fetch(path, init),
+    );
+    act(() => game.current.save());
+
+    await waitFor(() => expect(game.current.saveStatus).toBe('waiting'));
+    expect(game.current.session?.player?.standing).toBe('active');
+  });
+
+  it('hears with the next save that the account has become read-only, and that it’s lifted', async () => {
+    const site = fakeSite();
+    const game = await openGame();
+    site.standing = 'read-only';
+    act(() => game.current.save());
+    await waitFor(() => expect(game.current.saveStatus).toBe('limited'));
+    expect(game.current.session?.player?.standing).toBe('read-only');
+
+    site.standing = 'active';
+    act(() => game.current.save());
+    await waitFor(() => expect(game.current.saveStatus).toBe('saved'));
+    expect(game.current.session?.player?.standing).toBe('active');
   });
 
   it('catches up when the connection comes back', async () => {

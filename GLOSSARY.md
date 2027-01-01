@@ -22,6 +22,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Refused request**: a request from an account that the API turned down because it was one too many, too large, or not something our pages send. Admin shows how many there were each day. _Avoid:_ attack, violation (most need a look before they're called that), error.
 
+**Standing**: what an admin lets an account do: active, read-only or blocked ([0079](docs/adr/0079-an-admin-can-limit-or-block-an-account.md)). To limit an account is to make it read-only. _Avoid:_ status (that's whether progress is saved), ban, suspend, role.
+
 **Next step**: the one thing a finished page suggests doing next, on its cream button. It's the next item in the same list, or something elsewhere on the site after the last one. On screen the heading says _What's next_. _Avoid:_ recommendation, up next.
 
 **Player progress**: what the player has started and finished, for every kind of item on the site. Each feature saves its own part and decides what done means there. In code, one module of the same name says it for all of them. An account keeps only the scores, the opened Galaxies and the solved Problems. A reset deletes all of it ([0044](docs/adr/0044-a-reset-lists-what-it-keeps.md)). _Avoid:_ history, stats, Play (that's a count).

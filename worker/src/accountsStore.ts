@@ -12,7 +12,7 @@ interface AccountRow extends Omit<AdminAccount, 'provider'> {
 /** Takes the first of the last 7 days as its first value. */
 const accountColumns = `
   github_id AS id, google_id AS googleId, username,
-  signed_up_at AS signedUpAt, last_played_at AS lastPlayedAt,
+  signed_up_at AS signedUpAt, last_played_at AS lastPlayedAt, standing,
   (SELECT COUNT(*) FROM activity
    WHERE activity.github_id = players.github_id AND event = 'start') AS started,
   (SELECT COUNT(*) FROM activity
@@ -51,7 +51,16 @@ export async function findAccount(
     .first<AccountRow>();
   if (!row) return null;
 
-  const [activity, refusals] = await Promise.all([
+  const [standingChange, activity, refusals] = await Promise.all([
+    db
+      .prepare(
+        `SELECT standing_since AS at,
+           (SELECT username FROM players AS admins
+            WHERE admins.github_id = players.standing_set_by) AS by
+         FROM players WHERE github_id = ? AND standing_since IS NOT NULL`,
+      )
+      .bind(id)
+      .first<AccountDetails['standingChange']>(),
     db
       .prepare('SELECT item, event, at FROM activity WHERE github_id = ? ORDER BY at DESC')
       .bind(id)
@@ -63,5 +72,10 @@ export async function findAccount(
       .bind(id)
       .all<AccountDetails['refusals'][number]>(),
   ]);
-  return { account: toAccount(row), activity: activity.results, refusals: refusals.results };
+  return {
+    account: toAccount(row),
+    standingChange,
+    activity: activity.results,
+    refusals: refusals.results,
+  };
 }

@@ -26,3 +26,9 @@ export function readAdminList(text = ''): AdminList {
   if (brokenAt !== -1) return { problem: `Entry ${brokenAt + 1} in ADMINS can’t be read` };
   return { accounts };
 }
+
+/** Whether an account is on the list. Nobody is while the list can't be read. */
+export function isListedAdmin(text: string | undefined, account: string): boolean {
+  const list = readAdminList(text);
+  return 'accounts' in list && list.accounts.includes(account);
+}

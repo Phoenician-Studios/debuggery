@@ -1,4 +1,11 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import {
+  use,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { browserStore, type KeyValueStore } from '../storage/store.ts';
 import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import {
@@ -8,6 +15,7 @@ import {
   widthAfterKey,
   withinLimits,
 } from './briefWidth.ts';
+import { ClosedWorkContext } from './closedWorkContext.ts';
 import './workspace.css';
 
 interface WorkspaceProps {
@@ -39,6 +47,7 @@ export function Workspace({
   store: givenStore,
 }: WorkspaceProps) {
   const [store] = useState(() => givenStore ?? browserStore());
+  const closedSign = use(ClosedWorkContext);
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
   const [width, setWidth] = useState(() => loadBriefWidth(store));
@@ -55,10 +64,11 @@ export function Workspace({
     resize(withinLimits((event.clientX - briefRef.current.getBoundingClientRect().left) / rem));
   }
 
+  const shownDesk = closedSign ? undefined : desk;
   return (
     <article
       className={`workspace ${className}`}
-      data-has-desk={desk !== undefined}
+      data-has-desk={shownDesk !== undefined}
       data-desk-first={isDeskFirst}
       // Until the app is there, the script in index.html says how wide this browser left it.
       style={{ ...style, ...(isTakenOver && { '--brief-width': `${width}rem` }) }}
@@ -67,7 +77,7 @@ export function Workspace({
         <div className="workspace__brief" ref={briefRef}>
           {brief}
         </div>
-        {desk !== undefined && <div className="workspace__desk">{desk}</div>}
+        {shownDesk !== undefined && <div className="workspace__desk">{shownDesk}</div>}
       </div>
       {/* A separator that takes focus is a control: https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/ */}
       <div
@@ -90,7 +100,7 @@ export function Workspace({
         onPointerMove={drag}
         onDoubleClick={() => resize(briefWidths.usual)}
       />
-      <div className="workspace__work">{children}</div>
+      <div className="workspace__work">{closedSign ?? children}</div>
     </article>
   );
 }

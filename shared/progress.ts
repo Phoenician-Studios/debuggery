@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import { standingSchema } from './standing.ts';
 
 /** What a player has done. The browser and the API send each other this shape. */
 export const progressSchema = z.object({
@@ -27,7 +28,7 @@ export const progressResetSchema = z.object({
   resetId: z.uuid(),
 });
 
-/** What the API answers with: everything it has saved for the player. */
+/** Everything the API has saved for the player. It answers a reset with this. */
 export const savedProgressSchema = z.extend(progressSchema, {
   playerId: z.int(),
   /** Changes with each reset. A new account starts with one of its own. */
@@ -35,6 +36,14 @@ export const savedProgressSchema = z.extend(progressSchema, {
 });
 
 export type SavedProgress = z.infer<typeof savedProgressSchema>;
+
+/** What `POST /api/progress` answers with. */
+export const syncAnswerSchema = z.extend(savedProgressSchema, {
+  /** Whether what the browser sent was saved, which a read-only account's isn't. ADR 0079 */
+  standing: z._default(standingSchema, 'active'),
+});
+
+export type SyncAnswer = z.infer<typeof syncAnswerSchema>;
 
 /** Every id that progress can mention. The build writes it to `progress-catalog.json`. */
 export const progressCatalogSchema = z.object({

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Profile } from '../../../shared/profile.ts';
 import { holdsProgress } from '../progress-sync/browserProgress.ts';
-import { progressApi, SignedOutError } from '../progress-sync/progressApi.ts';
+import { BlockedError, progressApi, SignedOutError } from '../progress-sync/progressApi.ts';
 import { syncProgress } from '../progress-sync/syncProgress.ts';
 import { noteReset, updateSyncRecord, type SyncRecord } from '../progress-sync/syncRecord.ts';
 import type { KeyValueStore } from '../storage/store.ts';
@@ -15,7 +15,8 @@ import {
   type Session,
 } from './session.ts';
 
-export type SaveStatus = 'saving' | 'saved' | 'waiting';
+/** Limited means that an admin has limited or blocked the account, so it keeps nothing new. */
+export type SaveStatus = 'saving' | 'saved' | 'waiting' | 'limited';
 
 export interface Account {
   /** Null until the API answers, and for as long as it can't be reached. */
@@ -37,6 +38,10 @@ export interface Account {
   deleteAccount: () => Promise<boolean>;
 }
 
+/** Changes what the page knows about whoever is signed in. */
+const withPlayer = (change: Partial<Player>) => (session: Session | null) =>
+  session && { ...session, player: session.player && { ...session.player, ...change } };
+
 /** Who is signed in, and keeping their progress the same here as in their account. */
 export function useAccount(store: KeyValueStore): Account {
   const [session, setSession] = useState<Session | null>(null);
@@ -56,6 +61,10 @@ export function useAccount(store: KeyValueStore): Account {
 
   const sync = useCallback(
     async (player: Player) => {
+      if (player.standing === 'blocked') {
+        setSaveStatus('limited');
+        return;
+      }
       if (work.current.isRunning) {
         work.current.isWaiting = true;
         return;
@@ -63,14 +72,17 @@ export function useAccount(store: KeyValueStore): Account {
       work.current.isRunning = true;
       setSaveStatus('saving');
       try {
+        let standing;
         do {
           work.current.isWaiting = false;
-          await syncProgress(store, progressApi, player);
+          standing = await syncProgress(store, progressApi, player);
         } while (work.current.isWaiting);
-        setSaveStatus('saved');
+        setSaveStatus(standing === 'active' ? 'saved' : 'limited');
+        if (standing !== player.standing) setSession(withPlayer({ standing }));
         setStoreVersion((version) => version + 1);
       } catch (error) {
-        setSaveStatus('waiting');
+        setSaveStatus(error instanceof BlockedError ? 'limited' : 'waiting');
+        if (error instanceof BlockedError) setSession(withPlayer({ standing: 'blocked' }));
         if (error instanceof SignedOutError) dropPlayer();
       } finally {
         work.current.isRunning = false;
@@ -120,10 +132,7 @@ export function useAccount(store: KeyValueStore): Account {
     const outcome = await saveProfile(profile);
     if (outcome === 'signed-out') dropPlayer();
     if (outcome === 'saved') {
-      setSession(
-        (current) =>
-          current && { ...current, player: current.player && { ...current.player, ...profile } },
-      );
+      setSession(withPlayer(profile));
     }
     return outcome === 'saved';
   }

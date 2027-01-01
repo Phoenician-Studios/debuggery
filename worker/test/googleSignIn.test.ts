@@ -120,6 +120,7 @@ describe('coming back from Google', () => {
       avatar: 'planet',
       provider: 'google',
       signedUpAt: expect.any(String),
+      standing: 'active',
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([
@@ -132,6 +133,9 @@ describe('coming back from Google', () => {
         last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),
+        standing: 'active',
+        standing_since: null,
+        standing_set_by: null,
       },
     ]);
   });

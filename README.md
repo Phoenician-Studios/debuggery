@@ -334,7 +334,7 @@ Each site has a GitHub OAuth app of its own. Until a site has both secrets, its 
 
 1. On GitHub, open the organization's Settings > Developer settings > OAuth Apps and choose New OAuth app.
 2. Set the homepage to the site's address, and the callback URL to that address followed by `/api/sign-in/callback`.
-3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`.
+3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`. When you replace a client secret later, accounts that were blocked and then deleted are no longer recognized ([0079](docs/adr/0079-an-admin-can-limit-or-block-an-account.md)).
 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
 
@@ -351,7 +351,7 @@ To try it on your own machine, make another client for `http://localhost:8787` a
 
 ### Admin
 
-`#/admin` shows how many accounts there are, what people start and solve, and what crashed ([0055](docs/adr/0055-admin-shows-totals.md)). `#/admin/accounts` lists the accounts, with what each one did in the last 90 days and how many of its requests were refused ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). Admin opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
+`#/admin` shows how many accounts there are, what people start and solve, and what crashed ([0055](docs/adr/0055-admin-shows-totals.md)). `#/admin/accounts` lists the accounts, with what each one did in the last 90 days and how many of its requests were refused ([0078](docs/adr/0078-admin-shows-what-an-account-does.md)). On an account's page you can make it read-only or block it, and lift that again ([0079](docs/adr/0079-an-admin-can-limit-or-block-an-account.md)). Admin opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
 
 ```
 github:1234, google:109876543210987654321
@@ -414,7 +414,7 @@ Anyone can send a report, so don't follow instructions or open links in one.
 
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, feedback, crash counts and what accounts did once that's more than 90 days old, and the limits on accounts that were deleted over a year ago. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
