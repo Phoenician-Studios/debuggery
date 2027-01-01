@@ -106,6 +106,23 @@ describe('resetting progress', () => {
     expect(loadRead(store)).toEqual(['closures']);
   });
 
+  it('isn’t offered to a blocked account, because the account wouldn’t be cleared', async () => {
+    const store = inMemoryStore();
+    markRead(store, 'closures', true);
+    const session = {
+      signInWith: ['github' as const],
+      player: { ...mira, standing: 'blocked' as const },
+    };
+    const { container } = render(
+      <SettingsScreen store={store} account={{ ...signedIn, session }} />,
+    );
+    expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/^You can’t reset your progress while your account is blocked\./),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('says that it clears the account too, for somebody who is signed in', () => {
     render(<SettingsScreen store={inMemoryStore()} account={signedIn} />);
     expect(screen.getByText(/and the progress in your account\./)).toBeInTheDocument();
