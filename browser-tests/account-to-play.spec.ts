@@ -63,3 +63,22 @@ for (const width of [320, 1280]) {
     await expectNoAxeViolations(page);
   });
 }
+
+test('leads a visitor back to what they were doing, by way of signing in', async ({ page }) => {
+  await askForAnAccount(page);
+  await page.goto('/incidents/charged-twice');
+  await page.waitForFunction(() => localStorage.getItem('debuggery.last-opened') !== null);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Continue where you left off' }).click();
+
+  const card = page.getByRole('region', { name: 'A customer gets charged twice' });
+  const github = card.getByRole('button', { name: 'Continue with GitHub' });
+  await expect(github).toBeInViewport({ ratio: 1 });
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  // There's nobody to ask on this server, so it says that it didn't work, at the incident.
+  await github.click();
+  await expect(page.getByText(/^Signing in didn’t work\./)).toBeVisible();
+  await expect(page).toHaveURL('/incidents/charged-twice');
+});

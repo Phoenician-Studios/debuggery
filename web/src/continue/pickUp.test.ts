@@ -15,7 +15,7 @@ import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
-import { pickUpsFor } from './pickUp.ts';
+import { isToSolve, pickUpsFor } from './pickUp.ts';
 
 const incident = required(incidents[0], 'an incident');
 const problem = required(problems[2], 'a problem');
@@ -90,4 +90,22 @@ it('has nothing left once everything is done', () => {
   blueprints.forEach(({ id }) => saveSolvedBlueprint(store, id));
   lessons.forEach(({ id }) => markRead(store, id, true));
   expect(pickUpsFor(store)).toEqual([]);
+});
+
+it('knows what’s there to solve, which can take an account', () => {
+  const pickUpAfter = (kind: 'lab' | 'level' | 'lesson' | 'interview', id: string) => {
+    const store = inMemoryStore();
+    saveLastOpened(store, { kind, id });
+    return required(pickUpsFor(store)[0], 'something to go on with');
+  };
+  expect(isToSolve(pickUpAfter('level', firstLevelId))).toBe(true);
+  expect(isToSolve(pickUpAfter('lab', required(blueprints[0], 'a lab').id))).toBe(true);
+  expect(isToSolve(pickUpAfter('lesson', required(lessons[0], 'a lesson').id))).toBe(false);
+  expect(isToSolve(pickUpAfter('interview', required(interviews[0], 'an interview').id))).toBe(
+    false,
+  );
+
+  const withPlan = inMemoryStore();
+  saveChoice(withPlan, firstChoice);
+  expect(isToSolve(required(pickUpsFor(withPlan)[0], 'the plan'))).toBe(false);
 });

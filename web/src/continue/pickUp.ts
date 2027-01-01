@@ -53,6 +53,11 @@ export function pickUpsFor(store: ClearableStore): readonly PickUp[] {
   ];
 }
 
+/** Whether it's something to solve, which can take an account (ADR 0080). Reading never does. */
+export function isToSolve({ section }: PickUp): boolean {
+  return practiceSections.some(({ title }) => title === section);
+}
+
 function itemToGoOnWith(store: ClearableStore): PickUp | undefined {
   const { practice, reading, totals } = overviewOf(store);
   const activities = [...practice, reading];
