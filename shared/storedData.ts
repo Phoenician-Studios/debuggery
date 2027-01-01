@@ -46,7 +46,13 @@ export const storedData = [
   {
     what: 'How many of your requests we refused each day, and why, for 90 days',
     why: 'To notice when an account is used to attack the site. We refuse what’s too much, too large or not something our pages send.',
-    columns: ['refusals.day', 'refusals.reason', 'refusals.count'],
+    columns: [
+      'refusals.day',
+      'refusals.reason',
+      'refusals.count',
+      // Whether an email has told us to look. That's about us, so the text leaves it out.
+      'refusals.is_announced',
+    ],
   },
   {
     what: 'If we’ve limited or blocked your account: which, since when, and who of us did it',
