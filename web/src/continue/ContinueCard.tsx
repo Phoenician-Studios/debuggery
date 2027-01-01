@@ -1,7 +1,6 @@
-import type { ClearableStore } from '../storage/store.ts';
 import { universeHref } from '../addresses/hrefs.ts';
 import { SectionIcon } from '../menu/SectionIcon.tsx';
-import { pickUpsFor, type PickUp } from './pickUp.ts';
+import type { PickUp } from './pickUp.ts';
 
 const labels: Record<PickUp['reason'], (section: string) => string> = {
   plan: (section) => section,
@@ -9,9 +8,15 @@ const labels: Record<PickUp['reason'], (section: string) => string> = {
   next: (section) => `Next in ${section}`,
 };
 
-/** What a returning player goes on with, where a new visitor finds the bug to try. */
-export default function ContinueCard({ store }: { store: ClearableStore }) {
-  const [first, second] = pickUpsFor(store);
+interface ContinueCardProps {
+  /** What to go on with, the likeliest first. */
+  pickUps: readonly PickUp[];
+  /** The player hasn't started anything yet. */
+  isNew: boolean;
+}
+
+/** What to go on with, and why it's this one. */
+export function ContinueCard({ pickUps: [first, second], isNew }: ContinueCardProps) {
   if (!first) {
     return (
       <section className="continue" aria-labelledby="continue-heading">
@@ -26,7 +31,7 @@ export default function ContinueCard({ store }: { store: ClearableStore }) {
     <section className="continue" aria-labelledby="continue-heading">
       <p className="continue__label">
         <SectionIcon section={first.icon} />
-        {labels[first.reason](first.section)}
+        {isNew ? 'Start here' : labels[first.reason](first.section)}
       </p>
       <h2 id="continue-heading">{first.title}</h2>
       <a className="button" href={first.href}>

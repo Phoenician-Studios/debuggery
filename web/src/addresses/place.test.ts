@@ -5,6 +5,7 @@ import { routeAt } from './route.ts';
 it.each<[address: string, section: Place['section'], shape: Place['loading']['shape']]>([
   ['/#/', null, 'article'],
   ['/#/nowhere', null, 'article'],
+  ['/#/continue', null, 'article'],
   ['/#/privacy', null, 'article'],
   ['/#/profile', null, 'profile'],
   ['/#/settings', null, 'article'],

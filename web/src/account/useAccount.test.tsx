@@ -165,6 +165,16 @@ describe('useAccount', () => {
     expect(game.current.saveStatus).toBe('saved');
   });
 
+  it('remembers who is signed in when the connection comes back before the API does', async () => {
+    const site = fakeSite();
+    const game = await openGame();
+    site.isOnline = false;
+    await act(async () => void window.dispatchEvent(new Event('online')));
+
+    expect(site.calls.at(-1)).toBe('/api/session');
+    expect(game.current.session?.player?.username).toBe(mira.username);
+  });
+
   it('clears the account too when the player resets', async () => {
     const site = fakeSite();
     solve(site.account, 'a', 80);

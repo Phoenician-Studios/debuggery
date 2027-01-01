@@ -5,7 +5,7 @@ import { nameOf } from '../account/session.ts';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
 import type { Account } from '../account/useAccount.ts';
-import { profileHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
+import { continueHref, profileHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
 
 const menuId = 'account-menu';
 
@@ -52,6 +52,9 @@ export function HeaderAccount({ account }: HeaderAccountProps) {
         onToggle={({ newState }) => newState === 'closed' && clearMessage()}
       >
         <FocusedStatus message={message} className="site-header__message" />
+        <a href={continueHref} onClick={closeMenu}>
+          Continue
+        </a>
         <a href={profileHref} onClick={closeMenu}>
           Profile
         </a>

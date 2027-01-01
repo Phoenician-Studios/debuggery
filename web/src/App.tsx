@@ -75,6 +75,9 @@ const ReviewSection = lazy(() =>
   loadPageFile('review', () => import('./reviews/ReviewSection.tsx')),
 );
 const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
+const ContinueScreen = lazy(() =>
+  loadPageFile('continue', () => import('./continue/ContinueScreen.tsx')),
+);
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
 );
@@ -197,7 +200,9 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
 
   switch (route.screen) {
     case 'home':
-      return <LandingScreen store={store} player={account.session?.player ?? null} />;
+      return <LandingScreen store={store} />;
+    case 'continue':
+      return <ContinueScreen store={store} account={account} />;
     case 'map':
     case 'list':
     case 'level':

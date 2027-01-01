@@ -171,6 +171,8 @@ describe('coming back from GitHub', () => {
     ['the lesson they were reading', '/lessons/java-arrays', '/lessons/java-arrays'],
     ['the list they had filtered', '/#/bugs?language=java', '/#/bugs?language=java'],
     ['the list they had searched', '/#/bugs?q=Promise.all.then', '/#/bugs?q=Promise.all.then'],
+    ['Continue, from the landing page', '/#/', '/#/continue'],
+    ['Continue, from the landing page without its hash', '/', '/#/continue'],
     ['Progress when the form names no page', undefined, '/#/progress'],
     ['Progress instead of another site', '//elsewhere.example', '/#/progress'],
   ])('brings the player to %s', async (_, page, address) => {
@@ -215,17 +217,21 @@ describe('coming back from GitHub', () => {
     expect(await countSessions()).toBe(1);
   });
 
-  it('brings a player who cancels back to the same page, with nothing to say', async () => {
-    const { cookie, state } = await beginSignIn('/#/bugs?language=java');
-    const response = await comeBack({ error: 'access_denied', state }, cookie);
+  it.each(['/#/bugs?language=java', '/#/'])(
+    'brings a player who cancels back to %s, with nothing to say',
+    async (page) => {
+      const { cookie, state } = await beginSignIn(page);
+      const response = await comeBack({ error: 'access_denied', state }, cookie);
 
-    expect(response.headers.get('Location')).toBe('/#/bugs?language=java');
-    expect(cookiesFrom(response)['__Host-sign-in']).toBe('');
-  });
+      expect(response.headers.get('Location')).toBe(page);
+      expect(cookiesFrom(response)['__Host-sign-in']).toBe('');
+    },
+  );
 
   it.each([
     ['/lessons/java-arrays', '/lessons/java-arrays?sign-in=failed'],
     ['/#/bugs?language=java', '/?sign-in=failed#/bugs?language=java'],
+    ['/#/', '/?sign-in=failed#/'],
   ])('says on %s that signing in failed there', async (page, address) => {
     const { cookie } = await beginSignIn(page);
     const response = await comeBack({ code: 'planted', state: 'made-up' }, cookie);

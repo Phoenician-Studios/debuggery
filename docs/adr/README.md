@@ -64,7 +64,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0059](0059-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
 | [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
-| [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |
+| [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted, returning players replaced by 0082     |
 | [0063](0063-a-profile-shows-what-a-player-has-done.md)        | A profile shows who the player is and what they have done                        | Accepted                                         |
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
 | [0066](0066-languages-can-share-a-lesson.md)                  | Languages can share a lesson                                                     | Accepted                                         |
@@ -82,3 +82,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0078](0078-admin-shows-what-an-account-does.md)              | Admin shows what an account does                                                 | Accepted                                         |
 | [0079](0079-an-admin-can-limit-or-block-an-account.md)        | An admin can limit or block an account                                           | Accepted                                         |
 | [0081](0081-an-email-says-an-account-needs-a-look.md)         | An email says that an account needs a look                                       | Accepted                                         |
+| [0082](0082-the-home-page-is-the-same-for-everyone.md)        | The home page is the same for everyone, and Continue leads players back          | Accepted                                         |

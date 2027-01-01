@@ -9,6 +9,7 @@ import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './best-scores/bestScores.ts';
 import { scoredChoiceKey } from './scored-rounds/scoredChoice.ts';
 import {
+  continueHref,
   settingsHref,
   profileHref,
   galaxyHref,
@@ -45,7 +46,7 @@ configure({ asyncUtilTimeout: 5_000 });
 beforeAll(async () => {
   await Promise.all([
     import('./bug-hunt/BugHunt.tsx'),
-    import('./landing/ContinueCard.tsx'),
+    import('./continue/ContinueScreen.tsx'),
     import('./problems/ProblemSection.tsx'),
     import('./problems/ProblemsScreen.tsx'),
     import('./lessons/LessonSection.tsx'),
@@ -222,10 +223,16 @@ describe('App', () => {
     const title = recordings[0]?.title ?? '';
     await screen.findByRole('heading', { level: 1, name: title });
     goTo(homeHref);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Think like an engineer.');
+    const back = screen.getByRole('link', { name: 'Continue where you left off →' });
+    expect(back).toHaveAttribute('href', continueHref);
+
+    goTo(continueHref);
     expect(await screen.findByRole('link', { name: `Continue: ${title} →` })).toHaveAttribute(
       'href',
       levelHref(recordings[0]?.id ?? ''),
     );
+    expect(screen.getByRole('link', { name: 'Debuggery' })).toHaveAttribute('href', homeHref);
   });
 
   it('links to the privacy page from the map, even when nobody can sign in', async () => {

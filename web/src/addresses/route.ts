@@ -38,6 +38,8 @@ export type Route =
   /** Without a language, topics open in the one the reader used last. */
   | { screen: 'topics'; subject: SubjectId; language?: LanguageId | undefined }
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
+  /** What the player goes on with. */
+  | { screen: 'continue' }
   | { screen: 'progress' }
   | { screen: 'profile' }
   | { screen: 'settings' }
@@ -91,6 +93,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/big-o/*', (language) => topicsRoute('big-o', language)],
   ['/big-o/*', (id) => topicRoute('big-o', id)],
   ['/big-o/*#*', (id, language) => topicRoute('big-o', id, language)],
+  ['/#/continue', () => ({ screen: 'continue' })],
   ['/#/progress', () => ({ screen: 'progress' })],
   ['/#/profile', () => ({ screen: 'profile' })],
   ['/#/settings', () => ({ screen: 'settings' })],
@@ -225,6 +228,7 @@ export function addressOf(route: PageRoute): string {
     case 'labs':
     case 'problems':
     case 'learn':
+    case 'continue':
     case 'progress':
     case 'profile':
     case 'settings':

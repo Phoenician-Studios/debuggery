@@ -1,24 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, configure, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { interviewPlanHref, levelHref, progressHref, universeHref } from '../addresses/hrefs.ts';
+import { continueHref, levelHref } from '../addresses/hrefs.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
-import { firstLevelId, levels } from '../catalog/levels.ts';
-import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
+import { firstLevelId } from '../catalog/levels.ts';
 import { menuSections, practiceSections } from '../menu/sections.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
-import { mira } from '../test/mira.ts';
 import { LandingScreen } from './LandingScreen.tsx';
-import { pickUpsFor } from './pickUp.ts';
-
-vi.mock('./pickUp.ts', { spy: true });
-
-// Loading the card for the first time can take over a second on a busy machine.
-configure({ asyncUtilTimeout: 5_000 });
 
 window.scrollTo = vi.fn();
 
@@ -33,8 +25,6 @@ function returningStore() {
   saveLastOpened(store, { kind: 'level', id: firstLevelId });
   return store;
 }
-
-const firstLevelTitle = levels.find(({ id }) => id === firstLevelId)?.title ?? '';
 
 describe('LandingScreen', () => {
   it('says what this is, and has one button to start with for a newcomer', async () => {
@@ -76,59 +66,26 @@ describe('LandingScreen', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('leads someone back to what they had open', async () => {
+  it('stays the same for somebody who has played, and its button leads to what they were doing', async () => {
     const { container } = render(<LandingScreen store={returningStore()} />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back.' })).toHaveFocus();
-    const card = await screen.findByRole('region', { name: firstLevelTitle });
-    expect(within(card).getByText('Where you left off in Bug Hunt')).toBeInTheDocument();
     expect(
-      within(card).getByRole('link', { name: `Continue: ${firstLevelTitle} →` }),
-    ).toHaveAttribute('href', levelHref(firstLevelId));
+      screen.getByRole('heading', { level: 1, name: 'Think like an engineer.' }),
+    ).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Continue where you left off →' })).toHaveAttribute(
+      'href',
+      continueHref,
+    );
     expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See your progress' })).toHaveAttribute(
-      'href',
-      progressHref,
-    );
+    expect(screen.getByRole('region', { name: 'Or try a small one here' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
-  it('puts an interview plan first, with what they had open under it', async () => {
-    const store = returningStore();
-    saveChoice(store, firstChoice);
-    const { container } = render(<LandingScreen store={store} />);
-    const plan = await screen.findByRole('link', { name: /^Continue: Backend with Java/ });
-    expect(plan).toHaveAttribute('href', interviewPlanHref);
-    expect(screen.getByRole('link', { name: firstLevelTitle })).toHaveAttribute(
-      'href',
-      levelHref(firstLevelId),
-    );
-    await expectNoAxeViolations(container);
-  });
-
-  it('greets a player who’s signed in by name', async () => {
-    render(<LandingScreen store={returningStore()} player={{ ...mira, chosenName: 'Mira' }} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back, Mira.');
-    await screen.findByRole('region', { name: firstLevelTitle });
-  });
-
-  it('keeps up when another tab or the account adds a solved bug', async () => {
+  it('keeps up when another tab or the account adds a solved bug', () => {
     const store = inMemoryStore();
     const { rerender } = render(<LandingScreen store={store} />);
     persistBestScores(store, { [firstLevelId]: 80 });
     rerender(<LandingScreen store={store} />);
-    expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
-    expect(await screen.findByText('Next in Bug Hunt')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Start: / })).toBeInTheDocument();
-  });
-
-  it('leads back to the map once there’s nothing left', async () => {
-    vi.mocked(pickUpsFor).mockReturnValueOnce([]);
-    const { container } = render(<LandingScreen store={returningStore()} />);
-    expect(await screen.findByRole('link', { name: /Back to the map/ })).toHaveAttribute(
-      'href',
-      universeHref,
-    );
-    await expectNoAxeViolations(container);
+    expect(screen.getByRole('link', { name: /^Continue where/ })).toBeInTheDocument();
   });
 
   it('leads to every section, in the menu’s order', () => {

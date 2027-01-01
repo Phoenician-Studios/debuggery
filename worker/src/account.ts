@@ -95,7 +95,7 @@ export function finishSignIn(provider: SignInProvider): Handler {
       const token = await startSession(env.DB, identity, new Date());
       // Before the browser gets its cookie, so that deleting the account never lifts a limit.
       await restoreStanding(env.DB, identity, await standingKey(app.clientSecret, identity));
-      const response = backToSite(page);
+      const response = backToSite(pageAfterSignIn(page));
       response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
       return response;
     } catch (error) {
@@ -153,6 +153,11 @@ function oauthApp(provider: SignInProvider, request: Request, env: Env): OAuthAp
 /** The page the player was on, or Progress when the address isn't one of ours. */
 function pageToReturnTo(address: unknown): string {
   return returnAddressSchema.safeParse(address).data ?? '/#/progress';
+}
+
+/** The landing page is for visitors, so a player goes on to Continue. Every other page stays. */
+function pageAfterSignIn(page: string): string {
+  return page === '/' || page === '/#/' ? '/#/continue' : page;
 }
 
 /** The same page, with the site's own note that signing in didn't work. */
